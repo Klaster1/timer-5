@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.1](https://github.com/Klaster1/timer-5/compare/v5.3.0...v5.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* show the "New version available" message when an update is ready ([e6f4dfa](https://github.com/Klaster1/timer-5/commit/e6f4dfa797eb0c1db46f9e86844d89d9c3839706))
+
 ## [5.3.0](https://github.com/Klaster1/timer-5/compare/v5.2.0...v5.3.0) (2026-12-03)
 
 
