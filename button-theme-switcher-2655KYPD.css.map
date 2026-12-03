@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/button-theme-switcher/button-theme-switcher.scss"],
+  "sourcesContent": ["@use 'pkg:@angular/material' as mat;\n@use '../../m3-theme' as theme;\n\n// styles.scss includes the mat-option tokens only in the dark theme. The light theme falls back to the values mat-option would get.\n$selected-background: mat.get-theme-color(theme.$light-theme, secondary-container);\n$selected-color: mat.get-theme-color(theme.$light-theme, on-secondary-container);\n\n:host {\n  position: relative;\n  overflow: hidden;\n  width: 100%;\n  height: 48px;\n  display: block;\n}\n\n.theme-option-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n}\n\n.theme-option-hint {\n  opacity: 0.6;\n}\n\n.theme-option-selected:not(:hover, :focus) {\n  background-color: var(--mat-option-selected-state-layer-color, #{$selected-background});\n  color: var(--mat-option-selected-state-label-text-color, #{$selected-color});\n  --mat-pseudo-checkbox-minimal-selected-checkmark-color: var(\n    --mat-option-selected-state-label-text-color,\n    #{$selected-color}\n  );\n}\n"],
+  "mappings": "AAOA,MACE,SAAA,SACA,SAAA,OACA,MAAA,KACA,OAAA,KACA,QAAA,MAGF,CAAA,iBACE,QAAA,KACA,YAAA,OACA,gBAAA,cACA,IAAA,KAGF,CAAA,kBACE,QAAA,GAGF,CAAA,qBAAA,KAAA,OAAA,QACE,iBAAA,IAAA,uCAAA,EAAA,SACA,MAAA,IAAA,4CAAA,EAAA,SACA,wDAAA,KAAA,4CAAA,EAAA",
+  "names": []
+}
