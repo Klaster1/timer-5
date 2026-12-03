@@ -3,6 +3,7 @@ import { App } from '../page-objects/app';
 import { DialogHelp } from '../page-objects/dialog-help';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
+import { Tooltip } from '../page-objects/tooltip';
 import {
   closeOverlays,
   forceSystemTheme,
@@ -19,6 +20,7 @@ test.describe('General', () => {
   let dialogHelp: DialogHelp;
   let screenTask: ScreenTask;
   let screenTasks: ScreenTasks;
+  let tooltip: Tooltip;
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -26,6 +28,7 @@ test.describe('General', () => {
     dialogHelp = new DialogHelp(page);
     screenTask = new ScreenTask(page);
     screenTasks = new ScreenTasks(page);
+    tooltip = new Tooltip(page);
   });
 
   test('Hotkey help', async ({ page }) => {
@@ -94,6 +97,9 @@ test.describe('General', () => {
     await app.buttonTheme('Light').click();
     // Assert the theme is applied
     await expect(page).toHaveScreenshot('general-theme-light.webp');
+    await app.buttonSwitchTheme().hover();
+    await expect(tooltip.root()).toHaveText('Theme: Light');
+    await closeOverlays(page);
 
     // Switch to system theme
     await app.buttonSwitchTheme().click();
@@ -111,6 +117,18 @@ test.describe('General', () => {
     await closeOverlays(page);
     // Assert the theme is applied
     await expect(page).toHaveScreenshot('general-theme-system-light.webp');
+
+    // Assert the tooltip and the checked menu item follow the system theme
+    for (const scheme of ['dark', 'light'] as const) {
+      await forceSystemTheme(page, scheme);
+      await app.buttonSwitchTheme().hover();
+      await expect(tooltip.root()).toHaveText(`Theme: System (${scheme} now)`);
+      await app.buttonSwitchTheme().click();
+      await expect(app.buttonTheme('System')).toContainText(`System · ${scheme} now`);
+      await expect(app.buttonThemeChecked()).toHaveCount(1);
+      await expect(app.buttonTheme('System').getByTestId('theme-button-check')).toBeVisible();
+      await closeOverlays(page);
+    }
 
     // Reload the page
     await reloadIgnoringCache(page);

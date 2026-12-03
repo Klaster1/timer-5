@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatPseudoCheckbox } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatListItem } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
@@ -12,7 +13,7 @@ type ThemeOption = { theme: Theme; label: string; icon: string };
   selector: 'button-theme-switcher',
   templateUrl: './button-theme-switcher.html',
   styleUrl: './button-theme-switcher.scss',
-  imports: [MatTooltip, MatIcon, MatListItem, MatMenuModule],
+  imports: [MatTooltip, MatIcon, MatListItem, MatMenuModule, MatPseudoCheckbox],
 })
 export class ButtonThemeSwitcherComponent {
   private store = inject(AppStore);
@@ -31,5 +32,20 @@ export class ButtonThemeSwitcherComponent {
       theme?.mode === 'manual' ? deepEquals(option.theme, theme) : option.theme.mode === 'auto',
     );
   });
-  private currentThemeTooltip = computed(() => `Current theme: ${this.currentOption()?.label.toLowerCase()}`);
+  private systemVariant = computed(() => (this.store.theme()?.variant === 'dark' ? 'dark' : 'light'));
+  private menuOptions = computed(() => {
+    const current = this.currentOption();
+    return this.options.map((option) => ({
+      ...option,
+      selected: option === current,
+      hint: option.theme.mode === 'auto' ? `${this.systemVariant()} now` : undefined,
+    }));
+  });
+  private currentThemeTooltip = computed(() => {
+    const current = this.currentOption();
+    if (!current) return 'Theme';
+    return current.theme.mode === 'auto'
+      ? `Theme: ${current.label} (${this.systemVariant()} now)`
+      : `Theme: ${current.label}`;
+  });
 }

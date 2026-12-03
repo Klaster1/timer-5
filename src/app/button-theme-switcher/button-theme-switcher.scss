@@ -1,7 +1,34 @@
+@use 'pkg:@angular/material' as mat;
+@use '../../m3-theme' as theme;
+
+// styles.scss includes the mat-option tokens only in the dark theme. The light theme falls back to the values mat-option would get.
+$selected-background: mat.get-theme-color(theme.$light-theme, secondary-container);
+$selected-color: mat.get-theme-color(theme.$light-theme, on-secondary-container);
+
 :host {
   position: relative;
   overflow: hidden;
   width: 100%;
   height: 48px;
   display: block;
+}
+
+.theme-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.theme-option-hint {
+  opacity: 0.6;
+}
+
+.theme-option-selected:not(:hover, :focus) {
+  background-color: var(--mat-option-selected-state-layer-color, #{$selected-background});
+  color: var(--mat-option-selected-state-label-text-color, #{$selected-color});
+  --mat-pseudo-checkbox-minimal-selected-checkmark-color: var(
+    --mat-option-selected-state-label-text-color,
+    #{$selected-color}
+  );
 }

@@ -46,4 +46,8 @@ export class App {
   public buttonTheme(name: 'Dark' | 'Light' | 'System'): Locator {
     return this.page.getByRole('menuitem', { name });
   }
+
+  public buttonThemeChecked(): Locator {
+    return this.page.getByTestId('theme-button-check');
+  }
 }
