@@ -92,8 +92,12 @@ bootstrapApplication(AppComponent, {
         ],
       },
       {
-        path: 'hotkeys',
-        loadComponent: () => import('./app/dialog-hotkeys-cheatsheet/dialog-hotkeys-cheatsheet'),
+        path: 'help',
+        loadComponent: () => import('./app/dialog-help/dialog-help'),
+      },
+      {
+        path: 'help/:tab',
+        loadComponent: () => import('./app/dialog-help/dialog-help'),
       },
     ]),
     {

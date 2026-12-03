@@ -1,5 +1,11 @@
-<form class="mat-body" [formRoot]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
-  <mat-form-field class="name">
+<form
+  class="mat-body"
+  [formRoot]="form"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+  (keyup.esc)="onEscapeKeyup($event)"
+>
+  <mat-form-field class="name" #nameField>
     <mat-label>Name</mat-label>
     <input
       type="search"
@@ -15,7 +21,30 @@
       [value]="form.search().value()"
       (reset)="form.search().value.set('')"
     ></button-reset-input-control>
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      matTooltip="Search tips"
+      aria-label="Search tips"
+      [attr.aria-expanded]="searchHelpOpened()"
+      (click)="searchHelpOpened.set(!searchHelpOpened())"
+      data-e2e="tasks-filter__button-search-help"
+    >
+      <mat-icon svgIcon="help"></mat-icon>
+    </button>
   </mat-form-field>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="nameField.getConnectedOverlayOrigin()"
+    [cdkConnectedOverlayOpen]="searchHelpOpened()"
+    [cdkConnectedOverlayPositions]="searchHelpPositions"
+    (overlayOutsideClick)="searchHelpOpened.set(false)"
+    (overlayKeydown)="$event.key === 'Escape' && (escapeClosedSearchHelp = true)"
+    (detach)="searchHelpOpened.set(false)"
+  >
+    <search-help class="search-help-popover mat-elevation-z8" data-e2e="tasks-filter__search-help"></search-help>
+  </ng-template>
   <mat-form-field class="duration">
     <mat-label>Sort by duration</mat-label>
     <mat-select [formField]="form.durationSort">

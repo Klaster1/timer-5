@@ -51,6 +51,9 @@
         ></a>
       </mat-nav-list>
       <mat-action-list>
+        <button mat-list-item matTooltip="Help" (click)="openHelp()" data-e2e="navigation__button-help">
+          <mat-icon svgIcon="help"></mat-icon>
+        </button>
         <button
           mat-list-item
           matTooltip="Import/Export"

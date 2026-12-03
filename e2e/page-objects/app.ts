@@ -23,6 +23,10 @@ export class App {
     return this.page.getByTestId('navigation__button-tasks-dropped');
   }
 
+  public buttonHelp(): Locator {
+    return this.page.getByTestId('navigation__button-help');
+  }
+
   public buttonImportExport(): Locator {
     return this.page.getByTestId('navigation__button-import-export');
   }

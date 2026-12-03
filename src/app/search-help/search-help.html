@@ -1,0 +1,9 @@
+<table data-e2e="search-help">
+  @for (example of examples; track example.query) {
+  <tr>
+    <td><code>{{ example.query }}</code></td>
+    <td>{{ example.result }}</td>
+  </tr>
+  }
+</table>
+<p class="note">A word with a digit, like a ticket number, matches exactly.</p>

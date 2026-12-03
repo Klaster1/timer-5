@@ -102,6 +102,8 @@ export class ScreenTasks {
     name: {
       input: () => this.page.locator('tasks-filter .name input'),
       buttonClear: () => this.page.locator('tasks-filter .name button-reset-input-control button'),
+      buttonHelp: () => this.page.getByTestId('tasks-filter__button-search-help'),
+      help: () => this.page.getByTestId('tasks-filter__search-help'),
     },
     duration: {
       select: () => this.page.locator('tasks-filter .duration mat-select'),

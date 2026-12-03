@@ -9,6 +9,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
 import { ButtonThemeSwitcherComponent } from './button-theme-switcher/button-theme-switcher';
+import type { HelpTab } from './dialog-help/dialog-help';
 import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, hotkey } from './domain/hotkeys';
 import { toStoredTasks } from './domain/storage';
 import { TaskState } from './domain/task';
@@ -65,7 +66,7 @@ export class AppComponent {
 
   constructor() {
     this.hotkeysService.cheatSheetToggle.subscribe(() => {
-      this.routedDialogs.navigate(['hotkeys']);
+      this.routedDialogs.navigate(['help', 'hotkeys' satisfies HelpTab]);
     });
     this.keys.add([
       hotkey(KEYS_GO_ALL, 'Go to all tasks', () => this.router.navigate(['all'], { queryParamsHandling: 'merge' })),
@@ -91,5 +92,8 @@ export class AppComponent {
   }
   private import(event: Event) {
     this.importExport.import(event);
+  }
+  private openHelp() {
+    this.routedDialogs.navigate(['help']);
   }
 }

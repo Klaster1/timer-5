@@ -1,0 +1,23 @@
+<h1 mat-dialog-title>Help</h1>
+<div mat-dialog-content>
+  <mat-tab-group [selectedIndex]="selectedIndex()" mat-stretch-tabs="false" mat-align-tabs="start">
+    <mat-tab label="Search">
+      <search-help></search-help>
+    </mat-tab>
+    <mat-tab label="Keyboard shortcuts">
+      <dl>
+        @for (key of keys; track key.description) {
+        <dt>
+          @for (formatted of key.formatted | map: withoutCyrillics; track formatted) {
+          <kbd>{{ formatted }}</kbd>
+          }
+        </dt>
+        <dd>{{ key.description }}</dd>
+        }
+      </dl>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</div>

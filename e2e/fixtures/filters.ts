@@ -709,6 +709,32 @@ test.describe('Filters', () => {
       await expect.poll(listed).toEqual(['Cat photos', 'Standup']);
     });
 
+    test('Shows the search tips from the field', async ({ page }) => {
+      const help = screenTasks.filter.name.help;
+      await screenTasks.filter.name.buttonHelp().click();
+      await expect(help()).toContainText('stndup');
+      await expect(page).toHaveScreenshot('filters-search-help.webp');
+
+      // Typing keeps the tips open. The button and a click outside the field close them.
+      await screenTasks.filter.name.input().click();
+      await expect(help()).toBeVisible();
+      await screenTasks.filter.name.buttonHelp().click();
+      await expect(help()).toBeHidden();
+      await screenTasks.filter.name.buttonHelp().click();
+      await expect(help()).toBeVisible();
+      await screenTasks.total().click();
+      await expect(help()).toBeHidden();
+
+      // "Esc" closes the tips and leaves the filter panel open. The next "Esc" closes the panel.
+      await screenTasks.filter.name.buttonHelp().click();
+      await expect(help()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(help()).toBeHidden();
+      await expect(screenTasks.filter.panel()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(screenTasks.filter.panel()).toBeHidden();
+    });
+
     test('Finds a name by a search that has only a symbol', async ({ page }) => {
       await search(page, '-');
       await expect.poll(listed).toEqual(['MCDEV-1224 fix', 'MCDEV-1234 plan', 'Stand-up notes']);

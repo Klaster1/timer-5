@@ -1,5 +1,6 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
+import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form as signalForm } from '@angular/forms/signals';
@@ -15,6 +16,7 @@ import { DatetimeLocalDirective } from '@app/directives/datetime-local';
 import { ChartData, ScaleRange, hasChartData } from '@app/domain/chart';
 import { FilterMatrixParams, encodeFilterParams } from '@app/domain/router';
 import { AppStore } from '@app/providers/state';
+import { SearchHelpComponent } from '@app/search-help/search-help';
 import { deepEquals } from '@app/utils/assert';
 import { endOfDay } from 'date-fns/endOfDay';
 import { endOfMonth } from 'date-fns/endOfMonth';
@@ -67,6 +69,8 @@ interface FilterFormData {
     TimelineChartUplotComponent,
     ButtonResetInputComponent,
     MatTooltip,
+    CdkConnectedOverlay,
+    SearchHelpComponent,
   ],
 })
 export class TasksFilterComponent {
@@ -78,6 +82,13 @@ export class TasksFilterComponent {
   public readonly chartData = input<ChartData | undefined>(undefined);
   public readonly filterRange = input<readonly [Date | null, Date | null] | undefined>(undefined);
   public readonly decodedFilterParams = input<FilterMatrixParams>({});
+
+  private searchHelpOpened = signal(false);
+  // Under the field, or above it when the space below is short
+  private searchHelpPositions: ConnectedPosition[] = [
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+  ];
 
   private hasAnyTasks = computed(() => this.store.allTasks().length > 0);
 
@@ -114,6 +125,15 @@ export class TasksFilterComponent {
     toObservable(this.filterModel)
       .pipe(debounceTime(10), distinctUntilChanged(deepEquals), takeUntilDestroyed())
       .subscribe((value) => this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) }));
+  }
+
+  // The overlay closes the tips on the "Esc" keydown. The keyup that follows must not close the filter panel as well,
+  // which the task list does on "Esc".
+  private escapeClosedSearchHelp = false;
+  private onEscapeKeyup(event: Event) {
+    if (!this.escapeClosedSearchHelp) return;
+    this.escapeClosedSearchHelp = false;
+    event.stopPropagation();
   }
 
   private hasChartData = hasChartData;

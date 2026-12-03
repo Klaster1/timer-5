@@ -1,8 +1,11 @@
+search-help {
+  margin-top: 16px;
+}
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
   width: max-content;
-  margin: auto;
+  margin: 16px 0 0;
 }
 kbd {
   font-family: inherit;

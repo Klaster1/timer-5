@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { App } from '../page-objects/app';
-import { DialogHotkeyCheatsheet } from '../page-objects/dialog-hotkeys-cheatsheet';
+import { DialogHelp } from '../page-objects/dialog-help';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
 import {
@@ -16,39 +16,55 @@ import {
 
 test.describe('General', () => {
   let app: App;
-  let dialogHotkeyCheatsheet: DialogHotkeyCheatsheet;
+  let dialogHelp: DialogHelp;
   let screenTask: ScreenTask;
   let screenTasks: ScreenTasks;
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     app = new App(page);
-    dialogHotkeyCheatsheet = new DialogHotkeyCheatsheet(page);
+    dialogHelp = new DialogHelp(page);
     screenTask = new ScreenTask(page);
     screenTasks = new ScreenTasks(page);
   });
 
   test('Hotkey help', async ({ page }) => {
-    // Send "shift+?", assert the hotkey cheatsheet is opened
+    // Send "shift+?", assert the help opens at the keyboard shortcuts
     await page.keyboard.press('Shift+?');
+    await expect(dialogHelp.tab('Keyboard shortcuts')).toHaveAttribute('aria-selected', 'true');
     // Assert it displays all hotkeys, in english only
-    await expect(dialogHotkeyCheatsheet.descriptions()).toHaveCount(7);
+    await expect(dialogHelp.descriptions()).toHaveCount(7);
     await expect(page).toHaveScreenshot('general-hotkeys-only-tasks.webp');
 
     // Assert "Close" closes the dialog
-    await dialogHotkeyCheatsheet.buttonDismiss().click();
-    await expect(dialogHotkeyCheatsheet.dialog()).toBeHidden();
+    await dialogHelp.buttonDismiss().click();
+    await expect(dialogHelp.dialog()).toBeHidden();
 
     // Open a session, assert session hotkeys are displayed
     await screenTasks.addTask('Keys');
     await page.keyboard.press('Shift+?');
 
-    await expect(dialogHotkeyCheatsheet.descriptions()).toHaveCount(12);
+    await expect(dialogHelp.descriptions()).toHaveCount(12);
     await expect(page).toHaveScreenshot('general-hotkeys-task-opened.webp');
 
     // Open the dialog again, assert "Esc" closes the dialog
     await page.keyboard.press('Escape');
-    await expect(dialogHotkeyCheatsheet.dialog()).toBeHidden();
+    await expect(dialogHelp.dialog()).toBeHidden();
+  });
+
+  test('Help button', async ({ page }) => {
+    // The left panel button opens the help at the search tips
+    await app.buttonHelp().click();
+    await expect(dialogHelp.tab('Search')).toHaveAttribute('aria-selected', 'true');
+    await expect(dialogHelp.searchHelp()).toContainText('stndup');
+    await expect(page).toHaveScreenshot('general-help-search.webp');
+
+    // The other tab has the keyboard shortcuts
+    await dialogHelp.tab('Keyboard shortcuts').click();
+    await expect(dialogHelp.descriptions()).toHaveCount(7);
+
+    await dialogHelp.buttonDismiss().click();
+    await expect(dialogHelp.dialog()).toBeHidden();
   });
 
   test('Esc does not close left navigation drawer', async ({ page }) => {
@@ -250,12 +266,12 @@ test.describe('General', () => {
 
     // Open the hotkeys dialog, assert every icon stays where it was
     await page.keyboard.press('Shift+?');
-    await expect(dialogHotkeyCheatsheet.dialog()).toBeVisible();
+    await expect(dialogHelp.dialog()).toBeVisible();
     expect(await iconBoxes()).toEqual(before);
 
     // Close it, assert the icons are still in place
     await page.keyboard.press('Escape');
-    await expect(dialogHotkeyCheatsheet.dialog()).toBeHidden();
+    await expect(dialogHelp.dialog()).toBeHidden();
     expect(await iconBoxes()).toEqual(before);
   });
 });
