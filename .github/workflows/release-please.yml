@@ -17,20 +17,25 @@ jobs:
     steps:
       # It keeps a release pull request open that bumps the version and writes CHANGELOG.md from the commit titles.
       # Merging that pull request tags the release and publishes it on GitHub.
-      - uses: googleapis/release-please-action@v4
+      - id: release
+        uses: googleapis/release-please-action@v4
         with:
           # The personal access token, not the default one: pushes and releases made with the default token start no
           # workflows, so the merge below would neither tag the release nor deploy.
           token: ${{ secrets.GH_TOKEN }}
 
       # The release pull request holds only the version and the changelog, and its commits passed CI before they
-      # reached master, so it merges at once. The label is the one release-please puts on its own pull requests.
+      # reached master, so it merges at once. The pull request comes from the step's output: GitHub's search for the label
+      # release-please puts on its pull requests can miss one opened seconds before. The search finds one left open by
+      # an earlier run.
       - name: Merge the release pull request
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_PRS: ${{ steps.release.outputs.prs || '[]' }}
         run: |
-          for number in $(gh pr list --label "autorelease: pending" --state open --json number --jq '.[].number'); do
+          numbers=$( (jq -r '.[].number' <<< "$RELEASE_PRS"; gh pr list --label "autorelease: pending" --state open --json number --jq '.[].number') | sort -u)
+          for number in $numbers; do
             merged=false
             for attempt in 1 2 3 4 5; do
               if gh pr merge "$number" --squash; then merged=true; break; fi
