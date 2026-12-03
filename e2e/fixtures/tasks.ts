@@ -9,6 +9,7 @@ import { DialogSplitSession } from '../page-objects/dialog-split-session';
 import { MenuTaskActions } from '../page-objects/menu-task-actions';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
+import { Snackbar } from '../page-objects/snackbar';
 import { Tooltip } from '../page-objects/tooltip';
 import {
   advanceDate,
@@ -33,6 +34,7 @@ test.describe('Tasks', () => {
   let menuTaskActions: MenuTaskActions;
   let screenTask: ScreenTask;
   let screenTasks: ScreenTasks;
+  let snackbar: Snackbar;
   let tooltip: Tooltip;
 
   test.beforeEach(async ({ page }) => {
@@ -45,6 +47,7 @@ test.describe('Tasks', () => {
     menuTaskActions = new MenuTaskActions(page);
     screenTask = new ScreenTask(page);
     screenTasks = new ScreenTasks(page);
+    snackbar = new Snackbar(page);
     tooltip = new Tooltip(page);
   });
 
@@ -308,6 +311,56 @@ test.describe('Tasks', () => {
     await menuTaskActions.optionActive().click();
     await pressCombo(page, 'esc');
     await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+  });
+
+  test('Finishing a running task stops it', async ({ page }) => {
+    await mockDate(page, new Date('2024-06-01T12:00:00'));
+    await screenTasks.emptyStateAddTaskButton().click();
+    await dialogCreateTask.input().fill('Task');
+    await dialogCreateTask.buttonSubmit().click();
+    await screenTask.buttonStart().click();
+    await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
+    await expect(screenTask.sessionEnd().first()).not.toContainText(/\d/);
+    await advanceDate(page, 10 * 60 * 1000);
+
+    // Change the running task to finished, assert it stops and the snackbar says so
+    await menuTaskActions.openState(screenTask.buttonTaskAction());
+    await menuTaskActions.optionFinished().click();
+    await pressCombo(page, 'esc');
+    await expect(snackbar.root()).toContainText('Stopped “Task” and moved it to Finished');
+    await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
+    await expect(screenTask.sessionEnd().first()).toContainText(/\d/);
+    await expect(screenTask.buttonStart()).toBeVisible();
+    await expect(app.favicon()).toHaveAttribute('href', /\/favicon\.svg/);
+
+    // Undo, assert the task runs again and is back in the active list
+    await snackbar.buttonAction().click();
+    await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
+    await expect(screenTask.sessionEnd().first()).not.toContainText(/\d/);
+    await expect(screenTask.buttonStop()).toBeVisible();
+    await app.buttonActiveTasks().click();
+    await expect(screenTasks.taskItemByText('Task')).toHaveCount(1);
+
+    // Change the running task to dropped, assert the same
+    await screenTasks.taskItem().first().click();
+    await menuTaskActions.openState(screenTask.buttonTaskAction());
+    await menuTaskActions.optionDropped().click();
+    await pressCombo(page, 'esc');
+    await expect(snackbar.root()).toContainText('Stopped “Task” and moved it to Dropped');
+    await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'delete');
+    await expect(screenTask.sessionEnd().first()).toContainText(/\d/);
+
+    await snackbar.buttonAction().click();
+    await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
+
+    // Change a task that is not running to finished, assert there is no snackbar
+    await screenTask.buttonStop().click();
+    await expect(screenTask.buttonStart()).toBeVisible();
+    await menuTaskActions.openState(screenTask.buttonTaskAction());
+    await menuTaskActions.optionFinished().click();
+    await pressCombo(page, 'esc');
+    await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
+    await expect(snackbar.root()).toBeHidden();
   });
 
   test('Renaming the task', async ({ page }) => {

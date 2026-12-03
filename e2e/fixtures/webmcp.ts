@@ -252,6 +252,12 @@ test.describe('WebMCP', () => {
     });
     expect(await callTool(page, 'list_tasks', { state: 'dropped' })).toMatchObject({ total: 2 });
 
+    // Finish a running task, assert its running session ends
+    expect(await callTool(page, 'set_task_state', { taskId: 'run1', state: 'finished' })).toMatchObject({
+      state: 'finished',
+      running: false,
+    });
+
     // Edit a session, assert the new times
     expect(
       await callTool(page, 'edit_session', {

@@ -312,7 +312,7 @@ export const webMcpTools: WebMcpToolDescriptor[] = [
     {
       name: 'set_task_state',
       description:
-        'Moves a task to the active, finished or dropped list. It does not stop a running session; call stop_task for that.',
+        'Moves a task to the active, finished or dropped list. Moving a running task to finished or dropped stops its running session.',
       inputSchema: {
         type: 'object',
         properties: {

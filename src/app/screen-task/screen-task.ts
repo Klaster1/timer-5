@@ -32,6 +32,7 @@ import { MapPipe } from '@app/pipes/map';
 import { TaskStateIconPipe } from '@app/pipes/task-state-icon';
 import { RoutedDialogs } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
+import { TaskStateChanger } from '@app/providers/task-state-changer';
 import { optionalDate } from '@app/utils/date';
 import { HotkeysService } from 'angular2-hotkeys';
 import { ButtonSessionActionsComponent } from './button-session-actions/button-session-actions';
@@ -62,6 +63,7 @@ import { ButtonSessionActionsComponent } from './button-session-actions/button-s
 })
 export default class ScreenTaskComponent {
   private store = inject(AppStore);
+  private taskStateChanger = inject(TaskStateChanger);
   private keys = inject<HotkeysService>(HotkeysService);
   private destroyRef = inject(DestroyRef);
   private routedDialogs = inject(RoutedDialogs);
@@ -100,7 +102,7 @@ export default class ScreenTaskComponent {
     }),
     hotkey(KEYS_MARK_FINISHED, `Mark as finished`, () => {
       const task = this.currentTask();
-      if (task) this.store.updateTaskState(task.id, TaskState.finished);
+      if (task) this.taskStateChanger.change(task, TaskState.finished);
     }),
     hotkey(KEYS_MARK_ACTIVE, `Mark as active`, () => {
       const task = this.currentTask();

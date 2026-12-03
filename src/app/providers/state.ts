@@ -2,6 +2,7 @@ import { computed, DestroyRef, effect, inject, Service, Signal, signal } from '@
 import { Router } from '@angular/router';
 import { fromStoredTasks, toStoredTasks } from '@app/domain/storage';
 import {
+  isSessionRunning,
   isSessionWithId,
   isTaskRunning,
   makeTaskId,
@@ -189,10 +190,23 @@ export class AppStore {
     });
   }
 
-  updateTaskState(taskId: string, state: TaskState): void {
+  updateTaskState(taskId: string, state: TaskState, timestamp = Date.now()): void {
     this.update((draft) => {
       const task = draft.tasks[taskId];
-      if (task) task.state = state;
+      if (!task) return;
+      task.state = state;
+      if (state === TaskState.active) return;
+      const session = task.sessions.find(isSessionRunning);
+      if (session) task.sessions.splice(task.sessions.indexOf(session), 1, { start: session.start, end: timestamp });
+    });
+  }
+  reopenTask(taskId: string, state: TaskState, sessionStart: number): void {
+    this.update((draft) => {
+      const task = draft.tasks[taskId];
+      const session = task?.sessions.find((session) => session.start === sessionStart);
+      if (!task || !session) return;
+      task.state = state;
+      session.end = undefined;
     });
   }
 

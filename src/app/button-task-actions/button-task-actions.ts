@@ -9,6 +9,7 @@ import { TaskStatePipe } from '@app/pipes/task-state';
 import { TaskStateIconPipe } from '@app/pipes/task-state-icon';
 import { DialogLinkDirective } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
+import { TaskStateChanger } from '@app/providers/task-state-changer';
 
 @Component({
   templateUrl: './button-task-actions.html',
@@ -30,6 +31,7 @@ import { AppStore } from '@app/providers/state';
 })
 export class ButtonTaskActionsComponent {
   private store = inject(AppStore);
+  private taskStateChanger = inject(TaskStateChanger);
   task = input<Task>();
   private taskState = TaskState;
 
@@ -39,6 +41,6 @@ export class ButtonTaskActionsComponent {
   }
   private changeTaskState(state: TaskState) {
     const task = this.task();
-    if (task) this.store.updateTaskState(task.id, state);
+    if (task) this.taskStateChanger.change(task, state);
   }
 }
