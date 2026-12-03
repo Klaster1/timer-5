@@ -77,6 +77,9 @@ const importDataAndPrepare = async (page: Page): Promise<void> => {
   await pressCombo(page, 'g t j s');
   await mockDate(page, '2024-07-13T15:33:44');
   await pressCombo(page, 'esc');
+  // The filter panel shows the chart, with the open task in its colour
+  await page.locator('[data-e2e="screen-tasks__button-toggle-filter"]').click();
+  await page.locator('timeline-chart-uplot canvas').waitFor();
 };
 
 const createReadmeScreenshot = async (page: Page): Promise<void> => {
@@ -166,6 +169,9 @@ const createSocialScreenshot = async (page: Page): Promise<void> => {
     height: height * scale - padding * 2 * scale,
   });
   await closeOverlays(page);
+  // The social image is small: the task list reads better there than the chart
+  await page.locator('[data-e2e="screen-tasks__button-toggle-filter"]').click();
+  await page.locator('tasks-filter').waitFor({ state: 'detached' });
   await waitForStableFrame(page);
   await parkCursor(page);
 
