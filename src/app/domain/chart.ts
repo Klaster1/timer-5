@@ -1,24 +1,31 @@
-import { sessionDurationPure, Task, TaskId } from '@app/domain/task';
-import { endOfDay } from 'date-fns/endOfDay';
-import { millisecondsToSeconds } from 'date-fns/millisecondsToSeconds';
+import { Milliseconds } from '@app/domain/date-time';
+import { Task, TaskId } from '@app/domain/task';
+import { isNumber } from '@app/utils/assert';
+import { addDays } from 'date-fns/addDays';
+import { addHours } from 'date-fns/addHours';
 import { startOfDay } from 'date-fns/startOfDay';
+import { startOfHour } from 'date-fns/startOfHour';
 
 export type ScaleRange = readonly [Date | null, Date | null];
-type DateRange = [Date, Date];
-export type ChartData = [number[], number[], number[]];
 
-const generateRanges = (start: Date, end: Date): DateRange[] => {
-  let rangeStart: Date = start;
-  const result: DateRange[] = [];
-  while (rangeStart.valueOf() < end.valueOf()) {
-    const range: DateRange = [startOfDay(rangeStart), endOfDay(rangeStart)];
-    result.push(range);
-    rangeStart = new Date(range[1].valueOf() + 1);
-  }
-  return result;
+export type BarSize = 'day' | 'hour';
+/** The time of each task in one day or hour, in milliseconds. `end` is the start of the next bar. */
+export type Bar = { start: Milliseconds; end: Milliseconds; tasks: Map<TaskId, Milliseconds>; duration: Milliseconds };
+
+/** What the chart draws: all tasks as bars, split into the tasks of the list and the rest. */
+export type ChartModel = {
+  /** One bar per day, from the earliest session to today. Does not depend on the filter. */
+  days: readonly Bar[];
+  /** Every task, for the hourly bars of the days in view */
+  allTasks: readonly Task[];
+  /** The tasks of the list */
+  current: ReadonlySet<TaskId>;
 };
 
-const getEarliestSessionStart = (tasks: Task[]): number | undefined => {
+const barStart = { day: startOfDay, hour: startOfHour } satisfies Record<BarSize, (date: number) => Date>;
+const nextBar = { day: addDays, hour: addHours } satisfies Record<BarSize, (date: number, amount: number) => Date>;
+
+export const getEarliestSessionStart = (tasks: readonly Task[]): Milliseconds | undefined => {
   let earliest: number | undefined;
   for (const task of tasks) {
     for (const session of task.sessions) {
@@ -28,62 +35,55 @@ const getEarliestSessionStart = (tasks: Task[]): number | undefined => {
   return earliest;
 };
 
-type Bar = { start: Date; end: Date; tasks: Set<TaskId>; duration: number };
-/** One bar per day, from the earliest session to today. Does not depend on the filter. */
-export type ChartBars = readonly Bar[];
-
-export const chartBars = (allTasks: Task[]): ChartBars => {
-  const earliestStart = getEarliestSessionStart(allTasks);
-  if (earliestStart === undefined) {
-    return [];
+/**
+ * Bars of one size from `from` to `to`, with each finished session cut at the bar edges.
+ * Running sessions are left out.
+ */
+export const chartBars = (tasks: readonly Task[], size: BarSize, from: Milliseconds, to: Milliseconds): Bar[] => {
+  const bars = new Map<number, Bar>();
+  for (let start = barStart[size](from).valueOf(); start < to; ) {
+    const end = nextBar[size](start, 1).valueOf();
+    bars.set(start, { start, end, tasks: new Map(), duration: 0 });
+    start = end;
   }
-  const byDay = new Map(
-    generateRanges(new Date(earliestStart), new Date()).map(([start, end]): [number, Bar] => [
-      start.valueOf(),
-      { start, end, tasks: new Set(), duration: 0 },
-    ]),
-  );
-  for (const task of allTasks) {
+  for (const task of tasks) {
     for (const session of task.sessions) {
-      let start = session.start;
-      let duration = sessionDurationPure(session);
-      while (duration >= 10) {
-        const bar = byDay.get(startOfDay(start).valueOf());
-        if (!bar) {
-          break;
-        }
-        const sliceDuration = Math.min(bar.end.valueOf(), session.end!) - Math.max(bar.start.valueOf(), start);
-        bar.tasks.add(task.id);
-        bar.duration += sliceDuration;
-        duration -= sliceDuration;
-        start = bar.end.valueOf() + 1;
+      if (!isNumber(session.end) || session.end <= from || session.start >= to) continue;
+      let time = Math.max(session.start, from);
+      const sessionEnd = Math.min(session.end, to);
+      while (time < sessionEnd) {
+        const bar = bars.get(barStart[size](time).valueOf());
+        if (!bar) break;
+        const slice = Math.min(bar.end, sessionEnd) - time;
+        bar.tasks.set(task.id, (bar.tasks.get(task.id) ?? 0) + slice);
+        bar.duration += slice;
+        time = bar.end;
       }
     }
   }
-  return [...byDay.values()];
+  return [...bars.values()];
 };
 
-const includesAny = (ids: Set<TaskId>, wanted: Set<TaskId>): boolean => {
-  for (const id of ids) {
-    if (wanted.has(id)) return true;
+export const chartDays = (tasks: readonly Task[], now = Date.now()): Bar[] => {
+  const earliest = getEarliestSessionStart(tasks);
+  return earliest === undefined ? [] : chartBars(tasks, 'day', earliest, nextBar.day(startOfDay(now), 1).valueOf());
+};
+
+/** The time of the bar's tasks that are in `current`, and of the rest */
+export const splitBar = (bar: Bar, current: ReadonlySet<TaskId>): { current: Milliseconds; other: Milliseconds } => {
+  let inCurrent = 0;
+  for (const [id, duration] of bar.tasks) {
+    if (current.has(id)) inCurrent += duration;
   }
-  return false;
+  return { current: inCurrent, other: bar.duration - inCurrent };
 };
 
-/** Splits each bar's duration into the part with current tasks and the part without them. */
-export const chartSeries = (bars: ChartBars, currentTasks: Task[]): ChartData => {
-  const currentTaskIds = new Set(currentTasks.map((t) => t.id));
-  const times: number[] = [];
-  const current: number[] = [];
-  const other: number[] = [];
-  for (const bar of bars) {
-    const duration = bar.duration;
-    const isCurrent = includesAny(bar.tasks, currentTaskIds);
-    times.push(millisecondsToSeconds(bar.start.valueOf()), millisecondsToSeconds(bar.end.valueOf()));
-    current.push(isCurrent ? duration : 0, isCurrent ? duration : 0);
-    other.push(isCurrent ? 0 : duration, isCurrent ? 0 : duration);
-  }
-  return [times, current, other];
-};
+// Mid-tone colours that read on both the light and the dark theme
+const taskColors = ['#42a5f5', '#ffa726', '#ab47bc', '#ec407a', '#26a69a', '#9ccc65', '#5c6bc0', '#8d6e63'];
 
-export const hasChartData = (data: ChartData): boolean => !!data[0]?.length;
+/** A task keeps its colour in every bar and in the list. With more tasks than colours, colours repeat. */
+export const taskColor = (id: TaskId): string => {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  return taskColors[Math.abs(hash) % taskColors.length]!;
+};

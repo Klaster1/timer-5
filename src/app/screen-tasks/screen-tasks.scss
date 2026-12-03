@@ -35,9 +35,35 @@ mat-icon.running {
   display: grid;
   grid-template-columns: 1fr auto;
 }
+.name-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
 .name {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+// The task's colour in the chart
+.task-color {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  align-self: center;
+}
+// The task's time in the chart bar under the pointer
+.chart-hint {
+  flex: none;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.chart-highlighted {
+  background: color-mix(in srgb, var(--timer-logo-color) 16%, transparent);
+}
+.chart-dimmed {
+  opacity: 0.45;
 }
 .tasks {
   grid-area: tasks;

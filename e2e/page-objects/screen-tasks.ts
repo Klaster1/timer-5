@@ -30,6 +30,16 @@ export class ScreenTasks {
     return this.page.getByTestId('screen-tasks__task-name');
   }
 
+  /** The dot in the task's chart colour, shown while the filter panel is open */
+  public taskColor() {
+    return this.page.getByTestId('screen-tasks__task-color');
+  }
+
+  /** The task's time in the chart bar under the pointer */
+  public taskChartHint() {
+    return this.page.getByTestId('screen-tasks__task-chart-hint');
+  }
+
   public buttonTaskAction() {
     return this.page.locator('screen-tasks').getByTestId('button-task-actions__trigger');
   }
@@ -99,6 +109,8 @@ export class ScreenTasks {
     chart: () => this.page.locator('tasks-filter timeline-chart-uplot'),
     chartOverlay: () => this.page.locator('tasks-filter .u-over'),
     chartLegendDay: () => this.page.locator('tasks-filter .u-legend .u-value').first(),
+    /** "Day" or "Hour": the size of the chart's bars */
+    chartLegendBarSize: () => this.page.locator('tasks-filter .u-legend .u-label').first(),
     name: {
       input: () => this.page.locator('tasks-filter .name input'),
       buttonClear: () => this.page.locator('tasks-filter .name button-reset-input-control button'),

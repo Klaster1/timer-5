@@ -1,7 +1,7 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form as signalForm } from '@angular/forms/signals';
 import { MatIconButton } from '@angular/material/button';
@@ -13,8 +13,9 @@ import { MatOption, MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { DatetimeLocalDirective } from '@app/directives/datetime-local';
-import { ChartData, ScaleRange, hasChartData } from '@app/domain/chart';
+import { ChartModel, ScaleRange } from '@app/domain/chart';
 import { FilterMatrixParams, encodeFilterParams } from '@app/domain/router';
+import { TaskId } from '@app/domain/task';
 import { AppStore } from '@app/providers/state';
 import { SearchHelpComponent } from '@app/search-help/search-help';
 import { deepEquals } from '@app/utils/assert';
@@ -32,7 +33,7 @@ import { subWeeks } from 'date-fns/subWeeks';
 import { subYears } from 'date-fns/subYears';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ButtonResetInputComponent } from '../../directives/button-reset-input';
-import { TimelineChartUplotComponent } from './timeline-chart-uplot';
+import { HoveredBar, TimelineChartUplotComponent } from './timeline-chart-uplot';
 
 interface FilterFormData {
   search: string;
@@ -79,9 +80,11 @@ export class TasksFilterComponent {
   private destroyRef = inject(DestroyRef);
 
   // Inputs from parent (screen-tasks)
-  public readonly chartData = input<ChartData | undefined>(undefined);
+  public readonly chartModel = input<ChartModel | undefined>(undefined);
+  public readonly chartHighlightedTask = input<TaskId | undefined>(undefined);
   public readonly filterRange = input<readonly [Date | null, Date | null] | undefined>(undefined);
   public readonly decodedFilterParams = input<FilterMatrixParams>({});
+  public readonly hoveredBarChange = output<HoveredBar | null>();
 
   private searchHelpOpened = signal(false);
   // Under the field, or above it when the space below is short
@@ -93,10 +96,10 @@ export class TasksFilterComponent {
   private hasAnyTasks = computed(() => this.store.allTasks().length > 0);
 
   private dataRange = computed(() => {
-    const data = this.chartData();
+    const model = this.chartModel();
     const range = this.filterRange();
-    if (!data || !hasChartData(data) || !range) return undefined;
-    return { data, range } as const;
+    if (!model?.days.length || !range) return undefined;
+    return { model, range } as const;
   });
 
   private filterModel = signal<FilterFormData>({
@@ -135,8 +138,6 @@ export class TasksFilterComponent {
     this.escapeClosedSearchHelp = false;
     event.stopPropagation();
   }
-
-  private hasChartData = hasChartData;
 
   private toFilterParams(data: FilterFormData): FilterMatrixParams {
     return {

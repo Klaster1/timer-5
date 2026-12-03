@@ -23,13 +23,15 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { ButtonTaskActionsComponent } from '@app/button-task-actions/button-task-actions';
 import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
-import { chartBars, chartSeries } from '@app/domain/chart';
+import { ChartModel, chartDays, taskColor } from '@app/domain/chart';
+import { formatDurationShort } from '@app/domain/date-time';
 import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH, hotkey } from '@app/domain/hotkeys';
 import { decodeFilterMatrixParams, decodeTaskState } from '@app/domain/router';
 import {
   NameMatches,
   SessionDragEvent,
   Task,
+  TaskId,
   TaskState,
   filterTasks,
   isTaskRunning,
@@ -46,10 +48,12 @@ import type ScreenTaskComponent from '@app/screen-task/screen-task';
 import { TypeSafeCdkVirtualForDirective } from '@app/screen-task/type-safe-virtual-for';
 import { deepEquals } from '@app/utils/assert';
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
+import { format } from 'date-fns/format';
 import { CheckViewportSizeWhenValueChangesDirective } from './checkViewportSizeWhenValueChanges';
 import { EmptyStateComponent } from './empty-state/empty-state';
 import { ScrollToIndexDirective } from './scrollToIndex';
 import { TasksFilterComponent } from './tasks-filter/tasks-filter';
+import { HoveredBar } from './tasks-filter/timeline-chart-uplot';
 
 const SEARCH_DEBOUNCE_MS = 100;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -140,8 +144,14 @@ export default class ScreenTasksComponent {
   // the most expensive part with thousands of tasks, in the next one. The first value applies at once.
   private listedTasks = debounced(() => this.currentTasks(), nextFrame);
   private listTasks = computed(() => this.listedTasks.value() ?? []);
-  private dayBars = computed(() => chartBars(this.store.allTasks()));
-  private filterChartData = computed(() => chartSeries(this.dayBars(), this.currentTasks()));
+  private chartDays = computed(() => chartDays(this.store.allTasks()));
+  private chartModel = computed(
+    (): ChartModel => ({
+      days: this.chartDays(),
+      allTasks: this.store.allTasks(),
+      current: new Set(this.currentTasks().map((task) => task.id)),
+    }),
+  );
   private filterRange = computed(
     () => [this.decodedFilterParams().from ?? null, this.decodedFilterParams().to ?? null] as const,
   );
@@ -152,6 +162,15 @@ export default class ScreenTasksComponent {
     const filterPresent = this.filterPresent();
     const filterToggles = this.filterToggles();
     return filterToggles !== undefined ? filterToggles : filterPresent;
+  });
+  private hoveredBar = signal<HoveredBar | null>(null);
+  /** While the pointer is on a chart bar: each task of that bar, with its time there, such as "30m on 11/17" */
+  private chartHints = computed(() => {
+    const hovered = this.searchOpened() ? this.hoveredBar() : null;
+    if (!hovered) return null;
+    const when =
+      hovered.size === 'hour' ? `at ${format(hovered.bar.start, 'HH:mm')}` : `on ${format(hovered.bar.start, 'M/d')}`;
+    return new Map([...hovered.bar.tasks].map(([id, duration]) => [id, `${formatDurationShort(duration)} ${when}`]));
   });
 
   // The currently open task detail component, set by the <router-outlet> activate/deactivate events
@@ -164,6 +183,14 @@ export default class ScreenTasksComponent {
   });
 
   private isCurrentTaskOpened = computed(() => !!this.openTask());
+  /** The list item with keyboard focus on it or inside it, such as on its actions button */
+  private focusedTaskId = signal<TaskId | undefined>(undefined);
+  /** The list item under the pointer */
+  private pointedTaskId = signal<TaskId | undefined>(undefined);
+  /** The task the chart shows in its colour, with every other task in grey: the pointed one, else the focused one, else the open one */
+  private chartHighlightedTask = computed(
+    () => this.pointedTaskId() ?? this.focusedTaskId() ?? this.openTask()?.taskId(),
+  );
 
   constructor() {
     // When a search opens, the workers get the names, so the first keystroke does not wait for them
@@ -204,6 +231,7 @@ export default class ScreenTasksComponent {
   }
 
   private taskDuration = taskDuration;
+  private taskColor = taskColor;
   private tasksDuration = tasksDuration;
   private taskState = TaskState;
   private isTaskRunning = isTaskRunning;

@@ -20,9 +20,11 @@
     @defer { @if (searchOpened()) {
     <tasks-filter
       (keyup.esc)="toggleFilter(false)"
-      [chartData]="filterChartData()"
+      [chartModel]="chartModel()"
+      [chartHighlightedTask]="chartHighlightedTask()"
       [filterRange]="filterRange()"
       [decodedFilterParams]="decodedFilterParams()"
+      (hoveredBarChange)="hoveredBar.set($event)"
     ></tasks-filter>
     } } @if (listTasks().length) {
     <cdk-virtual-scroll-viewport
@@ -43,6 +45,12 @@
           routerLinkActive
           #rla="routerLinkActive"
           queryParamsHandling="merge"
+          [class.chart-highlighted]="chartHints()?.has(task.id)"
+          [class.chart-dimmed]="chartHints() && !chartHints()?.has(task.id)"
+          (focusin)="focusedTaskId.set(task.id)"
+          (focusout)="focusedTaskId.set(undefined)"
+          (pointerenter)="pointedTaskId.set(task.id)"
+          (pointerleave)="pointedTaskId.set(undefined)"
         >
           <mat-icon
             [svgIcon]="task | taskStateIcon"
@@ -51,7 +59,19 @@
             matListItemIcon
           ></mat-icon>
           <div matListItemTitle class="item-title">
-            <span class="name" data-e2e="screen-tasks__task-name">{{ task.name }}</span>
+            <span class="name-cell">
+              @if (searchOpened()) {
+              <span
+                class="task-color"
+                [style.background]="task.id | map: taskColor"
+                data-e2e="screen-tasks__task-color"
+              ></span>
+              }
+              <span class="name" data-e2e="screen-tasks__task-name">{{ task.name }}</span>
+              @if (chartHints()?.get(task.id); as hint) {
+              <span class="chart-hint" data-e2e="screen-tasks__task-chart-hint">{{ hint }}</span>
+              }
+            </span>
             <duration data-e2e="screen-tasks__task-duration" [value]="task | map: taskDuration"></duration>
           </div>
           <button-task-actions matListItemMeta [task]="task"></button-task-actions>

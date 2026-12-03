@@ -96,13 +96,14 @@
 @if (hasAnyTasks()) { @if (dataRange(); as dataRange) { @defer {
 <timeline-chart-uplot
   [@inOutAnimation]
-  [chartData]="dataRange.data"
-  barWidth="day"
+  [model]="dataRange.model"
+  [highlighted]="chartHighlightedTask()"
   [range]="dataRange.range"
   (rangeChange)="onChartRangeChange($event)"
+  (hoveredBarChange)="hoveredBarChange.emit($event)"
 ></timeline-chart-uplot>
 } } @else {
-<timeline-chart-uplot [chartData]="[[], []]" barWidth="day"></timeline-chart-uplot>
+<timeline-chart-uplot [model]="chartModel()" [highlighted]="chartHighlightedTask()"></timeline-chart-uplot>
 } }
 
 <svg style="display: none">

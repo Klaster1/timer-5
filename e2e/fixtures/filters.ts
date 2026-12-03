@@ -32,7 +32,8 @@ test.describe('Filters', () => {
     // Send "ctrl+f" keys
     await pressCombo(page, 'ctrl+f');
 
-    await expect(page).toHaveScreenshot('filters-empty-filter.webp');
+    // Tasks added in the app get random ids, so their colours change from run to run
+    await expect(page).toHaveScreenshot('filters-empty-filter.webp', { mask: [screenTasks.taskColor()] });
     // Fill in the "Name filter", in lowercase
     await screenTasks.filter.name.input().fill('game');
 
@@ -41,7 +42,7 @@ test.describe('Filters', () => {
     // Assert the displayed tasks match the filter
     await expect(screenTasks.taskItem()).toHaveCount(1);
     await expect(screenTasks.taskName().nth(0)).toHaveText('GAME');
-    await expect(page).toHaveScreenshot('filters-name-filled.webp');
+    await expect(page).toHaveScreenshot('filters-name-filled.webp', { mask: [screenTasks.taskColor()] });
 
     // Assert the URL ends with "?search=${value}"
     await expect.poll(async () => getLocationSearch(page)).toBe('?search=game');
@@ -53,7 +54,7 @@ test.describe('Filters', () => {
 
     // Clear the filter value with "Clear" button in the form control
     await screenTasks.filter.name.buttonClear().click();
-    await expect(page).toHaveScreenshot('filters-cleared.webp');
+    await expect(page).toHaveScreenshot('filters-cleared.webp', { mask: [screenTasks.taskColor()] });
 
     // Assert all tasks are displayed
     await expect(screenTasks.taskItem()).toHaveCount(4);
@@ -460,6 +461,27 @@ test.describe('Filters', () => {
       await expect(screenTasks.filter.to.input()).toHaveValue('');
       await expectLegendDayAt(0, '2026-11-01');
       await expectLegendDayAt(1, '2026-11-18');
+    });
+
+    test('Hovering a bar shows the time of each task in it', async ({ page }) => {
+      // Hover the first day, assert only its task shows a hint with its time that day
+      await expectLegendDayAt(0, '2026-11-01');
+      await expect(screenTasks.taskChartHint()).toHaveText(['1h on 11/1']);
+      // Move the pointer off the chart, assert the hint is gone
+      await page.mouse.move(0, 0);
+      await expect(screenTasks.taskChartHint()).toHaveCount(0);
+
+      // Filter four hours of one day, assert the chart shows hourly bars
+      await screenTasks.filter.from.input().fill('2026-11-05T09:00');
+      await screenTasks.filter.to.input().fill('2026-11-05T12:59');
+      await expect(screenTasks.filter.chartLegendBarSize()).toHaveText('Hour');
+      // Hover the second hour, assert the task shows its time in that hour
+      await expect
+        .poll(async () => {
+          await screenTasks.hoverChart(0.375);
+          return screenTasks.taskChartHint().allTextContents();
+        })
+        .toEqual(['1h at 10:00']);
     });
 
     test('Selection', async ({ page }) => {
