@@ -1,5 +1,6 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { deepEquals, isNumber } from '@app/utils/assert';
+import { endOfMinute } from 'date-fns/endOfMinute';
 import { nanoid } from 'nanoid';
 import { DurationFn, Milliseconds } from './date-time';
 import { FilterMatrixParams, RouteFragmentParams } from './router';
@@ -141,7 +142,9 @@ const filterByTo: Filter = (filter, t) => {
   if (!t) return t;
   const { to } = filter;
   if (to instanceof Date && !Number.isNaN(to.valueOf())) {
-    const sessions = t.sessions.filter((s) => (isNumber(s.end) ? s.end <= to.valueOf() : s.start <= to.valueOf()));
+    // The fields show whole minutes, so To counts to the end of its minute
+    const end = endOfMinute(to).valueOf();
+    const sessions = t.sessions.filter((s) => (isNumber(s.end) ? s.end <= end : s.start <= end));
     return sessions.length ? { ...t, sessions } : null;
   } else {
     return t;

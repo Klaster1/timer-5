@@ -24,6 +24,7 @@ import { endOfMonth } from 'date-fns/endOfMonth';
 import { endOfWeek } from 'date-fns/endOfWeek';
 import { endOfYear } from 'date-fns/endOfYear';
 import { startOfDay } from 'date-fns/startOfDay';
+import { startOfMinute } from 'date-fns/startOfMinute';
 import { startOfMonth } from 'date-fns/startOfMonth';
 import { startOfWeek } from 'date-fns/startOfWeek';
 import { startOfYear } from 'date-fns/startOfYear';
@@ -159,56 +160,56 @@ export class TasksFilterComponent {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfDay(new Date()),
-      to: endOfDay(new Date()),
+      to: startOfMinute(endOfDay(new Date())),
     }));
   }
   private setYesterday() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfDay(subDays(new Date(), 1)),
-      to: endOfDay(subDays(new Date(), 1)),
+      to: startOfMinute(endOfDay(subDays(new Date(), 1))),
     }));
   }
   private setThisWeek() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfWeek(new Date(), { weekStartsOn: 1 }),
-      to: endOfWeek(new Date(), { weekStartsOn: 1 }),
+      to: startOfMinute(endOfWeek(new Date(), { weekStartsOn: 1 })),
     }));
   }
   private setPreviousWeek() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfWeek(subWeeks(new Date(), 1), { weekStartsOn: 1 }),
-      to: endOfWeek(subWeeks(new Date(), 1), { weekStartsOn: 1 }),
+      to: startOfMinute(endOfWeek(subWeeks(new Date(), 1), { weekStartsOn: 1 })),
     }));
   }
   private setThisMonth() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfMonth(new Date()),
-      to: endOfMonth(new Date()),
+      to: startOfMinute(endOfMonth(new Date())),
     }));
   }
   private setPreviousMonth() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfMonth(subMonths(new Date(), 1)),
-      to: endOfMonth(subMonths(new Date(), 1)),
+      to: startOfMinute(endOfMonth(subMonths(new Date(), 1))),
     }));
   }
   private setThisYear() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfYear(new Date()),
-      to: endOfYear(new Date()),
+      to: startOfMinute(endOfYear(new Date())),
     }));
   }
   private setPreviousYear() {
     this.filterModel.update((m) => ({
       ...m,
       from: startOfYear(subYears(new Date(), 1)),
-      to: endOfYear(subYears(new Date(), 1)),
+      to: startOfMinute(endOfYear(subYears(new Date(), 1))),
     }));
   }
 }

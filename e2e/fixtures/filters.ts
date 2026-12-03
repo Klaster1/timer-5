@@ -316,50 +316,49 @@ test.describe('Filters', () => {
     await screenTasks.buttonToggleFilter().click();
     await expect(screenTasks.taskName()).toHaveCount(8);
 
-    // The chart echoes the range back with whole seconds, so "To" settles on 23:59:59 instead of 23:59:59.999
+    // A preset sets "To" to the last minute of the period, and the filter counts it to the end of that minute
     // Apply each time preset, assert matching tasks/sessions are displayed and that "from", "to" inputs and query params are correct
     const presets = [
       {
         name: 'Today',
         from: '2026-11-18T00:00:00.000',
-        // The chart treats the end of the last day as the end of the data and clears "To"
-        to: null,
+        to: '2026-11-18T23:59',
         tasks: ['Today'],
       },
       {
         name: 'Yesterday',
         from: '2026-11-17T00:00:00.000',
-        to: '2026-11-17T23:59:59',
+        to: '2026-11-17T23:59',
         tasks: ['Yesterday'],
       },
       {
         name: 'This week',
         from: '2026-11-16T00:00:00.000',
-        to: '2026-11-22T23:59:59',
+        to: '2026-11-22T23:59',
         tasks: ['Today', 'Yesterday', 'Monday'],
       },
       {
         name: 'Previous week',
         from: '2026-11-09T00:00:00.000',
-        to: '2026-11-15T23:59:59',
+        to: '2026-11-15T23:59',
         tasks: ['Previous week'],
       },
       {
         name: 'This month',
         from: '2026-11-01T00:00:00.000',
-        to: '2026-11-30T23:59:59',
+        to: '2026-11-30T23:59',
         tasks: ['Today', 'Yesterday', 'Monday', 'Previous week', 'Early this month'],
       },
       {
         name: 'Previous month',
         from: '2026-10-01T00:00:00.000',
-        to: '2026-10-31T23:59:59',
+        to: '2026-10-31T23:59',
         tasks: ['Previous month'],
       },
       {
         name: 'This year',
         from: '2026-01-01T00:00:00.000',
-        to: '2026-12-31T23:59:59',
+        to: '2026-12-31T23:59',
         tasks: [
           'Today',
           'Yesterday',
@@ -373,7 +372,7 @@ test.describe('Filters', () => {
       {
         name: 'Previous year',
         from: '2025-01-01T00:00:00.000',
-        to: '2025-12-31T23:59:59',
+        to: '2025-12-31T23:59',
         tasks: ['Previous year'],
       },
     ];
@@ -385,10 +384,10 @@ test.describe('Filters', () => {
       await expect(screenTasks.filter.from.input(), preset.name).toHaveValue(
         preset.from.replace(/(T00:00):00\.000$/, '$1'),
       );
-      await expect(screenTasks.filter.to.input(), preset.name).toHaveValue(preset.to ?? '');
+      await expect(screenTasks.filter.to.input(), preset.name).toHaveValue(preset.to);
       await expect
         .poll(async () => getFilterParams(page), { message: preset.name })
-        .toEqual(preset.to ? { from: `${preset.from}Z`, to: `${preset.to}.000Z` } : { from: `${preset.from}Z` });
+        .toEqual({ from: `${preset.from}Z`, to: `${preset.to}:00.000Z` });
     }
 
     // Apply the "Any time" preset, assert everything is displayed and the filter is empty
