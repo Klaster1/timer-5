@@ -713,7 +713,8 @@ test.describe('Filters', () => {
       const help = screenTasks.filter.name.help;
       await screenTasks.filter.name.buttonHelp().click();
       await expect(help()).toContainText('stndup');
-      await expect(page).toHaveScreenshot('filters-search-help.webp');
+      // The chart's axis labels fall back to a different font on the CI runner and in the Playwright Server image
+      await expect(page).toHaveScreenshot('filters-search-help.webp', { mask: [screenTasks.filter.chart()] });
 
       // Typing keeps the tips open. The button and a click outside the field close them.
       await screenTasks.filter.name.input().click();
