@@ -34,6 +34,8 @@ export class DatetimeLocalDirective implements ControlValueAccessor {
 
   private _handleInput(event: Event): void {
     if (!(event.target instanceof HTMLInputElement)) return;
+    // A date under the field's `min` stays in the field, marked invalid, and doesn't reach the model
+    if (event.target.validity.rangeUnderflow) return;
     const value = event.target.value;
     this.onChange(value.length ? new Date(value) : null);
   }

@@ -60,3 +60,8 @@ input[type='search']::-webkit-search-cancel-button {
   font-size: 14px;
   line-height: 20px;
 }
+
+// A year before 1970, such as 0002 while a year is typed digit by digit: the field keeps it and the filter skips it
+input:invalid {
+  color: var(--mat-sys-error);
+}

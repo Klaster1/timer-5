@@ -55,7 +55,7 @@
   </mat-form-field>
   <mat-form-field class="from">
     <mat-label>From</mat-label>
-    <input matInput placeholder="From" [formField]="form.from" type="datetime-local" />
+    <input matInput placeholder="From" [formField]="form.from" type="datetime-local" min="1970-01-01T00:00" />
     <button-reset-input-control
       matSuffix
       [value]="form.from().value()"
@@ -64,7 +64,14 @@
   </mat-form-field>
   <mat-form-field class="to">
     <mat-label>To</mat-label>
-    <input matInput placeholder="To" [formField]="form.to" cdkFocusRegionEnd type="datetime-local" />
+    <input
+      matInput
+      placeholder="To"
+      [formField]="form.to"
+      cdkFocusRegionEnd
+      type="datetime-local"
+      min="1970-01-01T00:00"
+    />
     <button-reset-input-control
       matSuffix
       [value]="form.to().value()"
