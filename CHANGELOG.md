@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.2.0](https://github.com/Klaster1/timer-5/compare/v5.1.1...v5.2.0) (2026-12-03)
+
+
+### Features
+
+* add search tips to the search field and a Help dialog ([43cdcf9](https://github.com/Klaster1/timer-5/commit/43cdcf9b262c968b9d57cc71e5490312650658b6))
+* show exact name matches first, and match ticket numbers exactly ([254aed0](https://github.com/Klaster1/timer-5/commit/254aed086b6b434e9f02248a50ecf82a32c76bc3))
+
 ## [5.1.1](https://github.com/Klaster1/timer-5/compare/v5.1.0...v5.1.1) (2026-11-19)
 
 
