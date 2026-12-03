@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/dialog-help/dialog-help.scss"],
+  "sourcesContent": ["search-help {\n  margin-top: 16px;\n}\ndl {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  width: max-content;\n  margin: 16px 0 0;\n}\nkbd {\n  font-family: inherit;\n}\nkbd:not(:last-child)::after {\n  content: ', ';\n}\n"],
+  "mappings": "AAAA,YACE,WAAA,KAEF,GACE,QAAA,KACA,sBAAA,KAAA,IACA,MAAA,YANF,OAOE,KAAA,EAAA,EAEF,IACE,YAAA,QAEF,GAAA,KAAA,YAAA,OACE,QAAA",
+  "names": []
+}

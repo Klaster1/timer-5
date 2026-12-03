@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/search-help/search-help.scss"],
+  "sourcesContent": [":host {\n  display: block;\n}\ntable {\n  border-collapse: collapse;\n}\ntd {\n  padding: 3px 16px 3px 0;\n  vertical-align: top;\n}\ncode {\n  font-family: inherit;\n  white-space: pre;\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: var(--mat-form-field-filled-container-color);\n}\n.note {\n  margin: 8px 0 0;\n  font-size: 12px;\n  color: var(--mat-form-field-filled-label-text-color);\n}\n"],
+  "mappings": "AAAA,MACE,QAAA,MAEF,MACE,gBAAA,SAEF,GANA,QAOE,IAAA,KAAA,IAAA,EACA,eAAA,IAEF,KACE,YAAA,QACA,YAAA,IAZF,QAaE,IAAA,IAbF,cAcE,IACA,WAAA,IAAA,yCAEF,CAAA,KAjBA,OAkBE,IAAA,EAAA,EACA,UAAA,KACA,MAAA,IAAA",
+  "names": []
+}
