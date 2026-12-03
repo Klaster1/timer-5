@@ -27,9 +27,9 @@ import { chartBars, chartSeries } from '@app/domain/chart';
 import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH, hotkey } from '@app/domain/hotkeys';
 import { decodeFilterMatrixParams, decodeTaskState } from '@app/domain/router';
 import {
+  NameMatches,
   SessionDragEvent,
   Task,
-  TaskId,
   TaskState,
   filterTasks,
   isTaskRunning,
@@ -132,7 +132,7 @@ export default class ScreenTasksComponent {
   );
   // Until the first result arrives, a search from the URL shows every task. After that the list keeps the last result
   // until the next one arrives, so it never flashes
-  private nameMatches = signal<Set<TaskId> | undefined>(undefined);
+  private nameMatches = signal<NameMatches | undefined>(undefined);
   private currentTasks = computed(() =>
     filterTasks(this.taskFilterParams(), this.store.allTasks(), this.nameMatches()),
   );

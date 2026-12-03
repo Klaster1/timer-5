@@ -122,7 +122,10 @@ const filterByState: Filter = (filter, t) => {
   }
 };
 
-const filterByName = (nameMatches: Set<TaskId> | undefined, t: Nullable<Task>): Nullable<Task> =>
+/** The tasks the name search found, each with its rank: a lower rank is a closer match. */
+export type NameMatches = Map<TaskId, number>;
+
+const filterByName = (nameMatches: NameMatches | undefined, t: Nullable<Task>): Nullable<Task> =>
   t && nameMatches && !nameMatches.has(t.id) ? null : t;
 const filterByFrom: Filter = (filter, t) => {
   if (!t) return t;
@@ -145,7 +148,8 @@ const filterByTo: Filter = (filter, t) => {
   }
 };
 
-const sortByDuration = (filter: FilterParams, tasks: Task[]): Task[] => {
+// A duration sort wins over the rank of a name search
+const sortTasks = (filter: FilterParams, tasks: Task[], nameMatches: NameMatches | undefined): Task[] => {
   const now = (filter.to ?? new Date()).valueOf();
   if (filter.durationSort) {
     return [...tasks].sort((a, b) =>
@@ -153,6 +157,8 @@ const sortByDuration = (filter: FilterParams, tasks: Task[]): Task[] => {
         ? taskDuration(a)(now) - taskDuration(b)(now)
         : taskDuration(b)(now) - taskDuration(a)(now),
     );
+  } else if (nameMatches) {
+    return [...tasks].sort((a, b) => nameMatches.get(a.id)! - nameMatches.get(b.id)! || compareTasks(a, b));
   } else {
     return [...tasks].sort(compareTasks);
   }
@@ -160,13 +166,16 @@ const sortByDuration = (filter: FilterParams, tasks: Task[]): Task[] => {
 
 const composedPredicate = (
   filter: FilterParams,
-  nameMatches: Set<TaskId> | undefined,
+  nameMatches: NameMatches | undefined,
   t: Nullable<Task>,
 ): Nullable<Task> => filterByTo(filter, filterByFrom(filter, filterByName(nameMatches, filterByState(filter, t))));
 
-/** `nameMatches` holds the ids of the tasks the name search found. Without it, the name search is not applied. */
-export const filterTasks = (filter: FilterParams, values: Task[], nameMatches?: Set<TaskId>): Task[] => {
-  return sortByDuration(
+/**
+ * `nameMatches` holds the tasks the name search found, and without a duration sort the list follows their rank.
+ * Without it, the name search is not applied.
+ */
+export const filterTasks = (filter: FilterParams, values: Task[], nameMatches?: NameMatches): Task[] => {
+  return sortTasks(
     filter,
     values.reduce((acc: Task[], task) => {
       const result = composedPredicate(filter, nameMatches, task);
@@ -175,6 +184,7 @@ export const filterTasks = (filter: FilterParams, values: Task[], nameMatches?: 
       }
       return acc;
     }, []),
+    nameMatches,
   );
 };
 

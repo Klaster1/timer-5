@@ -147,7 +147,7 @@ export const webMcpTools: WebMcpToolDescriptor[] = [
       name: 'list_tasks',
       description:
         'Lists the time tracker tasks in the order the app shows them: tasks without sessions first, then running tasks, ' +
-        'then the rest by most recent session start. "totalMs" is the time tracked so far, a running session counted up to now. ' +
+        'then the rest by most recent session start. With a "query" that finds names by typo, the closest names come first. "totalMs" is the time tracked so far, a running session counted up to now. ' +
         `"total" is the number of matching tasks, "tasks" holds at most "limit" of them. ${TIME_FORMAT_NOTE}`,
       inputSchema: {
         type: 'object',
@@ -160,7 +160,7 @@ export const webMcpTools: WebMcpToolDescriptor[] = [
           query: {
             type: 'string',
             description:
-              "Only tasks whose name matches every word of this text, case-insensitive, a typo allowed. Operators: 'text includes it exactly, ^text starts with, text$ ends with, !text excludes, a | b is either.",
+              "Only tasks whose name contains this text, case-insensitive. When no name does, the tasks whose name matches every word of it, a typo allowed in each word without a digit. Operators: 'text includes it exactly, ^text starts with, text$ ends with, !text excludes, a | b is either.",
           },
           runningOnly: { type: 'boolean', description: 'Only tasks with a running session. Default false.' },
           limit: { type: 'integer', minimum: 1, maximum: 500, description: 'Most tasks to return. Default 50.' },

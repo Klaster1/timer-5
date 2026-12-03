@@ -664,10 +664,32 @@ test.describe('Filters', () => {
       await expect(screenTasks.emptyStateNothingFound()).toBeVisible();
     });
 
-    test('Matches exactly after a quote', async ({ page }) => {
-      // Without the quote a number allows a wrong digit, and a short word a different letter
+    test('Finds only the names that contain the search, when some do', async ({ page }) => {
+      // With typos, "mcdev-1234" would find "MCDEV-1224 fix" too
+      await search(page, 'mcdev-1234');
+      await expect.poll(listed).toEqual(['MCDEV-1234 plan']);
+      await search(page, 'NOTES');
+      await expect.poll(listed).toEqual(['Meeting notes', 'Stand-up notes']);
+    });
+
+    test('Matches a word with a digit exactly, and the other words with a typo', async ({ page }) => {
       await search(page, 'mcdev 1234');
-      await expect.poll(listed).toEqual(['MCDEV-1224 fix', 'MCDEV-1234 plan']);
+      await expect.poll(listed).toEqual(['MCDEV-1234 plan']);
+      await search(page, '1234 plam');
+      await expect.poll(listed).toEqual(['MCDEV-1234 plan']);
+    });
+
+    test('Lists the closest names first, and exact matches in the usual order', async ({ page }) => {
+      const inOrder = () => screenTasks.taskName().allTextContents();
+      // "Stand-up notes" has the newer session, so it comes first without a search
+      await search(page, 'stand up');
+      await expect.poll(inOrder).toEqual(['Standup', 'Stand-up notes']);
+      await search(page, 'stand');
+      await expect.poll(inOrder).toEqual(['Stand-up notes', 'Standup']);
+    });
+
+    test('Matches exactly after a quote', async ({ page }) => {
+      // Without the quote a short word allows a different letter
       await search(page, "'mcdev-1234");
       await expect.poll(listed).toEqual(['MCDEV-1234 plan']);
       await search(page, "'meet");
@@ -718,6 +740,7 @@ test.describe('Filters', () => {
         throw new Error('The page did not reach the state in time');
       };
 
+      // "Review pull requests" contains "q", so that search never reaches the workers
       await screenTasks.filter.name.input().fill('q');
       await stepUntil(async () => (await listed()).join() === 'Review pull requests');
 
@@ -726,10 +749,10 @@ test.describe('Filters', () => {
       await page.waitForTimeout(100);
       // The URL has the new search, and the workers have not got it yet
       expect(new URLSearchParams(await getLocationSearch(page)).get('search')).toBe('qz');
-      expect(await searches()).toEqual(['q']);
+      expect(await searches()).toEqual([]);
 
-      await stepUntil(async () => (await searches()).length === 2);
-      expect(await searches()).toEqual(['q', 'qz']);
+      await stepUntil(async () => (await searches()).length === 1);
+      expect(await searches()).toEqual(['qz']);
       await stepUntil(() => screenTasks.emptyStateNothingFound().isVisible());
     });
 
