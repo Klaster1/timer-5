@@ -1,5 +1,20 @@
 # Changelog
 
+## [5.3.0](https://github.com/Klaster1/timer-5/compare/v5.2.0...v5.3.0) (2026-12-03)
+
+
+### Features
+
+* show the time of each task in the filter chart ([ecd248c](https://github.com/Klaster1/timer-5/commit/ecd248c7d420f5556ac6c95f487379a03a6319cb))
+* show which theme is on in System mode ([f011924](https://github.com/Klaster1/timer-5/commit/f0119248d275beed9327aab24c4480a355a8cfe9))
+
+
+### Bug Fixes
+
+* fill whole minutes from the date presets ([a12224e](https://github.com/Klaster1/timer-5/commit/a12224e7f392d4485ac00329bf496e29348783af))
+* ignore dates before 1970 in the From and To fields ([a39a13a](https://github.com/Klaster1/timer-5/commit/a39a13ae9b1864037cfe721da12e5187ddb96134))
+* stop a running task when it is finished or dropped, with Undo ([b219244](https://github.com/Klaster1/timer-5/commit/b21924402a9942ac99e452bfa60f7c030ff454ff))
+
 ## [5.2.0](https://github.com/Klaster1/timer-5/compare/v5.1.1...v5.2.0) (2026-12-03)
 
 
