@@ -40,10 +40,8 @@ const Y_STEPS: Milliseconds[] = [
   24 * HOUR,
 ];
 const MAX_Y_TICKS = 5;
-// uPlot's tick font. Its default label font is the bold of it, which the Linux fonts of CI and of the Playwright
-// container draw differently
-const AXIS_LABEL_FONT =
-  '12px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif';
+// The app's font. uPlot's default, system-ui, is a different font on each OS and on each Linux machine
+const AXIS_FONT = '12px Roboto, "Helvetica Neue", sans-serif';
 /** The mark under each bar with time of the highlighted task, in CSS pixels */
 const HIGHLIGHT_MARK_OFFSET = 6;
 const HIGHLIGHT_MARK_RADIUS = 3;
@@ -403,12 +401,13 @@ export class TimelineChartUplotComponent {
           },
         ],
         axes: [
-          { grid, ticks: grid },
+          { grid, ticks: grid, font: AXIS_FONT },
           {
             scale: 'm',
             size: 50,
             label: 'Time',
-            labelFont: AXIS_LABEL_FONT,
+            font: AXIS_FONT,
+            labelFont: AXIS_FONT,
             grid,
             ticks: grid,
             splits: (_u, _axis, min, max) => {
@@ -424,6 +423,8 @@ export class TimelineChartUplotComponent {
       this.chartData(this.model()),
       host,
     );
+    // The canvas draws the fallback font until the web font loads
+    document.fonts.load(AXIS_FONT).then(() => this.uplot?.redraw(false));
     // uPlot sets its first scales in a microtask
     queueMicrotask(() => (this.programmatic = false));
     this.message = document.createElement('div');
