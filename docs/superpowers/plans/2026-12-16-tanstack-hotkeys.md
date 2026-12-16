@@ -73,6 +73,24 @@ The tab shows sections, General, Navigation and Open task, from each registratio
 - **Decided by:** user, 2026-12-16 in chat (the layout, after screenshots); agent (the sections and their members).
 - **Rests on:** `meta.group` in `@tanstack/hotkeys` `hotkey.types.d.ts`, [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts).
 
+### D10 — The sort select gives up focus once the user picks an order
+
+TanStack leaves letters to a focused combobox, its type-to-find, so after a pick with the mouse `J`, `S` and `G T` did nothing until a click elsewhere. Today, under Mousetrap, they fire there. A closed Material select also picks an option on a letter, so letting the shortcuts fire there would do both. The "Sort by duration" select therefore blurs when its panel closes, and the shortcuts fire again.
+
+- **Options:** accept it, as the Goal does for menus, which lost: the user wants the shortcuts back; `ignoreInputs: false` on the letter shortcuts, which lost: it also fires them in text fields.
+- **Decided by:** user, 2026-12-16 in chat (fix it); agent (blur on close).
+- **Rests on:** `getOwnedKeys` for `combobox` in `@tanstack/hotkeys` `_event-target.js`, [tasks-filter.html](../../../src/app/screen-tasks/tasks-filter/tasks-filter.html).
+
+### D11 — Three old shortcut bugs are fixed with TanStack's own options
+
+They predate the swap, and the base build shows each.
+
+- Holding `S` toggles the task on every key repeat, leaving near-empty sessions: `S` gets `requireReset: true`. `J` and `K` keep repeating, to walk the list.
+- With the help dialog open, `D T` deletes the task behind it: the dialog provides an exclusive hotkeys scope, so the page's shortcuts pause while it is open.
+- `?`, "Show / hide this help menu", doesn't hide the help: the dialog registers its own `?`, with no name, that closes it.
+- **Decided by:** user, 2026-12-16 in chat (fix them); agent (the options).
+- **Rests on:** `requireReset` in `hotkey-manager.d.ts`, `provideHotkeys` and `injectHotkeysContext` in `@tanstack/angular-hotkeys` `hotkeys-provider.d.ts`.
+
 ## Open questions
 
 None.
@@ -114,6 +132,12 @@ Every spec passes unchanged with `--ignore-snapshots`; a normal run fails only o
 
 The user approved the capitalised keys and the grouped layout (D9); the three help screenshots are updated on Windows and Linux.
 
-### ⏳ C7 — Branch review
+### ⏳ C7 — The review's fixes land
 
-### ⬜ C8 — PR
+After C6. D10 and D11, each with a test in `shortcuts.ts` on both layouts: after a sort order is picked with the mouse, `J` opens a task; a held `S` leaves one running session; `D T` with the help open deletes nothing; `?` with the help open closes it.
+
+**Done when:** each new test fails with its fix removed; `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass, screenshots included.
+
+### ⬜ C8 — Branch review
+
+### ⬜ C9 — PR
