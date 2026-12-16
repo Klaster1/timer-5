@@ -123,7 +123,8 @@ own start time.
 Node-side test and script code needs Temporal, and Node 22 and 24 lack it. Today the repo needs
 Node 22.14 or newer, and CI runs 22.22.3 with its bundled npm. Node 26.15.0 is the newest
 non-prerelease Node and the current LTS. It has Temporal, Angular 22 accepts it, and it bundles
-npm 11.21.3, so npm 12.2.3 needs its own install step. Versions stay exact pins, as in CI today.
+npm 11.21.3, so npm 12.2.3 needs its own install step. `engines` in `package.json` becomes
+`>=26.15.0`. Versions stay exact pins, as in CI today.
 
 - **Options:** a Temporal polyfill as a dev dependency with Node 22 kept, and `Date` kept in
   Node-side code, both weighed in chat on 2026-12-16. They lost to the user's choice.
