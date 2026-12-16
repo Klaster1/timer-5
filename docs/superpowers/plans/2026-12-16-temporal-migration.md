@@ -175,6 +175,6 @@ The full `npx playwright test` passed with no snapshot change. About one full ru
 Four reviewers found no blocker; two Nits were fixed (the npm version in the docs, the dialog wait in its page object).
 `npm run e2e` passed 54 of 54 and `npm run e2e:docker` 50 of 50, with no snapshot change (2026-12-16).
 
-### ⬜ C10 — Pull request
+### ✅ C10 — Pull request
 
-After C9.
+[Klaster1/timer-5#70](https://github.com/Klaster1/timer-5/pull/70), titled `refactor: move from date-fns and Date to Temporal`.
