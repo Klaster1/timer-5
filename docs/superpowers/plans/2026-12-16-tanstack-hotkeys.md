@@ -60,7 +60,13 @@ None.
 
 ### ⬜ C1 — Every shortcut has an e2e test before the swap
 
-Bring the characterization tests from commit `ceb732e` of the local `hotkey-refactoring` branch to this branch, in [e2e/fixtures](../../../e2e/fixtures) and [utils.ts](../../../e2e/utils.ts). They cover the shortcuts no test presses today (`g t`, `g a`, `g f`, `m f`, `m a`, `k` and the wrap at the list's ends), plus one keystroke with a real Russian-layout `event.key`. Fit them to `master`'s bindings: "Add task" is `a` now, not `a t`. No app change. **Done when:** the new tests pass on `angular2-hotkeys`, and the Russian-layout test fails when its binding is removed from `hotkeys.ts`.
+No app change. `master` already presses most shortcuts: `g t`, `g a`, `g f`, `j`, `k` and the wrap in [general.ts](../../../e2e/fixtures/general.ts), with real Russian-layout keys through `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts). Add what is missing:
+
+- an `m a` test;
+- a Russian-layout `ctrl+а` test that opens the filter panel, with a modifier added to `pressRussianKeys`;
+- the Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) (`ф е`, `ы`, `к е`, `в е`) move from `pressCombo`, which maps them to Latin keys, to `pressRussianKeys`.
+
+**Done when:** the new and moved tests pass on `angular2-hotkeys`, and each Russian-layout test fails when its Cyrillic binding is removed from `hotkeys.ts`.
 
 ### ⬜ C2 — The shortcuts run on TanStack Hotkeys
 
