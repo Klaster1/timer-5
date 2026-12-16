@@ -21,7 +21,7 @@ Today [hotkeys.ts](../../../src/app/domain/hotkeys.ts) binds every shortcut twic
 
 - **Decided by:** agent.
 - **Rests on:** `positionStandsIn` in [`_match.ts`](https://github.com/TanStack/hotkeys/blob/main/packages/hotkeys/src/_match.ts), [key matching and layouts](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("Non-Latin layouts").
-- **Would change if:** the real Russian-layout test in C1 fails after the swap; then the Cyrillic keys come back as alternates.
+- **Would change if:** a Russian-key test from C1 fails after the swap; then the Cyrillic keys come back as alternates.
 
 ### D3 — Each component registers its own shortcuts with `injectHotkeys`; no wrapper service
 
@@ -46,10 +46,17 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
-Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C3.
+Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C4.
 
 - **Decided by:** agent.
 - **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts), the row counts in [general.ts](../../../e2e/fixtures/general.ts) ("Hotkey help").
+
+### D7 — Every binding has a test on both layouts before any app code changes
+
+The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`, `ь а`, `ь ф`, `к е`, `в е` and `ctrl+а` are pressed only as Latin keys or not at all, and `m a` has no test. Full coverage means: each binding in `hotkeys.ts`, plus `?`, is pressed with the key events of its own layout, and the test asserts its effect on screen. It also covers the field rules: letters and `F2` do nothing in a text field, and `ctrl+f` works there.
+
+- **Decided by:** user, 2026-12-16 in chat ("hotkey coverage is 100% before changing anything"); agent (what full coverage means).
+- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `pressCombo` and `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts), the key presses in [e2e/fixtures](../../../e2e/fixtures).
 
 ## Open questions
 
@@ -57,29 +64,39 @@ None.
 
 ## Chunks
 
-### ⬜ C1 — Every shortcut has an e2e test before the swap
+### ⬜ C1 — Every Russian binding is tested with real Russian keys
 
-No app change. `master` already presses most shortcuts: `g t`, `g a`, `g f`, `j`, `k` and the wrap in [general.ts](../../../e2e/fixtures/general.ts), with real Russian-layout keys through `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts). Add what is missing:
+No app change (D7). Today `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts) sends real Russian key events for `п е`, `п ф`, `п а`, `о` and `л` only, in [general.ts](../../../e2e/fixtures/general.ts).
 
-- an `m a` test;
-- a Russian-layout `ctrl+а` test that opens the filter panel, with a modifier added to `pressRussianKeys`;
-- the Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) (`ф е`, `ы`, `к е`, `в е`) move from `pressCombo`, which maps them to Latin keys, to `pressRussianKeys`.
+- Teach `pressRussianKeys` the keys `ы`, `ь`, `к`, `в` and `?` (Shift+7), and a Control modifier.
+- Move the Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) (`ф е`, `ы`, `к е`, `в е`) from `pressCombo`, which sends Latin keys, to `pressRussianKeys`.
+- Add Russian-key tests for `ь а`, `ь ф`, `ctrl+а` and `?`.
 
-**Done when:** the new and moved tests pass on `angular2-hotkeys`, and each Russian-layout test fails when its Cyrillic binding is removed from `hotkeys.ts`.
+**Done when:** every `_RU` binding in `hotkeys.ts`, and `?`, is pressed by `pressRussianKeys` in a test that checks its effect; each such test fails when its binding is removed.
 
-### ⬜ C2 — The shortcuts run on TanStack Hotkeys
+### ⬜ C2 — Every English binding and field rule is tested
 
-After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
+No app change (D7). After C1: both edit `tasks.ts`.
+
+- Add an `m a` test.
+- "Adding a task" presses `a t`, a leftover of the old binding; it presses `a` alone, the binding today.
+- Add the field rules: with a task open and focus in the search field, `s` types a letter and starts nothing, `F2` opens nothing, and `ctrl+f` closes the filter panel.
+
+**Done when:** every `_EN` binding and `F2` is pressed in a test that checks its effect, and each such test fails when its binding is removed; the field-rule tests pass on `angular2-hotkeys`.
+
+### ⬜ C3 — The shortcuts run on TanStack Hotkeys
+
+After C1 and C2. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 
 - Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
 - Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
-- The help dialog lists the registrations as D6 says, with plain labels until C3.
+- The help dialog lists the registrations as D6 says, with plain labels until C4.
 - Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and `hasCyrillics` in [string.ts](../../../src/app/utils/string.ts) with the dialog's `withoutCyrillics`.
 
-**Done when:** every test in `general.ts`, `tasks.ts` and `filters.ts` passes, the two help screenshots excepted until C3; F2 in the search field, with a task open, opens no dialog (D4); the build passes with no `mousetrap` in `npm ls`.
+**Done when:** every C1 and C2 test, and every other test in `general.ts`, `tasks.ts` and `filters.ts`, passes unchanged, the two help screenshots excepted until C4; the build passes with no `mousetrap` in `npm ls`.
 
-### ⬜ C3 — The help dialog's shortcut labels are approved
+### ⬜ C4 — The help dialog's shortcut labels are approved
 
-### ⬜ C4 — Branch review
+### ⬜ C5 — Branch review
 
-### ⬜ C5 — PR
+### ⬜ C6 — PR
