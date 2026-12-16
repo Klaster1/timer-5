@@ -167,7 +167,13 @@ npm 12 dropped the optional peers `rollup` and nested `chokidar@6` from the lock
 
 ### ⬜ C8 — Node-side test dates use Temporal
 
-After C1, C7.
+After C1, C7. The e2e specs, `e2e/utils.ts` and `scripts/generate-screenshots.ts` build times
+with Temporal: `Instant.from` for a string with an offset, and `PlainDateTime` in
+`Temporal.Now.timeZoneId()` for a local one, as `new Date` reads it in Node today. They pass
+epoch milliseconds to `page.clock`. Code that runs in the page through `page.evaluate` keeps
+what it has. `e2e/tsconfig.json` gets `target: esnext` so the editor knows Temporal.
+**Done when:** no `new Date`, `Date.parse`, `Date.UTC` or `Date.now` runs in Node in `e2e/` or
+`scripts/`; `npm run e2e` passes with no snapshot change.
 
 ### ⬜ C9 — Branch review
 
