@@ -150,13 +150,10 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `src/` imports no `format`, `parseISO` or `isValid` from `date-fns` and no `DatePipe`; `date-time.ts` has the `format*` helpers, and `SessionTimePipe` (`sessionTime`) shows session times.
 `webmcp-tools.ts` reads its inputs with `parseInstant`; C6 can drop `date-fns` once C5's bar helpers go.
 
-### ⏳ C5 — Chart bars found by binary search
+### ✅ C5 — Chart bars found by binary search
 
-After C4. Per D7. `chart.ts`: `chartBars` and `chartDays` build their bar edges once with
-Temporal, in the current zone, and find each slice's bar by binary search over the edges. Its
-`date-fns` imports go. The user sees no change.
-**Done when:** on 20,500 tasks and about 38,000 sessions in Chromium, `chartDays` takes no longer
-than with `date-fns` (13–17 ms, measured 2026-12-16); the chart screenshot tests pass unchanged.
+`chartBars` builds the bar edges once with `Temporal` and finds each session's bar by binary search; its output is identical in five time zones, and `chartDays` on 38,327 sessions takes about 12 ms, down from 17 ms.
+`chart.ts` imports no `date-fns`, so C6 can drop the library.
 
 ### ⬜ C6 — date-fns leaves the dependencies
 
