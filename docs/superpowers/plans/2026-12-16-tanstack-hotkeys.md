@@ -80,17 +80,11 @@ None.
 
 `shortcuts.ts` now runs 23 tests per layout, field rules in the search and rename fields included; each shortcut test fails when its binding is removed, and the `s`, `d t` and `F2` field tests fail under `allowIn: ['INPUT']`. `F2` shares one registration with `r t` today, so its `allowIn` check covers all three keys.
 
-### ⏳ C3 — The other specs leave layout checks to the hotkey spec
+### ✅ C3 — The other specs leave layout checks to the hotkey spec
 
-No app change. After C2.
+Only `shortcuts.ts` presses Cyrillic keys; `pressRussianKeys`, `dispatchF2` and the Cyrillic `KEY_ALIAS` entries are gone, and `pressLayoutKeys` presses `F2` in `tasks.ts`.
 
-- The Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) and the Russian presses in [general.ts](../../../e2e/fixtures/general.ts) go. The English presses stay: each one drives the flow its test checks.
-- "Adding a task" presses `a`, the binding today, in place of `a t`. The comment in "Changing task status" that says it uses hotkeys, above menu clicks, says it uses the menu.
-- The Cyrillic entries in `KEY_ALIAS`, `pressRussianKeys` and `dispatchF2` go, once the C1 helper replaces them.
-
-**Done when:** no spec but `shortcuts.ts` presses a Cyrillic key, and `general.ts`, `tasks.ts` and `filters.ts` pass.
-
-### ⬜ C4 — Coverage is proven complete before any app change
+### ⏳ C4 — Coverage is proven complete before any app change
 
 No app change (D7). After C3. This chunk is the gate: C5 starts only when it is ✅.
 
