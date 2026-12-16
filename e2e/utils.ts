@@ -16,7 +16,8 @@ const KEY_ALIAS: Record<string, string> = {
 
 const toPlaywrightKey = (key: string): string => {
   const lower = key.toLowerCase();
-  if (lower in KEY_ALIAS) return KEY_ALIAS[lower];
+  const alias = KEY_ALIAS[lower];
+  if (alias !== undefined) return alias;
   if (lower.startsWith('ctrl+')) {
     const suffix = key.slice('ctrl+'.length);
     const mappedSuffix = toPlaywrightKey(suffix);

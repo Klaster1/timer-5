@@ -19,16 +19,16 @@
     "serve:ci": "npx local-web-server --port 4200 --directory ./dist --spa timer-5/404.html",
     "e2e": "playwright test e2e/fixtures",
     "e2e:update-snapshots": "playwright test e2e/fixtures --update-snapshots",
-    "e2e:ci": "playwright test e2e/fixtures",
     "e2e:docker": "playwright test e2e/fixtures --project=docker",
     "e2e:docker:update-snapshots": "playwright test e2e/fixtures --project=docker --update-snapshots",
     "e2e:all": "npm run e2e && npm run e2e:docker",
     "deploy": "gh-pages --nojekyll --dotfiles --dist dist/timer-5",
-    "generate-screenshots": "node ./scripts/generate-screenshots.ts"
+    "generate-screenshots": "node ./scripts/generate-screenshots.ts",
+    "typecheck:e2e": "tsc -p e2e/tsconfig.json",
+    "format:check": "prettier --check ."
   },
   "private": false,
   "dependencies": {
-    "@angular/animations": "^22.3.0",
     "@angular/cdk": "^22.3.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
@@ -51,7 +51,7 @@
     "@angular/compiler-cli": "^22.3.0",
     "@angular/language-service": "^22.3.0",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^25.9.3",
+    "@types/node": "^26.6.12",
     "baseline-browser-mapping": "^2.10.36",
     "gh-pages": "^6.3.0",
     "local-web-server": "^5.4.0",

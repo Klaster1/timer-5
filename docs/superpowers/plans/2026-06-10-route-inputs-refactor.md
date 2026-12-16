@@ -11,10 +11,11 @@
 
 ```typescript
 // main.ts
-provideRouter(routes, withComponentInputBinding())
+provideRouter(routes, withComponentInputBinding());
 ```
 
 With this flag the router, on every navigation, sets `input()` properties on the activated component whose names match:
+
 - **path parameters** (e.g. `:taskId`)
 - **matrix parameters** (e.g. `/:state;foo=bar` → `state` and `foo`)
 - **query parameters** (global, bound to every component in the tree)
@@ -28,18 +29,18 @@ Dialogs are opened via `MatDialog`, not via `<router-outlet>`, so Angular's buil
 
 ## Affected files
 
-| File | Change type |
-|---|---|
-| `src/main.ts` | add `withComponentInputBinding()` |
-| `src/app/providers/state.ts` | remove `withRouter`, strip route-derived computeds/methods, update method signatures |
-| `src/app/screen-tasks/screen-tasks.ts` | add route inputs, build local computeds |
-| `src/app/screen-tasks/tasks-filter/tasks-filter.ts` | receive chart/range as inputs; inject `ActivatedRoute` for query-param form sync |
-| `src/app/screen-task/screen-task.ts` | add route inputs, build local computeds |
-| `src/app/providers/routed-dialogs.ts` | add input binding after `matDialog.open()` via `componentRef.setInput()` |
-| `src/app/dialog-create-task/dialog-create-task.ts` | inject Router; navigate after create |
-| `src/app/dialog-rename-task/dialog-rename-task.ts` | replace `store.dialogTask()` with `taskId = input<string>()` |
-| `src/app/dialog-edit-session/dialog-edit-session.ts` | replace `store.dialogSession()` with `taskId`/`sessionIndex` inputs |
-| `src/app/dialog-split-session/dialog-split-session.ts` | replace `store.dialogSession()` with `taskId`/`sessionIndex` inputs |
+| File                                                   | Change type                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `src/main.ts`                                          | add `withComponentInputBinding()`                                                    |
+| `src/app/providers/state.ts`                           | remove `withRouter`, strip route-derived computeds/methods, update method signatures |
+| `src/app/screen-tasks/screen-tasks.ts`                 | add route inputs, build local computeds                                              |
+| `src/app/screen-tasks/tasks-filter/tasks-filter.ts`    | receive chart/range as inputs; inject `ActivatedRoute` for query-param form sync     |
+| `src/app/screen-task/screen-task.ts`                   | add route inputs, build local computeds                                              |
+| `src/app/providers/routed-dialogs.ts`                  | add input binding after `matDialog.open()` via `componentRef.setInput()`             |
+| `src/app/dialog-create-task/dialog-create-task.ts`     | inject Router; navigate after create                                                 |
+| `src/app/dialog-rename-task/dialog-rename-task.ts`     | replace `store.dialogTask()` with `taskId = input<string>()`                         |
+| `src/app/dialog-edit-session/dialog-edit-session.ts`   | replace `store.dialogSession()` with `taskId`/`sessionIndex` inputs                  |
+| `src/app/dialog-split-session/dialog-split-session.ts` | replace `store.dialogSession()` with `taskId`/`sessionIndex` inputs                  |
 
 ---
 
@@ -63,6 +64,7 @@ No other changes in this step. Verify the app still boots.
 Remove the implicit route-param reads from store mutation methods. Change to explicit params so callers are responsible for supplying context.
 
 ### `renameTask`
+
 ```typescript
 // before
 renameTask(name: string): Promise<void>
@@ -74,6 +76,7 @@ renameTask(taskId: string, name: string): void
 ```
 
 ### `editSession`
+
 ```typescript
 // before
 editSession(updatedSession: Session): Promise<void>
@@ -84,6 +87,7 @@ editSession(taskId: string, sessionIndex: number, updatedSession: Session): void
 ```
 
 ### `splitSession`
+
 ```typescript
 // before
 splitSession(updatedSessions: Session[]): void
@@ -93,6 +97,7 @@ splitSession(taskId: string, sessionIndex: number, updatedSessions: Session[]): 
 ```
 
 ### `createTask`
+
 ```typescript
 // before
 createTask(name: string): Promise<void>
@@ -107,6 +112,7 @@ Navigation is intrinsically tied to task creation and always happens — moving 
 `DialogCreateTaskComponent` is **unchanged** — it just calls `this.state.createTask(value)` as before.
 
 ### `deleteTask`
+
 ```typescript
 // before
 deleteTask(taskId: string): void
@@ -119,11 +125,13 @@ deleteTask(taskId: string): void
 Navigation stays in the store. The only change is **how** it learns whether the deleted task is the open one: read `router.routerState.snapshot` (primary outlet's `firstChild.params['taskId']`) at call time instead of the removed `withRouter`-derived `currentTaskId`. Every call site (task-list menu, detail toolbar menu, detail hotkey) just calls `store.deleteTask(id)` and stays unchanged — no component-level navigation.
 
 At this step, also **remove** from `withMethods`:
+
 - `inject(RoutedDialogs)` (no longer needed)
 
 `inject(Router)` **stays** — `createTask` still uses it for post-create navigation, now reading `router.routerState.snapshot` instead of the removed `store.currentTaskState()` signal.
 
 Remove the now-unused store computeds that were only feeding those methods:
+
 - `dialogTaskId`, `dialogSessionIndex`, `dialogTask`, `dialogSession`
 - `currentTaskId`, `currentTaskState`
 
@@ -138,6 +146,7 @@ Remove from imports: `Router`, `RoutedDialogs`.
 Remove the entire `withRouter()` feature factory (≈55 lines).
 
 Remove from `AppStore.withComputed` all route-derived computeds:
+
 - `decodedFilterParams`, `decodedRouteParams`
 - `filterFrom`, `filterTo`
 - `currentTaskId`, `currentSessionIndex`, `currentTaskState`
@@ -147,10 +156,12 @@ Remove from `AppStore.withComputed` all route-derived computeds:
 - `dialogTaskId`, `dialogSessionIndex`, `dialogTask`, `dialogSession`
 
 Keep in `withComputed`:
+
 - `allTasks`
 - `isAnyTaskActive`
 
 Remove unused imports at the top of `state.ts`:
+
 - `DestroyRef`, `takeUntilDestroyed`, `ActivatedRouteSnapshot`, `NavigationEnd`
 - `signalStoreFeature`, `WritableStateSource` (if no longer used after cleanup)
 - `chartSeries`, `decodeFilterMatrixParams`, `decodeRouteParams`
@@ -163,6 +174,7 @@ Remove unused imports at the top of `state.ts`:
 ## Step 4 — Refactor `ScreenTasksComponent`
 
 `ScreenTasksComponent` is activated at `/:state`. It receives:
+
 - `state` — matrix/path param → decoded to `RouteTaskState`
 - `search`, `from`, `to`, `durationSort` — query params (raw strings)
 
@@ -231,6 +243,7 @@ Remove all `this.store.currentTasks()`, `this.store.currentTaskState()`, `this.s
 `TasksFilterComponent` is a **child component** (not a routed component), so route input binding doesn't apply. It currently reads `filterChartData`, `filterRange`, `allTasks`, and `decodedFilterParams` from the store.
 
 Changes:
+
 - Add `@Input` `chartData` and `filterRange` received from `screen-tasks`:
   ```typescript
   chartData = input<...>();
@@ -249,6 +262,7 @@ Changes:
   Alternatively, receive `decodedFilterParams` as an additional input from `screen-tasks` to keep decoding in one place.
 
 Update `screen-tasks.html` to pass the new inputs:
+
 ```html
 <tasks-filter [chartData]="filterChartData()" [filterRange]="filterRange()" />
 ```
@@ -263,8 +277,8 @@ Add inputs:
 
 ```typescript
 taskId = input<string>();
-from = input<string>();   // inherited query param
-to = input<string>();     // inherited query param
+from = input<string>(); // inherited query param
+to = input<string>(); // inherited query param
 ```
 
 Add local computeds:
@@ -288,6 +302,7 @@ taskIsInProgress = computed(() => isTaskRunning(this.currentTask()));
 Update all hotkeys and methods to use `this.currentTask()` / `this.taskId()` from local computeds (not `this.store.currentTask()`).
 
 Update `deleteTask` hotkey to also navigate away:
+
 ```typescript
 hotkey(KEYS_DELETE_TASK, 'Delete task', () => {
   const task = this.currentTask();
@@ -302,6 +317,7 @@ hotkey(KEYS_DELETE_TASK, 'Delete task', () => {
 Inject `ActivatedRoute` and `Router` in `ScreenTaskComponent`.
 
 The scroll effect currently tracks `store.currentTaskId()` — replace with `this.taskId()`:
+
 ```typescript
 effect(() => {
   this.taskId();

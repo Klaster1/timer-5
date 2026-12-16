@@ -12,16 +12,12 @@
     "esModuleInterop": true,
     "sourceMap": true,
     "declaration": false,
-    "experimentalDecorators": false,
     "moduleResolution": "bundler",
     "target": "esnext",
     "module": "esnext",
     "paths": {
-      "@app/*": [
-        "./src/app/*"
-      ]
-    },
-    "strictNullChecks": true
+      "@app/*": ["./src/app/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

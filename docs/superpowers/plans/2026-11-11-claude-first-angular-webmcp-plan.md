@@ -45,24 +45,24 @@ string. Times go out as ISO 8601 with the local offset, durations as millisecond
 
 Read tools:
 
-| Tool | Input | Returns |
-| --- | --- | --- |
-| `list_tasks` | `state` (`active`, `finished`, `dropped`, `all`; default `active`), `query` (case-insensitive name substring), `runningOnly`, `limit` (default 50, max 500) | Tasks in the app's order: `id`, `name`, `state`, `running`, `totalMs`, `lastSessionStart`; plus the match count |
-| `get_task` | `taskId` | The task with its sessions: `index`, `start`, `end` (null while running), `durationMs` |
-| `get_time_report` | `from`, `to` (ISO date or date-time; a bare date is local midnight; `to` is exclusive) | Time per task inside the range, sessions clipped to it, a running session counted up to now; sorted by time, plus the total |
+| Tool              | Input                                                                                                                                                       | Returns                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `list_tasks`      | `state` (`active`, `finished`, `dropped`, `all`; default `active`), `query` (case-insensitive name substring), `runningOnly`, `limit` (default 50, max 500) | Tasks in the app's order: `id`, `name`, `state`, `running`, `totalMs`, `lastSessionStart`; plus the match count             |
+| `get_task`        | `taskId`                                                                                                                                                    | The task with its sessions: `index`, `start`, `end` (null while running), `durationMs`                                      |
+| `get_time_report` | `from`, `to` (ISO date or date-time; a bare date is local midnight; `to` is exclusive)                                                                      | Time per task inside the range, sessions clipped to it, a running session counted up to now; sorted by time, plus the total |
 
 Write tools:
 
-| Tool | Input | Store method |
-| --- | --- | --- |
-| `create_task` | `name`, `start` (default false) | `createTask`, which then returns the new id; `startTask` when `start` is true |
-| `start_task` | `taskId` | `startTask(taskId, Date.now())`, as the task screen does |
-| `stop_task` | `taskId` | `stopTask(taskId, Date.now())` |
-| `rename_task` | `taskId`, `name` | `renameTask` |
-| `set_task_state` | `taskId`, `state` | `updateTaskState` |
-| `edit_session` | `taskId`, `sessionIndex`, `start`, `end` (optional) | `editSession` |
-| `delete_session` | `taskId`, `sessionIndex` | `deleteSession` |
-| `delete_task` | `taskId` | `deleteTask`; its description tells the agent to confirm with the user first |
+| Tool             | Input                                               | Store method                                                                  |
+| ---------------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `create_task`    | `name`, `start` (default false)                     | `createTask`, which then returns the new id; `startTask` when `start` is true |
+| `start_task`     | `taskId`                                            | `startTask(taskId, Date.now())`, as the task screen does                      |
+| `stop_task`      | `taskId`                                            | `stopTask(taskId, Date.now())`                                                |
+| `rename_task`    | `taskId`, `name`                                    | `renameTask`                                                                  |
+| `set_task_state` | `taskId`, `state`                                   | `updateTaskState`                                                             |
+| `edit_session`   | `taskId`, `sessionIndex`, `start`, `end` (optional) | `editSession`                                                                 |
+| `delete_session` | `taskId`, `sessionIndex`                            | `deleteSession`                                                               |
+| `delete_task`    | `taskId`                                            | `deleteTask`; its description tells the agent to confirm with the user first  |
 
 An unknown task id or session index returns an error message naming the id, not an empty
 success.

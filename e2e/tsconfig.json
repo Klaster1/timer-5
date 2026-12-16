@@ -1,8 +1,9 @@
 {
-  "base": "./",
+  "extends": "../tsconfig.json",
   "compilerOptions": {
-    "target": "esnext",
-    "esModuleInterop": true,
-    "downlevelIteration": true
-  }
+    "noEmit": true,
+    "rootDir": "..",
+    "allowJs": true
+  },
+  "include": ["./**/*.ts", "../playwright.config.ts", "../scripts/**/*.ts"]
 }

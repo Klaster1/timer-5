@@ -1,4 +1,3 @@
-import { animate, style, transition, trigger } from '@angular/animations';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
@@ -35,11 +34,6 @@ interface FilterFormData {
   selector: 'tasks-filter',
   templateUrl: './tasks-filter.html',
   styleUrls: ['./tasks-filter.scss'],
-  animations: [
-    trigger('inOutAnimation', [
-      transition(':enter', [style({ opacity: 0 }), animate('300ms ease-out', style({ opacity: 1 }))]),
-    ]),
-  ],
   imports: [
     MatIconButton,
     MatSelect,
