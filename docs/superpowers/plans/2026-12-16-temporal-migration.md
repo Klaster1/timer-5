@@ -155,11 +155,10 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `chartBars` builds the bar edges once with `Temporal` and finds each session's bar by binary search; its output is identical in five time zones, and `chartDays` on 38,327 sessions takes about 12 ms, down from 17 ms.
 `chart.ts` imports no `date-fns`, so C6 can drop the library.
 
-### ⬜ C6 — date-fns leaves the dependencies
+### ✅ C6 — date-fns leaves the dependencies
 
-After C3, C4, C5. `date-fns` leaves `package.json` and the lockfile. The user sees no change.
-**Done when:** no file imports `date-fns`; the production build passes, and its JavaScript is
-smaller than before the branch (1,418,577 bytes, measured 2026-12-16).
+`date-fns` is gone from `package.json` and the lockfile. The production JavaScript went from
+1,418,577 to 1,383,170 bytes (2026-12-16).
 
 ### ⬜ C7 — The repo runs on Node 26 and npm 12
 
