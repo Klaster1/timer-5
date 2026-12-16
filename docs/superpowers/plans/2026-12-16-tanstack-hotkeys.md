@@ -47,10 +47,10 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
-Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, one row per action with its alternates, formatted by `injectFormatForDisplay()`. The labels look different, so the tab's screenshots change in C3.
+Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C3.
 
 - **Decided by:** agent.
-- **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts).
+- **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts), the row counts in [general.ts](../../../e2e/fixtures/general.ts) ("Hotkey help").
 
 ## Open questions
 
