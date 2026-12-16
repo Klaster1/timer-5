@@ -12,14 +12,11 @@ import { ScreenTasks } from '../page-objects/screen-tasks';
 import { Snackbar } from '../page-objects/snackbar';
 import { Tooltip } from '../page-objects/tooltip';
 import {
-  advanceDate,
   clearDeviceMetrics,
   dispatchF2,
   getLocationPathname,
-  mockDate,
   pressCombo,
   reloadIgnoringCache,
-  restoreDate,
   seedTasks,
   session,
   setDeviceMetrics,
@@ -49,10 +46,6 @@ test.describe('Tasks', () => {
     screenTasks = new ScreenTasks(page);
     snackbar = new Snackbar(page);
     tooltip = new Tooltip(page);
-  });
-
-  test.afterEach(async ({ page }) => {
-    await restoreDate(page);
   });
 
   test('Adding a task', async ({ page }) => {
@@ -109,8 +102,9 @@ test.describe('Tasks', () => {
   });
 
   test('Starting and stopping the task', async ({ page }) => {
-    const now = '2024-06-01T12:00:00';
-    await mockDate(page, new Date(now));
+    const start = new Date('2024-06-01T12:00:00');
+    let elapsed = 0;
+    await page.clock.setFixedTime(start);
 
     // Create a task
     await screenTasks.emptyStateAddTaskButton().click();
@@ -163,12 +157,14 @@ test.describe('Tasks', () => {
 
     // Stop and start the session several times with deterministic 1-second progress per closed session.
     for (const _ of [1, 2, 3]) {
-      await advanceDate(page, 1_000);
+      elapsed += 1_000;
+      await page.clock.setFixedTime(start.getTime() + elapsed);
       await screenTask.buttonStop().click();
       await screenTask.buttonStart().click();
     }
     // Advance the currently running session to 5 seconds.
-    await advanceDate(page, 5_000);
+    elapsed += 5_000;
+    await page.clock.setFixedTime(start.getTime() + elapsed);
 
     // Assert a session with start time and no end time appears at the top of the session list, with 5s duration.
     await expect(screenTask.sessionRow()).toHaveCount(4);
@@ -314,14 +310,15 @@ test.describe('Tasks', () => {
   });
 
   test('Finishing a running task stops it', async ({ page }) => {
-    await mockDate(page, new Date('2024-06-01T12:00:00'));
+    const start = new Date('2024-06-01T12:00:00');
+    await page.clock.setFixedTime(start);
     await screenTasks.emptyStateAddTaskButton().click();
     await dialogCreateTask.input().fill('Task');
     await dialogCreateTask.buttonSubmit().click();
     await screenTask.buttonStart().click();
     await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
     await expect(screenTask.sessionEnd().first()).not.toContainText(/\d/);
-    await advanceDate(page, 10 * 60 * 1000);
+    await page.clock.setFixedTime(start.getTime() + 10 * 60 * 1000);
 
     // Change the running task to finished, assert it stops and the snackbar says so
     await menuTaskActions.openState(screenTask.buttonTaskAction());
@@ -494,14 +491,14 @@ test.describe('Tasks', () => {
   });
 
   test('Editing a session', async ({ page }) => {
-    // Playwright helper to mock the date in the browser context
     const now = '2024-06-01T12:00:00';
-    await mockDate(page, new Date(now));
+    const start = new Date(now);
+    await page.clock.setFixedTime(start);
 
     // Have a running task
     await screenTasks.addTask('Test');
     await pressCombo(page, 's');
-    await advanceDate(page, 4_000);
+    await page.clock.setFixedTime(start.getTime() + 4_000);
 
     await expect(screenTask.sessionDuration().nth(0)).toHaveText('4s');
     await expect(screenTask.taskDuration()).toHaveText('4s');
@@ -551,13 +548,14 @@ test.describe('Tasks', () => {
   });
 
   test('Moving a session', async ({ page }) => {
-    await mockDate(page, new Date('2025-07-05T06:09:00'));
+    const start = new Date('2025-07-05T06:09:00');
+    await page.clock.setFixedTime(start);
 
     // Have two tasks with sessions
     await screenTasks.addTask('To');
     await screenTasks.addTask('From');
     await pressCombo(page, 's');
-    await advanceDate(page, 500);
+    await page.clock.setFixedTime(start.getTime() + 500);
     await pressCombo(page, 's');
 
     // Open task 1, drag a session to the task 2
@@ -603,13 +601,13 @@ test.describe('Tasks', () => {
       await expect(dialogSplitSession.sessionDuration().nth(index)).toHaveText(session.duration);
     };
 
-    const now = '2024-07-07T17:56:00';
-    await mockDate(page, new Date(now));
+    const start = new Date('2024-07-07T17:56:00');
+    await page.clock.setFixedTime(start);
 
     // Have a task with 4h long session
     await screenTasks.addTask('Test');
     await pressCombo(page, 's');
-    await advanceDate(page, 14_400_000);
+    await page.clock.setFixedTime(start.getTime() + 14_400_000);
     await pressCombo(page, 's');
 
     // Open the session split dialog

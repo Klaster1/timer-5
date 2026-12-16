@@ -82,31 +82,6 @@ export const dispatchF2 = async (page: Page): Promise<void> => {
   });
 };
 
-export const mockDate = async (page: Page, date: Date): Promise<void> => {
-  const timestamp = date.valueOf();
-  await page.evaluate((ts) => {
-    Date.now = () => ts;
-  }, timestamp);
-};
-
-export const advanceDate = async (page: Page, ms: number): Promise<void> => {
-  await page.evaluate((delta) => {
-    const oldNow = Date.now();
-    Date.now = () => oldNow + delta;
-  }, ms);
-};
-
-export const restoreDate = async (page: Page): Promise<void> => {
-  await page.evaluate(() => {
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-    const originalDateNow = (iframe.contentWindow as unknown as typeof globalThis).Date.now;
-    document.body.removeChild(iframe);
-    Date.now = originalDateNow;
-  });
-};
-
 const RUSSIAN_LAYOUT: Record<string, { code: string; keyCode: number }> = {
   п: { code: 'KeyG', keyCode: 71 },
   е: { code: 'KeyT', keyCode: 84 },

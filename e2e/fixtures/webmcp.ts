@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 import { App } from '../page-objects/app';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
-import { advanceDate, mockDate, restoreDate } from '../utils';
 
 type SeedTask = { id: string; name: string; state: 0 | 1 | 2; sessions: [string, string | null][] };
 
@@ -68,7 +67,7 @@ test.describe('WebMCP', () => {
     await page.localStorage.setItem('tasks', JSON.stringify({ version: 1, value: seedToStorage(tasks) }));
     await page.goto('/all');
     await expect.poll(() => toolNames(page)).toEqual(TOOL_NAMES);
-    await mockDate(page, new Date(NOW));
+    await page.clock.setFixedTime(new Date(NOW));
   };
 
   test.use({ timezoneId: 'Europe/Berlin' });
@@ -77,10 +76,6 @@ test.describe('WebMCP', () => {
     app = new App(page);
     screenTask = new ScreenTask(page);
     screenTasks = new ScreenTasks(page);
-  });
-
-  test.afterEach(async ({ page }) => {
-    await restoreDate(page);
   });
 
   test('Registering the tools', async ({ page }) => {
@@ -109,7 +104,7 @@ test.describe('WebMCP', () => {
     await expect(app.favicon()).toHaveAttribute('href', /\/favicon-active\.svg/);
 
     // Let 90 seconds pass, assert the running session counts up to now
-    await advanceDate(page, 90_000);
+    await page.clock.setFixedTime(new Date(NOW).getTime() + 90_000);
     expect(await callTool(page, 'get_task', { taskId: created.id })).toEqual({
       ...created,
       totalMs: 90_000,

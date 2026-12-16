@@ -130,7 +130,7 @@ and `devEngines` makes npm require Node 26.15.0 and npm 12.2.3 or newer. The Nod
 
 ## Chunks
 
-### ⬜ C1 — Tests fake time with Playwright's clock
+### ⏳ C1 — Tests fake time with Playwright's clock
 
 Per D8. [e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts),
 [e2e/fixtures/webmcp.ts](../../../e2e/fixtures/webmcp.ts) and
