@@ -1,15 +1,22 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
   MatDialogActions,
   MatDialogClose,
   MatDialogConfig,
   MatDialogContent,
+  MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
+import { KEYS_HELP } from '@app/domain/hotkeys';
 import { SearchHelpComponent } from '@app/search-help/search-help';
-import { injectFormatForDisplay, injectHotkeyRegistrations } from '@tanstack/angular-hotkeys';
+import {
+  injectFormatForDisplay,
+  injectHotkeyRegistrations,
+  injectHotkeys,
+  provideHotkeys,
+} from '@tanstack/angular-hotkeys';
 
 export type HelpTab = 'search' | 'hotkeys';
 
@@ -17,6 +24,8 @@ export type HelpTab = 'search' | 'hotkeys';
   selector: 'dialog-help',
   templateUrl: './dialog-help.html',
   styleUrls: ['./dialog-help.scss'],
+  // While the dialog is open, only its own shortcuts fire: the page's keys, such as "D T", pause
+  providers: [provideHotkeys({ scope: 'help', exclusive: true })],
   imports: [
     MatDialogTitle,
     MatDialogContent,
@@ -33,6 +42,7 @@ export default class DialogHelpComponent {
   static dialogConfig: MatDialogConfig = { autoFocus: 'dialog', panelClass: 'dialog-help-panel', width: '760px' };
   /** The tab that opens first, from the route: `help/hotkeys` */
   public readonly tab = input<HelpTab>('search');
+  private dialogRef = inject(MatDialogRef);
   private registrations = injectHotkeyRegistrations();
   private formatForDisplay = injectFormatForDisplay();
   private selectedIndex = computed(() => (this.tab() === 'hotkeys' ? 1 : 0));
@@ -51,4 +61,9 @@ export default class DialogHelpComponent {
     }
     return [...sections].map(([group, rows]) => ({ group, rows: [...rows].map(([name, keys]) => ({ name, keys })) }));
   });
+
+  constructor() {
+    // No name: the page registers "Show / hide this help menu" for the same key, and its row is the one the tab lists
+    injectHotkeys([{ hotkey: KEYS_HELP, callback: () => this.dialogRef.close() }]);
+  }
 }

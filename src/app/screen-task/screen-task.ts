@@ -103,7 +103,8 @@ export default class ScreenTaskComponent {
             this.start(task.id);
           }
         },
-        options: { meta: { name: 'Start/stop task', group: 'Open task' } },
+        // A held key toggles the task on every repeat, which leaves sessions of a few milliseconds
+        options: { requireReset: true, meta: { name: 'Start/stop task', group: 'Open task' } },
       },
       {
         hotkey: KEYS_MARK_FINISHED,

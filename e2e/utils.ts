@@ -179,6 +179,39 @@ export const pressLayoutKeys = async (page: Page, layout: KeyboardLayout, combo:
   }
 };
 
+/**
+ * Holds one key as the given keyboard layout types it: a key down, then `repeats` more key downs that the browser
+ * flags as auto repeat (`event.repeat`), then the key up. Takes a letter or `?`, with no modifier.
+ */
+export const holdLayoutKey = async (
+  page: Page,
+  layout: KeyboardLayout,
+  name: string,
+  repeats: number,
+): Promise<void> => {
+  const cdpSession = await page.context().newCDPSession(page);
+  const target = resolveKey(layout, name);
+  const shift = target.shift ? SHIFT.mask : 0;
+  const event = {
+    key: target.key,
+    code: target.code,
+    windowsVirtualKeyCode: target.keyCode,
+    modifiers: shift,
+    text: target.text,
+    unmodifiedText: target.unmodifiedText,
+  };
+  try {
+    await cdpSession.send('Input.dispatchKeyEvent', { ...event, type: 'keyDown' } as never);
+    for (let i = 0; i < repeats; i++) {
+      await cdpSession.send('Input.dispatchKeyEvent', { ...event, type: 'keyDown', autoRepeat: true } as never);
+    }
+    await cdpSession.send('Input.dispatchKeyEvent', { ...event, type: 'keyUp', text: undefined } as never);
+    await page.waitForTimeout(80);
+  } finally {
+    await cdpSession.detach();
+  }
+};
+
 export const pressKeys = async (page: Page, combo: string): Promise<void> => {
   for (const key of combo.split(' ')) {
     await page.keyboard.press(key);

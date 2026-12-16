@@ -6,7 +6,7 @@ import { DialogRenameTask } from '../page-objects/dialog-rename-task';
 import { MenuTaskActions } from '../page-objects/menu-task-actions';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
-import { getLocationPathname, pressLayoutKeys, seedTasks, session, type KeyboardLayout } from '../utils';
+import { getLocationPathname, holdLayoutKey, pressLayoutKeys, seedTasks, session, type KeyboardLayout } from '../utils';
 
 // The keys of each shortcut as the layout types them. The table is this spec's own: the app's key constants
 // carry the Russian letters only until the TanStack swap, and the Russian run must keep pressing Cyrillic keys.
@@ -233,6 +233,60 @@ for (const layout of LAYOUTS) {
       await expect(screenTasks.taskName()).toHaveText(['First task', 'Last task']);
       await expect(screenTask.screen()).toBeHidden();
       await pathname(page, 'active');
+    });
+
+    test('j opens a task after a sort order is picked with the mouse', async ({ page }) => {
+      await open(page, '/active');
+      await screenTasks.buttonToggleFilter().click();
+      await expect(screenTasks.filter.panel()).toBeVisible();
+
+      // The select takes focus on the pick and must give it up: a focused combobox keeps letters for its type-to-find
+      await screenTasks.filter.duration.choose('Longest first');
+      await expect(screenTasks.filter.duration.select()).toContainText('Longest first');
+
+      await press(page, 'next');
+      await expect(screenTask.screen()).toBeVisible();
+    });
+
+    test('a held s leaves one running session', async ({ page }) => {
+      await open(page, '/active/middle');
+      await expect(screenTask.sessionRow()).toHaveCount(1);
+
+      // The first key down and four auto repeats: without a reset in between, the task would start and stop each time
+      await holdLayoutKey(page, layout, SHORTCUTS.startStop[layout], 4);
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
+      await expect(screenTask.sessionRow()).toHaveCount(2);
+    });
+
+    test('d t with the help open deletes nothing', async ({ page }) => {
+      await open(page, '/active/middle');
+      await press(page, 'help');
+      await expect(dialogHelp.tab('Keyboard shortcuts')).toHaveAttribute('aria-selected', 'true');
+
+      await press(page, 'deleteTask');
+      // The page's shortcuts pause while the help is open
+      await page.waitForTimeout(300);
+      await expect(dialogHelp.dialog()).toBeVisible();
+      await expect(screenTasks.taskName()).toHaveText(TASKS.map(({ name }) => name));
+      await expect(screenTask.name()).toHaveText('Middle task');
+
+      // The shortcuts work again once the help is closed
+      await dialogHelp.buttonDismiss().click();
+      await expect(dialogHelp.dialog()).toBeHidden();
+      await press(page, 'deleteTask');
+      await expect(screenTasks.taskName()).toHaveText(['First task', 'Last task']);
+    });
+
+    test('? with the help open closes it', async ({ page }) => {
+      await open(page, '/active/middle');
+      await press(page, 'help');
+      await expect(dialogHelp.dialog()).toBeVisible();
+      // The dialog's own shortcut has no name: the tab lists the page's shortcuts, one row each
+      await expect(dialogHelp.descriptions()).toHaveCount(12);
+
+      await press(page, 'help');
+      await expect(dialogHelp.dialog()).toBeHidden();
+      await pathname(page, 'middle');
     });
 
     // A shortcut does not fire while a text field has focus. The task "first" is open behind each field, so a

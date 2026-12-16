@@ -47,7 +47,7 @@
   </ng-template>
   <mat-form-field class="duration">
     <mat-label>Sort by duration</mat-label>
-    <mat-select [formField]="form.durationSort">
+    <mat-select #durationSelect [formField]="form.durationSort" (closed)="blurDurationSelect()">
       <mat-option [value]="null">Default</mat-option>
       <mat-option value="longestFirst">Longest first</mat-option>
       <mat-option value="shortestFirst">Shortest first</mat-option>

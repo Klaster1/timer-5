@@ -1,6 +1,17 @@
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, DestroyRef, computed, effect, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form as signalForm } from '@angular/forms/signals';
 import { MatIconButton } from '@angular/material/button';
@@ -111,6 +122,15 @@ export class TasksFilterComponent {
     toObservable(this.filterModel)
       .pipe(debounceTime(10), distinctUntilChanged(deepEquals), takeUntilDestroyed())
       .subscribe((value) => this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) }));
+  }
+
+  private durationSelect = viewChild.required('durationSelect', { read: ElementRef<HTMLElement> });
+  /**
+   * TanStack leaves letters to a focused combobox, for its type-to-find, so while the select keeps focus after a pick
+   * the letter shortcuts do nothing. The select returns focus to itself when its panel closes, before `closed` emits.
+   */
+  private blurDurationSelect() {
+    this.durationSelect().nativeElement.blur();
   }
 
   // The overlay closes the tips on the "Esc" keydown. The keyup that follows must not close the filter panel as well,
