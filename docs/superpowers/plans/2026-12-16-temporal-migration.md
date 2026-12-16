@@ -170,9 +170,10 @@ npm 12 dropped the optional peers `rollup` and nested `chokidar@6` from the lock
 `e2e/` and `scripts/` have no `Date`; `e2e/utils.ts` has `instantMilliseconds` (a string with an offset) and `localMilliseconds` (a local string), and `page.clock` takes epoch milliseconds.
 The full `npx playwright test` passed with no snapshot change. About one full run in six fails one screenshot test, also on the code before C8.
 
-### ⬜ C9 — Branch review
+### ✅ C9 — Branch review
 
-After C1–C8. Runs `npm run e2e` and `npm run e2e:docker` once.
+Four reviewers found no blocker; two Nits were fixed (the npm version in the docs, the dialog wait in its page object).
+`npm run e2e` passed 54 of 54 and `npm run e2e:docker` 50 of 50, with no snapshot change (2026-12-16).
 
 ### ⬜ C10 — Pull request
 
