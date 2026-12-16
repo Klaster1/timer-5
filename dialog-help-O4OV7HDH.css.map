@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/dialog-help/dialog-help.scss"],
+  "sourcesContent": ["search-help {\n  margin-top: 16px;\n}\n.sections {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px 32px;\n  margin-top: 8px;\n}\nh2 {\n  margin: 16px 0 8px;\n  font-size: 12px;\n  font-weight: 500;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n  color: var(--mat-table-header-headline-color);\n}\ndl {\n  margin: 0;\n}\n@media (max-width: 720px) {\n  .sections {\n    grid-template-columns: 1fr;\n  }\n}\n.row {\n  display: flex;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 8px 0;\n  border-top: 1px solid var(--mat-table-row-item-outline-color);\n}\ndt,\ndd {\n  margin: 0;\n}\nkbd {\n  // A web font: the system monospace font differs between machines, and so do the dialog's row heights\n  font-family: 'Roboto Mono', monospace;\n}\nkbd:not(:last-child)::after {\n  content: ', ';\n}\n"],
+  "mappings": "AAAA,YACE,WAAA,KAEF,CAAA,SACE,QAAA,KACA,sBAAA,OAAA,CAAA,CAAA,OAAA,CAAA,CAAA,MACA,IAAA,IAAA,KACA,WAAA,IAEF,GATA,OAUE,KAAA,EAAA,IACA,UAAA,KACA,YAAA,IACA,eAAA,MACA,eAAA,UACA,MAAA,IAAA,mCAEF,GAjBA,OAkBE,EAEF,OAAA,UAAA,OACE,CAlBF,SAmBI,sBAAA,KAGJ,CAAA,IACE,QAAA,KACA,gBAAA,cACA,IAAA,KA5BF,QA6BE,IAAA,EACA,WAAA,IAAA,MAAA,IAAA,oCAEF,GAAA,GAhCA,OAkCE,EAEF,IAEE,YAAA,WAAA,CAAA,UAEF,GAAA,KAAA,YAAA,OACE,QAAA",
+  "names": []
+}
