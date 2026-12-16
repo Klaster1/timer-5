@@ -18,7 +18,7 @@ export class DialogHelp {
   }
 
   public descriptions(): Locator {
-    return this.page.locator(`${ROOT} dd`);
+    return this.page.locator(`${ROOT} [data-e2e="dialog-help__shortcut-name"]`);
   }
 
   public buttonDismiss(): Locator {

@@ -1,14 +1,41 @@
 search-help {
   margin-top: 16px;
 }
-dl {
+.sections {
   display: grid;
-  grid-template-columns: auto 1fr;
-  width: max-content;
-  margin: 16px 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 32px;
+  margin-top: 8px;
+}
+h2 {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-table-header-headline-color);
+}
+dl {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .sections {
+    grid-template-columns: 1fr;
+  }
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0;
+  border-top: 1px solid var(--mat-table-row-item-outline-color);
+}
+dt,
+dd {
+  margin: 0;
 }
 kbd {
-  font-family: inherit;
+  font-family: 'Roboto Mono', monospace;
 }
 kbd:not(:last-child)::after {
   content: ', ';

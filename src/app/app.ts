@@ -67,22 +67,22 @@ export class AppComponent {
       {
         hotkey: KEYS_HELP,
         callback: () => this.routedDialogs.navigate(['help', 'hotkeys' satisfies HelpTab]),
-        options: { meta: { name: 'Show / hide this help menu' } },
+        options: { meta: { name: 'Show / hide this help menu', group: 'General' } },
       },
       {
         hotkey: KEYS_GO_ALL,
         callback: () => this.router.navigate(['all'], { queryParamsHandling: 'merge' }),
-        options: { meta: { name: 'Go to all tasks' } },
+        options: { meta: { name: 'Go to all tasks', group: 'Navigation' } },
       },
       {
         hotkey: KEYS_GO_ACTIVE,
         callback: () => this.router.navigate([TaskState.active], { queryParamsHandling: 'merge' }),
-        options: { meta: { name: 'Go to active tasks' } },
+        options: { meta: { name: 'Go to active tasks', group: 'Navigation' } },
       },
       {
         hotkey: KEYS_GO_FINISHED,
         callback: () => this.router.navigate([TaskState.finished], { queryParamsHandling: 'merge' }),
-        options: { meta: { name: 'Go to finished tasks' } },
+        options: { meta: { name: 'Go to finished tasks', group: 'Navigation' } },
       },
     ]);
     effect(() => {

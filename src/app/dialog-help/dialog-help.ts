@@ -30,20 +30,25 @@ export type HelpTab = 'search' | 'hotkeys';
 })
 export default class DialogHelpComponent {
   // The dialog focuses itself, not the first tab, so no tab looks pressed when it opens
-  static dialogConfig: MatDialogConfig = { autoFocus: 'dialog' };
+  static dialogConfig: MatDialogConfig = { autoFocus: 'dialog', panelClass: 'dialog-help-panel', width: '760px' };
   /** The tab that opens first, from the route: `help/hotkeys` */
   public readonly tab = input<HelpTab>('search');
   private registrations = injectHotkeyRegistrations();
   private formatForDisplay = injectFormatForDisplay();
   private selectedIndex = computed(() => (this.tab() === 'hotkeys' ? 1 : 0));
-  /** One row per `meta.name`: the registrations of a shortcut's alternates, such as `R T` and `F2`, share a row */
-  private rows = computed(() => {
-    const rows = new Map<string, string[]>();
+  /**
+   * One section per `meta.group` and one row per `meta.name`, in registration order: the registrations of a
+   * shortcut's alternates, such as `R T` and `F2`, share a row
+   */
+  private sections = computed(() => {
+    const sections = new Map<string, Map<string, string[]>>();
     for (const registration of this.registrations()) {
-      const name = registration.options.meta?.name;
+      const { name, group = '' } = registration.options.meta ?? {};
       if (!name) continue;
+      const rows = sections.get(group) ?? new Map<string, string[]>();
       rows.set(name, [...(rows.get(name) ?? []), this.formatForDisplay(registration.hotkey)]);
+      sections.set(group, rows);
     }
-    return [...rows].map(([name, keys]) => ({ name, keys }));
+    return [...sections].map(([group, rows]) => ({ group, rows: [...rows].map(([name, keys]) => ({ name, keys })) }));
   });
 }

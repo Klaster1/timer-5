@@ -66,6 +66,13 @@ A new spec, `e2e/fixtures/shortcuts.ts`, holds a table of each shortcut's keys o
 - **Decided by:** user, 2026-12-16 in chat (the same tests, parametrized per layout); agent (one spec, the table, `test.describe` over projects).
 - **Rests on:** [Parameterize tests](https://playwright.dev/docs/test-parameterize), `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts).
 
+### D9 — The shortcuts tab groups its rows into sections, in two columns
+
+The tab shows sections, General, Navigation and Open task, from each registration's `meta.group`. It lays them out in two columns, as YouTube's keyboard shortcuts dialog does: the action on the left, its keys on the right in a monospace font, and a line between rows. Two columns need more than Material's 560px, so the help dialog is 760px wide; below 720px the sections stack.
+
+- **Decided by:** user, 2026-12-16 in chat (the layout, after screenshots); agent (the sections and their members).
+- **Rests on:** `meta.group` in `@tanstack/hotkeys` `hotkey.types.d.ts`, [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts).
+
 ## Open questions
 
 None.
@@ -103,10 +110,10 @@ Run on `shortcuts.ts` at 74bf3b3, one change at a time; each failed only the tes
 
 Every spec passes unchanged with `--ignore-snapshots`; a normal run fails only on the help screenshots, whose keys now print in capitals. The components register in their constructors, an injection context like a field initializer, because `injectHotkeys` returns nothing to keep.
 
-### 🚫 C6 — The help dialog's shortcut labels are approved
+### ✅ C6 — The help dialog's shortcut labels are approved
 
-Waits on the user's approval of the new labels: the keys print in capitals and `Ctrl+F` in place of `ctrl + f`; the rows stay the same. On approval, update the two help screenshots on Windows and Linux.
+The user approved the capitalised keys and the grouped layout (D9); the three help screenshots are updated on Windows and Linux.
 
-### ⬜ C7 — Branch review
+### ⏳ C7 — Branch review
 
 ### ⬜ C8 — PR

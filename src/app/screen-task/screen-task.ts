@@ -103,7 +103,7 @@ export default class ScreenTaskComponent {
             this.start(task.id);
           }
         },
-        options: { meta: { name: 'Start/stop task' } },
+        options: { meta: { name: 'Start/stop task', group: 'Open task' } },
       },
       {
         hotkey: KEYS_MARK_FINISHED,
@@ -111,7 +111,7 @@ export default class ScreenTaskComponent {
           const task = this.currentTask();
           if (task) this.taskStateChanger.change(task, TaskState.finished);
         },
-        options: { meta: { name: 'Mark as finished' } },
+        options: { meta: { name: 'Mark as finished', group: 'Open task' } },
       },
       {
         hotkey: KEYS_MARK_ACTIVE,
@@ -119,7 +119,7 @@ export default class ScreenTaskComponent {
           const task = this.currentTask();
           if (task) this.store.updateTaskState(task.id, TaskState.active);
         },
-        options: { meta: { name: 'Mark as active' } },
+        options: { meta: { name: 'Mark as active', group: 'Open task' } },
       },
       {
         hotkey: KEYS_RENAME,
@@ -128,7 +128,7 @@ export default class ScreenTaskComponent {
           if (task) this.routedDialogs.navigate(['tasks', task.id, 'rename']);
         },
         // TanStack lets function keys fire in a text field by default; F2 must not
-        options: { ignoreInputs: true, meta: { name: 'Rename task' } },
+        options: { ignoreInputs: true, meta: { name: 'Rename task', group: 'Open task' } },
       },
       {
         hotkey: KEYS_DELETE_TASK,
@@ -136,7 +136,7 @@ export default class ScreenTaskComponent {
           const task = this.currentTask();
           if (task) this.store.deleteTask(task.id);
         },
-        options: { meta: { name: 'Delete task' } },
+        options: { meta: { name: 'Delete task', group: 'Open task' } },
       },
     ]);
     effect(() => {

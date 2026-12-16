@@ -81,6 +81,15 @@ body {
   display: flex;
 }
 
+// The keyboard shortcuts tab lays its sections out in two columns, which need more than Material's 560px
+.dialog-help-panel {
+  @include mat.dialog-overrides(
+    (
+      container-max-width: 95vw,
+    )
+  );
+}
+
 .ng-scroll-content {
   max-width: 100%;
 }
