@@ -39,11 +39,10 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D5 — Callbacks run at once; the `setTimeout` deferral goes
 
-`hotkey()` defers every callback by a tick. [436e343](https://github.com/Klaster1/timer-5/commit/436e34394839a4e16e257b9e70cc10eb79b40391), "Fix key combos leaking into forms", added it: the key that opened a dialog was typed into the dialog's field. TanStack calls `preventDefault()` on a matched key, so the key types nothing.
+`hotkey()` defers every callback by a tick. [436e343](https://github.com/Klaster1/timer-5/commit/436e34394839a4e16e257b9e70cc10eb79b40391), "Fix key combos leaking into forms", added it: the key that opened a dialog was typed into the dialog's field. That can't happen today: the create and rename dialogs are lazy routes, and `RoutedDialogs` opens them after the route loads, when the key's events are over. TanStack also calls `preventDefault()` on a matched key.
 
 - **Decided by:** agent.
-- **Rests on:** [sensible defaults](https://github.com/TanStack/hotkeys/blob/main/docs/guides/sensible-defaults.md) ("Browser behavior").
-- **Would change if:** C2's check finds a letter in the "Add task" or "Rename task" field.
+- **Rests on:** the `loadComponent` dialog routes in [main.ts](../../../src/main.ts), [routed-dialogs.ts](../../../src/app/providers/routed-dialogs.ts), [sensible defaults](https://github.com/TanStack/hotkeys/blob/main/docs/guides/sensible-defaults.md) ("Browser behavior").
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
@@ -70,7 +69,7 @@ No app change. `master` already presses most shortcuts: `g t`, `g a`, `g f`, `j`
 
 ### ⬜ C2 — The shortcuts run on TanStack Hotkeys
 
-After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`. Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4). The help dialog lists the registrations as D6 says, with plain labels until C3. **Done when:** every C1 test passes; pressing `a` and `r t` opens a dialog whose field holds no typed letter (D5); `npm ls mousetrap` finds nothing.
+After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`. Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4). The help dialog lists the registrations as D6 says, with plain labels until C3. **Done when:** every C1 test passes; `npm ls mousetrap` finds nothing.
 
 ### ⬜ C3 — The help dialog's shortcut labels are approved
 
