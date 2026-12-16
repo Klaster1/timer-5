@@ -106,15 +106,18 @@ export class AppStore {
     }
     // Saving 20,000 tasks takes about 30 ms. In idle time it does not delay the click that changed them, and the changes
     // of a busy moment share one save. A hidden page saves at once: the browser may close it without more idle time.
+    // The tasks just loaded are not saved: a page that closes before its first idle time would write them over a
+    // newer copy that another page stored meanwhile.
+    let saved = untracked(this.tasks);
     let saveScheduled = false;
     const save = () => {
       if (!saveScheduled) return;
       saveScheduled = false;
-      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(untracked(this.tasks))));
+      saved = untracked(this.tasks);
+      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(saved)));
     };
     effect(() => {
-      this.tasks();
-      if (saveScheduled) return;
+      if (this.tasks() === saved || saveScheduled) return;
       saveScheduled = true;
       if (document.visibilityState === 'hidden') save();
       else if ('requestIdleCallback' in window) requestIdleCallback(save, { timeout: SAVE_TIMEOUT_MS });
