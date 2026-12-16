@@ -111,3 +111,49 @@ body {
   min-height: 0;
   flex-shrink: 1;
 }
+
+// Opening and closing a task. On a wide screen, the list moves between the centre and the left half, and the task
+// panel slides out from under it and fades in. On a narrow screen, the task panel covers the list, so it slides in
+// from the right edge. It doesn't fade there, because a half-faded panel shows the list's text through it.
+$task-panel-duration: 200ms;
+::view-transition-group(*) {
+  animation-duration: $task-panel-duration;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-new(task-panel):only-child,
+::view-transition-old(task-panel):only-child {
+  --task-panel-shift: 100%;
+  --task-panel-opacity: 1;
+}
+::view-transition-new(task-panel):only-child {
+  animation: $task-panel-duration ease-out both task-panel-in;
+}
+::view-transition-old(task-panel):only-child {
+  animation: $task-panel-duration ease-out both task-panel-out;
+}
+@media (min-width: 900px) {
+  ::view-transition-group(task-list) {
+    z-index: 1;
+  }
+  ::view-transition-new(task-panel):only-child,
+  ::view-transition-old(task-panel):only-child {
+    --task-panel-shift: -50%;
+    --task-panel-opacity: 0;
+  }
+}
+@keyframes task-panel-in {
+  from {
+    transform: translateX(var(--task-panel-shift));
+    opacity: var(--task-panel-opacity);
+  }
+}
+@keyframes task-panel-out {
+  to {
+    transform: translateX(var(--task-panel-shift));
+    opacity: var(--task-panel-opacity);
+  }
+}

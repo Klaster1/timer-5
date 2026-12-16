@@ -14,13 +14,14 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltipDefaultOptions } from '@angular/material/tooltip';
 import { DomSanitizer, bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import { SwUpdate, provideServiceWorker } from '@angular/service-worker';
 import { AppComponent } from '@app/app';
 import { toMilliseconds } from '@app/domain/date-time';
 import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
+import { animateTaskPanelOnly } from '@app/providers/task-panel-transition';
 import { webMcpTools } from '@app/providers/webmcp-tools';
 import { interval } from 'rxjs';
 import ScreenTaskComponent from './app/screen-task/screen-task';
@@ -53,6 +54,7 @@ bootstrapApplication(AppComponent, {
         },
       ],
       withComponentInputBinding(),
+      withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: animateTaskPanelOnly }),
     ),
     provideDialogRoutes([
       {
