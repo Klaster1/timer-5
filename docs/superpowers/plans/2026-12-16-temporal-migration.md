@@ -119,7 +119,7 @@ current time, seconds conversions (milliseconds to seconds truncates, and second
 keeps the fraction, both as `date-fns` does), zoned time, the start
 and end of each calendar unit, the parser and the formatters. `Date.now()` and the seconds
 conversions in `storage.ts`, `main.ts`, `duration.ts`, `state.ts`, `screen-task.ts`,
-`webmcp-tools.ts` and `timeline-chart-uplot.ts` use them. The user sees no change.
+`webmcp-tools.ts`, `chart.ts` and `timeline-chart-uplot.ts` use them. The user sees no change.
 **Done when:** `src/` has no `Date.now`, `millisecondsToSeconds` or `secondsToMilliseconds`.
 
 ### ⬜ C3 — Filter, route, chart range and form times are instants
