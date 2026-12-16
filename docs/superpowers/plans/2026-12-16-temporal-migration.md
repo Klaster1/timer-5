@@ -123,14 +123,14 @@ Per D8. `mockDate` and `advanceDate` in [e2e/utils.ts](../../../e2e/utils.ts) an
 clock. `restoreDate` and its two `afterEach` hooks go: each test gets a new page. No app change.
 The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change.
 
-### ⬜ C2 — Time helpers, current time and unit conversions use Temporal
+### ⬜ C2 — Current time and unit conversions use Temporal
 
-After C1. [date-time.ts](../../../src/app/domain/date-time.ts) gets the helpers D3–D6 need:
-current time, seconds conversions (milliseconds to seconds truncates, and seconds to milliseconds
-keeps the fraction, both as `date-fns` does), zoned time, the start
-and end of each calendar unit, the parser and the formatters. `Date.now()` and the seconds
-conversions in `storage.ts`, `main.ts`, `duration.ts`, `state.ts`, `screen-task.ts`,
-`webmcp-tools.ts`, `chart.ts` and `timeline-chart-uplot.ts` use them. The user sees no change.
+After C1. [date-time.ts](../../../src/app/domain/date-time.ts) gets only the current time and the
+seconds conversions (milliseconds to seconds truncates, and seconds to milliseconds keeps the
+fraction, both as `date-fns` does). Each other helper D3–D6 need lands in the chunk that first
+calls it. `Date.now()` and the seconds conversions in `storage.ts`, `main.ts`, `duration.ts`,
+`state.ts`, `screen-task.ts`, `webmcp-tools.ts`, `chart.ts` and `timeline-chart-uplot.ts` use them.
+The user sees no change.
 **Done when:** `src/` has no `Date.now`, `millisecondsToSeconds` or `secondsToMilliseconds`.
 
 ### ⬜ C3 — Filter, route, chart range and form times are instants
