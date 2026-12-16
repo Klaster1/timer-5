@@ -3,6 +3,7 @@ import { App } from '../page-objects/app';
 import { DialogCreateTask } from '../page-objects/dialog-create-task';
 import { DialogHelp } from '../page-objects/dialog-help';
 import { DialogRenameTask } from '../page-objects/dialog-rename-task';
+import { MenuTaskActions } from '../page-objects/menu-task-actions';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
 import { getLocationPathname, pressLayoutKeys, seedTasks, session, type KeyboardLayout } from '../utils';
@@ -45,6 +46,7 @@ for (const layout of LAYOUTS) {
     let dialogCreateTask: DialogCreateTask;
     let dialogHelp: DialogHelp;
     let dialogRenameTask: DialogRenameTask;
+    let menuTaskActions: MenuTaskActions;
     let screenTask: ScreenTask;
     let screenTasks: ScreenTasks;
 
@@ -86,6 +88,7 @@ for (const layout of LAYOUTS) {
       dialogCreateTask = new DialogCreateTask(page);
       dialogHelp = new DialogHelp(page);
       dialogRenameTask = new DialogRenameTask(page);
+      menuTaskActions = new MenuTaskActions(page);
       screenTask = new ScreenTask(page);
       screenTasks = new ScreenTasks(page);
     });
@@ -247,7 +250,15 @@ for (const layout of LAYOUTS) {
       'rename dialog field': {
         // The dialog is for another task than the open one, so a shortcut that fired would change the dialog
         open: async (page: Page) => {
-          await open(page, '/active/first(dialog:tasks/middle/rename)');
+          await open(page, '/active/first');
+          // Load the help route's chunk once, so that a help a shortcut opens later has nothing to wait for
+          await app.buttonHelp().click();
+          await expect(dialogHelp.dialog()).toBeVisible();
+          await dialogHelp.buttonDismiss().click();
+          await expect(dialogHelp.dialog()).toBeHidden();
+          // Rename the middle task from its row, so that a dialog a shortcut opens for the open task shows
+          await screenTasks.buttonTaskAction().nth(1).click();
+          await menuTaskActions.buttonRename().click();
           await expect(dialogRenameTask.title()).toBeVisible();
           const input = dialogRenameTask.input();
           await input.fill('');
@@ -272,6 +283,12 @@ for (const layout of LAYOUTS) {
         await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
       };
 
+      // The help is a lazy route: give it a short, bounded time to open before the field closes
+      const expectNoHelp = async (page: Page) => {
+        await page.waitForTimeout(300);
+        await expect(dialogHelp.dialog()).toBeHidden();
+      };
+
       const typedCases = [
         { title: 's', actions: ['startStop'] },
         { title: 'd t', actions: ['deleteTask'] },
@@ -283,6 +300,7 @@ for (const layout of LAYOUTS) {
           for (const action of actions) await press(page, action);
           await expect(input).toHaveValue(typedKeys(...actions));
 
+          await expectNoHelp(page);
           await field.close(page);
           await expectNothingHappened();
         });
@@ -294,6 +312,7 @@ for (const layout of LAYOUTS) {
         await pressLayoutKeys(page, layout, PLAIN_LETTER[layout]);
         await expect(input).toHaveValue(PLAIN_LETTER[layout]);
 
+        await expectNoHelp(page);
         await field.close(page);
         await expectNothingHappened();
       });
