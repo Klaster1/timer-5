@@ -140,4 +140,6 @@ D10 and D11 are in, with four tests per layout; each fails with its fix removed.
 
 Four rounds found no blocker. Their fixes are in; the full suite passes on Windows and Linux.
 
-### ⏳ C9 — PR
+### ✅ C9 — PR
+
+[PR 74](https://github.com/Klaster1/timer-5/pull/74), green on CI, squash-merged.
