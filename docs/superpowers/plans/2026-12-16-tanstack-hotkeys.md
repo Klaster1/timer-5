@@ -2,7 +2,7 @@
 
 **Issue.** The app's shortcuts run on `angular2-hotkeys`, which was last published in August 2023 and wraps `mousetrap`, which has had no commits in years. Its `HotkeyModule.forRoot` setup is the app's last NgModule-style provider. Every shortcut is bound twice, once per keyboard layout (`g t` and `п е`).
 
-**Goal.** The same shortcuts work as today, on the English and the Russian layout, through `@tanstack/angular-hotkeys`. The help dialog's "Hotkeys" tab lists them from the live registrations. `angular2-hotkeys` and `mousetrap` leave the dependencies. Out of scope: new shortcuts, remapping, and a setting to turn single-key shortcuts off.
+**Goal.** The same shortcuts work as today, on the English and the Russian layout, through `@tanstack/angular-hotkeys`. The help dialog's "Keyboard shortcuts" tab lists them from the live registrations. `angular2-hotkeys` and `mousetrap` leave the dependencies. Out of scope: new shortcuts, remapping, and a setting to turn single-key shortcuts off.
 
 ## Decisions
 
@@ -47,7 +47,7 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
-Today the "Hotkeys" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, one row per action with its alternates, formatted by `injectFormatForDisplay()`. The labels look different, so the tab's screenshots change in C3.
+Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, one row per action with its alternates, formatted by `injectFormatForDisplay()`. The labels look different, so the tab's screenshots change in C3.
 
 - **Decided by:** agent.
 - **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts).
