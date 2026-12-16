@@ -46,14 +46,14 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
-Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C5.
+Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C6.
 
 - **Decided by:** agent.
 - **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts), the row counts in [general.ts](../../../e2e/fixtures/general.ts) ("Hotkey help").
 
 ### D7 — Every binding has a test on both layouts before any app code changes
 
-The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`, `ь а`, `ь ф`, `к е`, `в е` are pressed only as Latin keys or not at all, and `m a` has no test. `ctrl+а` never fires: Mousetrap reads a Control combo by its key code, so Control with the Russian `а` key fires `ctrl+f`. The Russian `ctrl+f` run therefore passes today with `ctrl+а` removed; it proves D2 after the swap. Full coverage means: each binding in `hotkeys.ts`, plus `?`, is pressed with the key events of its own layout, and the test asserts its effect on screen. It also covers the field rules: in a text field, letters, sequences, `?` and `F2` do nothing, and `ctrl+f` works in the search field. `?` comes from `HotkeyModule.forRoot`, not `hotkeys.ts`, so its test fails when `disableCheatSheet` is `true`.
+The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`, `ь а`, `ь ф`, `к е`, `в е` are pressed only as Latin keys or not at all, and `m a` has no test. `ctrl+а` never fires: Mousetrap reads a Control combo by its key code, so Control with the Russian `а` key fires `ctrl+f`. The Russian `ctrl+f` run therefore passes today with `ctrl+а` removed; it proves D2 after the swap. Full coverage means: each binding in `hotkeys.ts`, plus `?`, is pressed with the key events of its own layout, and the test asserts its effect on screen. It also covers the field rules: in a text field, letters, sequences, `?` and `F2` do nothing, and `ctrl+f` works in the search field. `?` comes from `HotkeyModule.forRoot`, not `hotkeys.ts`, so its test fails when `disableCheatSheet` is `true`. C4 is the gate that proves it before C5 changes the app.
 
 - **Decided by:** user, 2026-12-16 in chat ("hotkey coverage is 100% before changing anything"); agent (what full coverage means).
 - **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `_characterFromEvent` and `_pickBestAction` in `mousetrap`, the key presses in [e2e/fixtures](../../../e2e/fixtures).
@@ -99,19 +99,29 @@ No app change. After C2.
 
 **Done when:** no spec but `shortcuts.ts` presses a Cyrillic key, and `general.ts`, `tasks.ts` and `filters.ts` pass.
 
-### ⬜ C4 — The shortcuts run on TanStack Hotkeys
+### ⬜ C4 — Coverage is proven complete before any app change
 
-After C3. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
+No app change (D7). After C3. This chunk is the gate: C5 starts only when it is ✅.
+
+- List every binding: each constant in [hotkeys.ts](../../../src/app/domain/hotkeys.ts) and `?` from `HotkeyModule.forRoot`, on each layout, plus each field rule in D7.
+- Remove each binding in turn, run `shortcuts.ts`, and record which test fails. Then put it back.
+- Record the table in this chunk when it is done: binding, layout, the failing test. The Russian `ctrl+f` row names D7's exception.
+
+**Done when:** every binding and field rule has a row with a failing test, or D7's named exception; `git diff` shows no app change.
+
+### ⬜ C5 — The shortcuts run on TanStack Hotkeys
+
+After C4. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 
 - Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
 - Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
-- The help dialog lists the registrations as D6 says, with plain labels until C5.
+- The help dialog lists the registrations as D6 says, with plain labels until C6.
 - Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and [string.ts](../../../src/app/utils/string.ts), whose only export is `hasCyrillics`, with the dialog's `withoutCyrillics`.
 
-**Done when:** `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass unchanged with `--ignore-snapshots`, so "Hotkey help" runs past its first screenshot; a normal run fails only on the two help screenshots, until C5; the build passes with no `mousetrap` in `npm ls`.
+**Done when:** `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass unchanged with `--ignore-snapshots`, so "Hotkey help" runs past its first screenshot; a normal run fails only on the two help screenshots, until C6; the build passes with no `mousetrap` in `npm ls`.
 
-### ⬜ C5 — The help dialog's shortcut labels are approved
+### ⬜ C6 — The help dialog's shortcut labels are approved
 
-### ⬜ C6 — Branch review
+### ⬜ C7 — Branch review
 
-### ⬜ C7 — PR
+### ⬜ C8 — PR
