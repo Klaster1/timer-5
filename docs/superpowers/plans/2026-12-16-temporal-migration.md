@@ -64,9 +64,10 @@ the `datetime-local` value keeps `2026-11-18T14:00:00.000`. Temporal's `toString
 It tries `Temporal.Instant.from` (a string with `Z` or an offset), then
 `Temporal.PlainDateTime.from` in the current zone (no offset, or a date at local midnight).
 Temporal throws a `RangeError` on bad input, `2026-02-30` included, and the parser returns
-`undefined`. Forms that `parseISO` accepted and the parser now rejects are a year alone (`2026`), a year and
-month (`2026-11`), an ordinal date (`2026-309`), `T24:00`, a decimal hour and a week date
-(`2026-W45-1`). The parser rejects a string with a bracketed time zone (`[Asia/Tokyo]`), as today.
+`undefined`. Forms that `parseISO` accepted and the parser now rejects are a year alone (`2026`),
+a year and month (`2026-11`), an ordinal date (`2026-309`), `T24:00`, a decimal hour and a week
+date (`2026-W45-1`). The parser returns `undefined` for any string with a `[`, before either
+`from` call, so a bracketed time zone (`[Asia/Tokyo]`) fails as today.
 
 - **Decided by:** agent.
 - **Rests on:** `TIME_INPUT_NOTE` in [webmcp-tools.ts](../../../src/app/providers/webmcp-tools.ts);
