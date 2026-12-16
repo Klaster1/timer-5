@@ -69,7 +69,13 @@ No app change. `master` already presses most shortcuts: `g t`, `g a`, `g f`, `j`
 
 ### ⬜ C2 — The shortcuts run on TanStack Hotkeys
 
-After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`. Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4). The help dialog lists the registrations as D6 says, with plain labels until C3. **Done when:** every C1 test passes; `npm ls mousetrap` finds nothing.
+After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
+
+- Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
+- Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
+- The help dialog lists the registrations as D6 says, with plain labels until C3.
+
+**Done when:** every C1 test passes; `npm ls mousetrap` finds nothing.
 
 ### ⬜ C3 — The help dialog's shortcut labels are approved
 
