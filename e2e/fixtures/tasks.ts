@@ -118,7 +118,7 @@ test.describe('Tasks', () => {
 
     // Assert the task is marked as active/not-running in the task list item, task list item context action, task view title and task view context action
     await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /play_circle/);
-    await screenTasks.buttonTaskAction().nth(1).click();
+    await screenTask.buttonTaskAction().click();
     await expect(menuTaskActions.selectorState()).toContainText('State: Active');
     await expect(page).toHaveScreenshot('tasks-startstop-active-menu.webp');
     await pressCombo(page, 'esc');
