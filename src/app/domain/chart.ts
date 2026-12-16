@@ -1,10 +1,6 @@
-import { Milliseconds, nowMilliseconds } from '@app/domain/date-time';
+import { Milliseconds, instantFromMilliseconds, nowMilliseconds } from '@app/domain/date-time';
 import { Task, TaskId } from '@app/domain/task';
 import { isNumber } from '@app/utils/assert';
-import { addDays } from 'date-fns/addDays';
-import { addHours } from 'date-fns/addHours';
-import { startOfDay } from 'date-fns/startOfDay';
-import { startOfHour } from 'date-fns/startOfHour';
 
 export type ScaleRange = readonly [Temporal.Instant | null, Temporal.Instant | null];
 
@@ -22,8 +18,34 @@ export type ChartModel = {
   current: ReadonlySet<TaskId>;
 };
 
-const barStart = { day: startOfDay, hour: startOfHour } satisfies Record<BarSize, (date: number) => Date>;
-const nextBar = { day: addDays, hour: addHours } satisfies Record<BarSize, (date: number, amount: number) => Date>;
+const startOfNextDay = (time: Temporal.ZonedDateTime): Temporal.ZonedDateTime => time.add({ days: 1 }).startOfDay();
+
+/**
+ * The start of every bar from the one that holds `from` to the first start at or after `to`, in the current time zone.
+ * A day is a calendar day, so it is 23 or 25 hours long when the clocks change.
+ */
+const barEdges = (size: BarSize, from: Milliseconds, to: Milliseconds): Milliseconds[] => {
+  const zoned = instantFromMilliseconds(from).toZonedDateTimeISO(Temporal.Now.timeZoneId());
+  let edge = size === 'day' ? zoned.startOfDay() : zoned.round({ smallestUnit: 'hour', roundingMode: 'floor' });
+  const edges = [edge.epochMilliseconds];
+  while (edge.epochMilliseconds < to) {
+    edge = size === 'day' ? startOfNextDay(edge) : edge.add({ hours: 1 });
+    edges.push(edge.epochMilliseconds);
+  }
+  return edges;
+};
+
+/** The index of the last edge at or before `time`. */
+const edgeIndex = (edges: readonly Milliseconds[], time: Milliseconds): number => {
+  let low = 0;
+  let high = edges.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (edges[middle]! <= time) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+};
 
 export const getEarliestSessionStart = (tasks: readonly Task[]): Milliseconds | undefined => {
   let earliest: number | undefined;
@@ -40,19 +62,19 @@ export const getEarliestSessionStart = (tasks: readonly Task[]): Milliseconds | 
  * Running sessions are left out.
  */
 export const chartBars = (tasks: readonly Task[], size: BarSize, from: Milliseconds, to: Milliseconds): Bar[] => {
-  const bars = new Map<number, Bar>();
-  for (let start = barStart[size](from).valueOf(); start < to; ) {
-    const end = nextBar[size](start, 1).valueOf();
-    bars.set(start, { start, end, tasks: new Map(), duration: 0 });
-    start = end;
-  }
+  const edges = barEdges(size, from, to);
+  const bars = edges
+    .slice(0, -1)
+    .map((start, index): Bar => ({ start, end: edges[index + 1]!, tasks: new Map(), duration: 0 }));
   for (const task of tasks) {
     for (const session of task.sessions) {
       if (!isNumber(session.end) || session.end <= from || session.start >= to) continue;
       let time = Math.max(session.start, from);
       const sessionEnd = Math.min(session.end, to);
+      // One search per session: its next slice is in the next bar
+      let index = edgeIndex(edges, time);
       while (time < sessionEnd) {
-        const bar = bars.get(barStart[size](time).valueOf());
+        const bar = bars[index++];
         if (!bar) break;
         const slice = Math.min(bar.end, sessionEnd) - time;
         bar.tasks.set(task.id, (bar.tasks.get(task.id) ?? 0) + slice);
@@ -61,12 +83,14 @@ export const chartBars = (tasks: readonly Task[], size: BarSize, from: Milliseco
       }
     }
   }
-  return [...bars.values()];
+  return bars;
 };
 
 export const chartDays = (tasks: readonly Task[], now = nowMilliseconds()): Bar[] => {
   const earliest = getEarliestSessionStart(tasks);
-  return earliest === undefined ? [] : chartBars(tasks, 'day', earliest, nextBar.day(startOfDay(now), 1).valueOf());
+  if (earliest === undefined) return [];
+  const today = instantFromMilliseconds(now).toZonedDateTimeISO(Temporal.Now.timeZoneId()).startOfDay();
+  return chartBars(tasks, 'day', earliest, startOfNextDay(today).epochMilliseconds);
 };
 
 /** The time of the bar's tasks that are in `current`, and of the rest */

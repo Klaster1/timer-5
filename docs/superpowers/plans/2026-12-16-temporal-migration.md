@@ -150,7 +150,7 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `src/` imports no `format`, `parseISO` or `isValid` from `date-fns` and no `DatePipe`; `date-time.ts` has the `format*` helpers, and `SessionTimePipe` (`sessionTime`) shows session times.
 `webmcp-tools.ts` reads its inputs with `parseInstant`; C6 can drop `date-fns` once C5's bar helpers go.
 
-### ⬜ C5 — Chart bars found by binary search
+### ⏳ C5 — Chart bars found by binary search
 
 After C4. Per D7. `chart.ts`: `chartBars` and `chartDays` build their bar edges once with
 Temporal, in the current zone, and find each slice's bar by binary search over the edges. Its
