@@ -21,7 +21,7 @@ Today [hotkeys.ts](../../../src/app/domain/hotkeys.ts) binds every shortcut twic
 
 - **Decided by:** agent.
 - **Rests on:** `positionStandsIn` in [`_match.ts`](https://github.com/TanStack/hotkeys/blob/main/packages/hotkeys/src/_match.ts), [key matching and layouts](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("Non-Latin layouts").
-- **Would change if:** a Russian-key test from C1 fails after the swap; then the Cyrillic keys come back as alternates.
+- **Would change if:** a Russian-layout run from C1 fails after the swap; then the Cyrillic keys come back as alternates.
 
 ### D3 — Each component registers its own shortcuts with `injectHotkeys`; no wrapper service
 
@@ -58,31 +58,38 @@ The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`
 - **Decided by:** user, 2026-12-16 in chat ("hotkey coverage is 100% before changing anything"); agent (what full coverage means).
 - **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `pressCombo` and `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts), the key presses in [e2e/fixtures](../../../e2e/fixtures).
 
+### D8 — One hotkey spec runs each shortcut test once per keyboard layout
+
+A new spec, `e2e/fixtures/shortcuts.ts`, holds a table of each shortcut's keys on the English and the Russian layout, such as `g t` and `п е`. A `for` loop over the two layouts wraps `test.describe`, as Playwright's guide shows, so each layout runs the same test bodies and shows as its own test in the report. One helper presses keys as the given layout types them: the real `key`, `code` and typed text. The spec keeps its own table, because C3 deletes the Russian constants from `hotkeys.ts`, and the Russian run must keep pressing Cyrillic keys to prove D2.
+
+- **Options:** a Russian test next to each English test, two bodies that can drift apart; a Playwright project per layout, which would run the whole suite and its screenshots twice; a loop over both keys inside one test, as `tasks.ts` does today, where a failure doesn't say which layout broke.
+- **Decided by:** user, 2026-12-16 in chat (the same tests, parametrized per layout); agent (one spec, the table, `test.describe` over projects).
+- **Rests on:** [Parameterize tests](https://playwright.dev/docs/test-parameterize), `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts).
+
 ## Open questions
 
 None.
 
 ## Chunks
 
-### ⬜ C1 — Every Russian binding is tested with real Russian keys
+### ⬜ C1 — Every shortcut has a test on both layouts
 
-No app change (D7). Today `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts) sends real Russian key events for `п е`, `п ф`, `п а`, `о` and `л` only, in [general.ts](../../../e2e/fixtures/general.ts).
+No app change (D7, D8). Add `e2e/fixtures/shortcuts.ts` and the layout helper in [utils.ts](../../../e2e/utils.ts), built from `pressRussianKeys` with Shift, Control and every letter the table needs.
 
-- Teach `pressRussianKeys` the keys `ы`, `ь`, `к`, `в` and `?` (Shift+7), and a Control modifier.
-- Move the Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) (`ф е`, `ы`, `к е`, `в е`) from `pressCombo`, which sends Latin keys, to `pressRussianKeys`.
-- Add Russian-key tests for `ь а`, `ь ф`, `ctrl+а` and `?`.
+- One test per shortcut, each asserting its effect on screen: `?`, `g t`, `g a`, `g f`, `j` and `k` with the wrap at the list's ends, `a`, `ctrl+f`, `s`, `m f`, `m a`, `r t`, `d t`, and `F2`.
+- The field rules, on both layouts: with a task open and focus in the search field, a letter key types its letter and starts nothing, `F2` opens nothing, and `ctrl+f` closes the filter panel.
 
-**Done when:** every `_RU` binding in `hotkeys.ts`, and `?`, is pressed by `pressRussianKeys` in a test that checks its effect; each such test fails when its binding is removed.
+**Done when:** every test passes on `angular2-hotkeys` on both layouts; each shortcut's test fails on the layout whose binding is removed from `hotkeys.ts`.
 
-### ⬜ C2 — Every English binding and field rule is tested
+### ⬜ C2 — The other specs leave layout checks to the hotkey spec
 
-No app change (D7). After C1: both edit `tasks.ts`.
+No app change. After C1.
 
-- Add an `m a` test.
-- "Adding a task" presses `a t`, a leftover of the old binding; it presses `a` alone, the binding today.
-- Add the field rules: with a task open and focus in the search field, `s` types a letter and starts nothing, `F2` opens nothing, and `ctrl+f` closes the filter panel.
+- The Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) and the Russian presses in [general.ts](../../../e2e/fixtures/general.ts) go; a step that needs the shortcut to move on presses the English key once.
+- "Adding a task" presses `a`, the binding today, in place of `a t`.
+- The Cyrillic entries in `KEY_ALIAS` and `pressRussianKeys` go, once the C1 helper replaces them.
 
-**Done when:** every `_EN` binding and `F2` is pressed in a test that checks its effect, and each such test fails when its binding is removed; the field-rule tests pass on `angular2-hotkeys`.
+**Done when:** no spec but `shortcuts.ts` presses a Cyrillic key, and `general.ts`, `tasks.ts` and `filters.ts` pass.
 
 ### ⬜ C3 — The shortcuts run on TanStack Hotkeys
 
@@ -93,7 +100,7 @@ After C1 and C2. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkey
 - The help dialog lists the registrations as D6 says, with plain labels until C4.
 - Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and `hasCyrillics` in [string.ts](../../../src/app/utils/string.ts) with the dialog's `withoutCyrillics`.
 
-**Done when:** every C1 and C2 test, and every other test in `general.ts`, `tasks.ts` and `filters.ts`, passes unchanged, the two help screenshots excepted until C4; the build passes with no `mousetrap` in `npm ls`.
+**Done when:** `shortcuts.ts` passes unchanged on both layouts, and so do `general.ts`, `tasks.ts` and `filters.ts`, the two help screenshots excepted until C4; the build passes with no `mousetrap` in `npm ls`.
 
 ### ⬜ C4 — The help dialog's shortcut labels are approved
 
