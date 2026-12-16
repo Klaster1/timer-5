@@ -21,7 +21,7 @@ Today [hotkeys.ts](../../../src/app/domain/hotkeys.ts) binds every shortcut twic
 
 - **Decided by:** agent.
 - **Rests on:** `positionStandsIn` in [`_match.ts`](https://github.com/TanStack/hotkeys/blob/main/packages/hotkeys/src/_match.ts), [key matching and layouts](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("Non-Latin layouts").
-- **Would change if:** a Russian-layout run from C1 fails after the swap; then the Cyrillic keys come back as alternates.
+- **Would change if:** a Russian-layout run from C1 or C2 fails after the swap; then the Cyrillic keys come back as alternates.
 
 ### D3 — Each component registers its own shortcuts with `injectHotkeys`; no wrapper service
 
@@ -46,17 +46,17 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D6 — The help dialog lists live registrations, formatted by TanStack
 
-Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C4.
+Today the "Keyboard shortcuts" tab lists `HotkeysService.hotkeys` and shows each combo as `angular2-hotkeys` formats it. It will list `injectHotkeyRegistrations()` entries that have a `meta.name`, formatted by `injectFormatForDisplay()`. Rows group by `meta.name`, because TanStack registers each alternate on its own: `J` and `K` share "Next/prev task", and `R T` and `F2` share "Rename task". The tab keeps today's rows and order, 7 on the task list and 12 with a task open. The labels look different, so the tab's screenshots change in C5.
 
 - **Decided by:** agent.
 - **Rests on:** [cheat sheets and command palettes](https://github.com/TanStack/hotkeys/blob/main/docs/framework/angular/guides/cheat-sheet-ui-helpers.md), [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts), the row counts in [general.ts](../../../e2e/fixtures/general.ts) ("Hotkey help").
 
 ### D7 — Every binding has a test on both layouts before any app code changes
 
-The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`, `ь а`, `ь ф`, `к е`, `в е` and `ctrl+а` are pressed only as Latin keys or not at all, and `m a` has no test. Full coverage means: each binding in `hotkeys.ts`, plus `?`, is pressed with the key events of its own layout, and the test asserts its effect on screen. It also covers the field rules: letters and `F2` do nothing in a text field, and `ctrl+f` works there.
+The swap must not break a shortcut unseen. Today the Russian bindings `ф`, `ы`, `ь а`, `ь ф`, `к е`, `в е` are pressed only as Latin keys or not at all, and `m a` has no test. `ctrl+а` never fires: Mousetrap reads a Control combo by its key code, so Control with the Russian `а` key fires `ctrl+f`. The Russian `ctrl+f` run therefore passes today with `ctrl+а` removed; it proves D2 after the swap. Full coverage means: each binding in `hotkeys.ts`, plus `?`, is pressed with the key events of its own layout, and the test asserts its effect on screen. It also covers the field rules: in a text field, letters, sequences, `?` and `F2` do nothing, and `ctrl+f` works in the search field. `?` comes from `HotkeyModule.forRoot`, not `hotkeys.ts`, so its test fails when `disableCheatSheet` is `true`.
 
 - **Decided by:** user, 2026-12-16 in chat ("hotkey coverage is 100% before changing anything"); agent (what full coverage means).
-- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `pressCombo` and `pressRussianKeys` in [utils.ts](../../../e2e/utils.ts), the key presses in [e2e/fixtures](../../../e2e/fixtures).
+- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `_characterFromEvent` and `_pickBestAction` in `mousetrap`, the key presses in [e2e/fixtures](../../../e2e/fixtures).
 
 ### D8 — One hotkey spec runs each shortcut test once per keyboard layout
 
@@ -72,38 +72,46 @@ None.
 
 ## Chunks
 
-### ⬜ C1 — Every shortcut has a test on both layouts
+### ⬜ C1 — The list shortcuts have tests on both layouts
 
-No app change (D7, D8). Add `e2e/fixtures/shortcuts.ts` and the layout helper in [utils.ts](../../../e2e/utils.ts), built from `pressRussianKeys` with Shift, Control and every letter the table needs.
+No app change (D7, D8). Add `e2e/fixtures/shortcuts.ts` with its layout table and loop, and the layout helper in [utils.ts](../../../e2e/utils.ts), built from `pressRussianKeys` with Shift, Control and every letter the table needs.
 
-- One test per shortcut, each asserting its effect on screen: `?`, `g t`, `g a`, `g f`, `j` and `k` with the wrap at the list's ends, `a`, `ctrl+f`, `s`, `m f`, `m a`, `r t`, `d t`, and `F2`.
-- The field rules, on both layouts: with a task open and focus in the search field, a letter key types its letter and starts nothing, `F2` opens nothing, and `ctrl+f` closes the filter panel.
+- One test per shortcut, each asserting its effect on screen: `?`, `g t`, `g a`, `g f`, `a`, `ctrl+f`, and `j` and `k`, each with its wrap at the list's end.
 
-**Done when:** every test passes on `angular2-hotkeys` on both layouts; each shortcut's test fails on the layout whose binding is removed from `hotkeys.ts`.
+**Done when:** every test passes on `angular2-hotkeys` on both layouts; each test fails on the layout whose binding is removed from `hotkeys.ts`, one binding at a time. The exceptions are named in D7: the Russian `ctrl+f` run, and `?`, which fails when `disableCheatSheet` is `true`.
 
-### ⬜ C2 — The other specs leave layout checks to the hotkey spec
+### ⬜ C2 — The task shortcuts and field rules have tests
 
-No app change. After C1.
+No app change (D7, D8). After C1: it adds to `shortcuts.ts`.
 
-- The Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) and the Russian presses in [general.ts](../../../e2e/fixtures/general.ts) go; a step that needs the shortcut to move on presses the English key once.
-- "Adding a task" presses `a`, the binding today, in place of `a t`.
-- The Cyrillic entries in `KEY_ALIAS` and `pressRussianKeys` go, once the C1 helper replaces them.
+- One test per shortcut, on both layouts: `s`, `m f`, `m a`, `r t`, `d t`, and `F2`.
+- The field rules, on both layouts, in the search field and in the "Rename task" dialog's field, with a task open: typing `s`, `d t` and `?` types those characters and starts, deletes and opens nothing; `F2` opens nothing. `ctrl+f` closes the filter panel from the search field.
+
+**Done when:** every test passes on `angular2-hotkeys` on both layouts; each shortcut test fails as C1's do, `F2` when it leaves `KEYS_RENAME`; each field-rule test for `s`, `d t` and `F2` fails when that shortcut gets `allowIn: ['INPUT']`.
+
+### ⬜ C3 — The other specs leave layout checks to the hotkey spec
+
+No app change. After C2.
+
+- The Cyrillic loops in [tasks.ts](../../../e2e/fixtures/tasks.ts) and the Russian presses in [general.ts](../../../e2e/fixtures/general.ts) go. The English presses stay: each one drives the flow its test checks.
+- "Adding a task" presses `a`, the binding today, in place of `a t`. The comment in "Changing task status" that says it uses hotkeys, above menu clicks, says it uses the menu.
+- The Cyrillic entries in `KEY_ALIAS`, `pressRussianKeys` and `dispatchF2` go, once the C1 helper replaces them.
 
 **Done when:** no spec but `shortcuts.ts` presses a Cyrillic key, and `general.ts`, `tasks.ts` and `filters.ts` pass.
 
-### ⬜ C3 — The shortcuts run on TanStack Hotkeys
+### ⬜ C4 — The shortcuts run on TanStack Hotkeys
 
-After C1 and C2. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
+After C3. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 
 - Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
 - Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
-- The help dialog lists the registrations as D6 says, with plain labels until C4.
-- Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and `hasCyrillics` in [string.ts](../../../src/app/utils/string.ts) with the dialog's `withoutCyrillics`.
+- The help dialog lists the registrations as D6 says, with plain labels until C5.
+- Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and [string.ts](../../../src/app/utils/string.ts), whose only export is `hasCyrillics`, with the dialog's `withoutCyrillics`.
 
-**Done when:** `shortcuts.ts` passes unchanged on both layouts, and so do `general.ts`, `tasks.ts` and `filters.ts`, the two help screenshots excepted until C4; the build passes with no `mousetrap` in `npm ls`.
+**Done when:** `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass unchanged with `--ignore-snapshots`, so "Hotkey help" runs past its first screenshot; a normal run fails only on the two help screenshots, until C5; the build passes with no `mousetrap` in `npm ls`.
 
-### ⬜ C4 — The help dialog's shortcut labels are approved
+### ⬜ C5 — The help dialog's shortcut labels are approved
 
-### ⬜ C5 — Branch review
+### ⬜ C6 — Branch review
 
-### ⬜ C6 — PR
+### ⬜ C7 — PR
