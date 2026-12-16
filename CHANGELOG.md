@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.5.0](https://github.com/Klaster1/timer-5/compare/v5.4.0...v5.5.0) (2026-12-16)
+
+
+### Features
+
+* animate the task panel when a task opens and closes ([#76](https://github.com/Klaster1/timer-5/issues/76)) ([c680d41](https://github.com/Klaster1/timer-5/commit/c680d414a46bfa2b9ddb85e1d697fcd9da2bb4ce))
+
 ## [5.4.0](https://github.com/Klaster1/timer-5/compare/v5.3.3...v5.4.0) (2026-12-16)
 
 
