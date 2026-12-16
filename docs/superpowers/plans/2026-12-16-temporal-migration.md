@@ -156,7 +156,11 @@ The user sees no change.
 
 ### ⬜ C5 — Chart bars found by binary search
 
-After C4.
+After C4. Per D7. `chart.ts`: `chartBars` and `chartDays` build their bar edges once with
+Temporal, in the current zone, and find each slice's bar by binary search over the edges. Its
+`date-fns` imports go. The user sees no change.
+**Done when:** on 20,500 tasks and about 38,000 sessions in Chromium, `chartDays` takes no longer
+than with `date-fns` (13–17 ms, measured 2026-12-16); the chart screenshot tests pass unchanged.
 
 ### ⬜ C6 — date-fns leaves the dependencies
 
