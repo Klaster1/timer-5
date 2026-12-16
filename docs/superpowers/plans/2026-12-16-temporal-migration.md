@@ -165,15 +165,10 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `.node-version` pins Node 26.15.0 for fnm and CI, and `devEngines` refuses older Node or npm.
 npm 12 dropped the optional peers `rollup` and nested `chokidar@6` from the lockfile; the build uses neither.
 
-### ⏳ C8 — Node-side test dates use Temporal
+### ✅ C8 — Node-side test dates use Temporal
 
-After C1, C7. The e2e specs, `e2e/utils.ts` and `scripts/generate-screenshots.ts` build times
-with Temporal: `Instant.from` for a string with an offset, and `PlainDateTime` in
-`Temporal.Now.timeZoneId()` for a local one, as `new Date` reads it in Node today. They pass
-epoch milliseconds to `page.clock`. Code that runs in the page through `page.evaluate` keeps
-what it has. `e2e/tsconfig.json` gets `target: esnext` so the editor knows Temporal.
-**Done when:** no `new Date`, `Date.parse`, `Date.UTC` or `Date.now` runs in Node in `e2e/` or
-`scripts/`; `npm run e2e` passes with no snapshot change.
+`e2e/` and `scripts/` have no `Date`; `e2e/utils.ts` has `instantMilliseconds` (a string with an offset) and `localMilliseconds` (a local string), and `page.clock` takes epoch milliseconds.
+The full `npx playwright test` passed with no snapshot change. About one full run in six fails one screenshot test, also on the code before C8.
 
 ### ⬜ C9 — Branch review
 
