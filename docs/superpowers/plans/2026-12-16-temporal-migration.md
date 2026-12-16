@@ -135,7 +135,7 @@ and `devEngines` makes npm require Node 26.15.0 and npm 12.2.3 or newer. The Nod
 The e2e tests and the screenshot script fake time with `page.clock.setFixedTime`, and `Temporal.Now` follows it.
 Later tests set the time to the test's start time plus the elapsed time; the repo has no time helpers or restore hooks.
 
-### ⬜ C2 — Current time and unit conversions use Temporal
+### ⏳ C2 — Current time and unit conversions use Temporal
 
 After C1. [date-time.ts](../../../src/app/domain/date-time.ts) gets only the current time and the
 seconds conversions (milliseconds to seconds truncates, and seconds to milliseconds keeps the

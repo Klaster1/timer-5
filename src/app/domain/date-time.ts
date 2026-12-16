@@ -20,4 +20,12 @@ export const formatDurationShort = (value: Duration): string => {
     .join(' ');
 };
 
+/** The current time. Reads `Temporal` at each call, so a test's fake clock applies. */
+export const nowMilliseconds = (): Milliseconds => Temporal.Now.instant().epochMilliseconds;
+
+/** Truncates to whole seconds. */
+export const toSeconds = (milliseconds: Milliseconds): Seconds => Math.trunc(milliseconds / 1000);
+
+export const toMilliseconds = (seconds: Seconds): Milliseconds => seconds * 1000;
+
 export const daysToMilliseconds = (days: number): Milliseconds => days * 24 * 60 * 60 * 1000;

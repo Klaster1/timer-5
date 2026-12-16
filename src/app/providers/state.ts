@@ -1,5 +1,6 @@
 import { computed, DestroyRef, effect, inject, Service, Signal, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { nowMilliseconds } from '@app/domain/date-time';
 import { fromStoredTasks, toStoredTasks } from '@app/domain/storage';
 import {
   isSessionRunning,
@@ -190,7 +191,7 @@ export class AppStore {
     });
   }
 
-  updateTaskState(taskId: string, state: TaskState, timestamp = Date.now()): void {
+  updateTaskState(taskId: string, state: TaskState, timestamp = nowMilliseconds()): void {
     this.update((draft) => {
       const task = draft.tasks[taskId];
       if (!task) return;

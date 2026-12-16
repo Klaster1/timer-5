@@ -1,5 +1,5 @@
 import { inject, WebMcpToolDescriptor } from '@angular/core';
-import { Milliseconds } from '@app/domain/date-time';
+import { Milliseconds, nowMilliseconds } from '@app/domain/date-time';
 import {
   filterTasks,
   getSessionId,
@@ -127,7 +127,7 @@ const defineTool = (
   execute: async (args) => {
     const store = inject(AppStore); // Before the first await: `inject` needs the injection context
     try {
-      return JSON.stringify(await handler(args ?? {}, store, Date.now()));
+      return JSON.stringify(await handler(args ?? {}, store, nowMilliseconds()));
     } catch (error) {
       if (error instanceof ToolInputError) return JSON.stringify({ error: error.message });
       throw error;

@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { ButtonTaskActionsComponent } from '@app/button-task-actions/button-task-actions';
 import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
+import { nowMilliseconds } from '@app/domain/date-time';
 import {
   KEYS_DELETE_TASK,
   KEYS_MARK_ACTIVE,
@@ -130,9 +131,9 @@ export default class ScreenTaskComponent {
     });
   }
   private start(taskId: string) {
-    this.store.startTask(taskId, Date.now());
+    this.store.startTask(taskId, nowMilliseconds());
   }
   private stop(taskId: string) {
-    this.store.stopTask(taskId, Date.now());
+    this.store.stopTask(taskId, nowMilliseconds());
   }
 }

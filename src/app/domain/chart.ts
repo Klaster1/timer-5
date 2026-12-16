@@ -1,4 +1,4 @@
-import { Milliseconds } from '@app/domain/date-time';
+import { Milliseconds, nowMilliseconds } from '@app/domain/date-time';
 import { Task, TaskId } from '@app/domain/task';
 import { isNumber } from '@app/utils/assert';
 import { addDays } from 'date-fns/addDays';
@@ -64,7 +64,7 @@ export const chartBars = (tasks: readonly Task[], size: BarSize, from: Milliseco
   return [...bars.values()];
 };
 
-export const chartDays = (tasks: readonly Task[], now = Date.now()): Bar[] => {
+export const chartDays = (tasks: readonly Task[], now = nowMilliseconds()): Bar[] => {
   const earliest = getEarliestSessionStart(tasks);
   return earliest === undefined ? [] : chartBars(tasks, 'day', earliest, nextBar.day(startOfDay(now), 1).valueOf());
 };

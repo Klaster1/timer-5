@@ -10,13 +10,18 @@ import {
   output,
 } from '@angular/core';
 import { Bar, BarSize, ChartModel, ScaleRange, chartBars, splitBar, taskColor } from '@app/domain/chart';
-import { Milliseconds, daysToMilliseconds, formatDurationShort } from '@app/domain/date-time';
+import {
+  Milliseconds,
+  daysToMilliseconds,
+  formatDurationShort,
+  nowMilliseconds,
+  toMilliseconds,
+  toSeconds,
+} from '@app/domain/date-time';
 import { TaskId } from '@app/domain/task';
 import { AppStore } from '@app/providers/state';
 import { isNumber } from '@app/utils/assert';
 import { format } from 'date-fns/format';
-import { millisecondsToSeconds } from 'date-fns/millisecondsToSeconds';
-import { secondsToMilliseconds } from 'date-fns/secondsToMilliseconds';
 import uPlot, { AlignedData } from 'uplot';
 
 export type HoveredBar = { bar: Bar; size: BarSize };
@@ -168,7 +173,7 @@ export class TimelineChartUplotComponent {
     const times: number[] = [];
     const zeros: number[] = [];
     for (const bar of model.days) {
-      times.push(millisecondsToSeconds(bar.start), millisecondsToSeconds(bar.end) - 1);
+      times.push(toSeconds(bar.start), toSeconds(bar.end) - 1);
       zeros.push(0, 0);
     }
     return [times, zeros, zeros, zeros];
@@ -191,9 +196,9 @@ export class TimelineChartUplotComponent {
     const times = u.data[0];
     const dataMin = times[0];
     const dataMax = times.at(-1);
-    const now = millisecondsToSeconds(Date.now());
-    const newMin = value[0] instanceof Date ? millisecondsToSeconds(value[0].valueOf()) : (dataMin ?? now);
-    const newMax = value[1] instanceof Date ? millisecondsToSeconds(value[1].valueOf()) : (dataMax ?? now);
+    const now = toSeconds(nowMilliseconds());
+    const newMin = value[0] instanceof Date ? toSeconds(value[0].valueOf()) : (dataMin ?? now);
+    const newMax = value[1] instanceof Date ? toSeconds(value[1].valueOf()) : (dataMax ?? now);
     if (Math.round(u.scales.x?.min ?? -1) === newMin && Math.round(u.scales.x?.max ?? -1) === newMax) return;
     this.withoutRangeChange((u) => u.setScale('x', { min: newMin, max: newMax }));
   }
@@ -209,8 +214,8 @@ export class TimelineChartUplotComponent {
     if (!model?.days.length || !isNumber(min) || !isNumber(max)) {
       this.view = { size: 'day', bars: [], hasCurrentTime: false };
     } else {
-      const from = secondsToMilliseconds(min);
-      const to = secondsToMilliseconds(max);
+      const from = toMilliseconds(min);
+      const to = toMilliseconds(max);
       const size: BarSize = to - from <= HOURLY_BARS_MAX_RANGE ? 'hour' : 'day';
       const bars =
         size === 'hour'
@@ -236,7 +241,7 @@ export class TimelineChartUplotComponent {
   private barAtCursor(u: uPlot): Bar | null {
     const left = u.cursor.left;
     if (!isNumber(left) || left < 0) return null;
-    const time = secondsToMilliseconds(u.posToVal(left, 'x'));
+    const time = toMilliseconds(u.posToVal(left, 'x'));
     return this.view.bars.find((bar) => bar.start <= time && time < bar.end) ?? null;
   }
 
@@ -258,8 +263,8 @@ export class TimelineChartUplotComponent {
     const highlights: { x: number; width: number; height: number }[] = [];
     for (const bar of this.view.bars) {
       if (!bar.duration) continue;
-      const x0 = Math.round(u.valToPos(millisecondsToSeconds(bar.start), 'x', true));
-      const x1 = Math.round(u.valToPos(millisecondsToSeconds(bar.end), 'x', true));
+      const x0 = Math.round(u.valToPos(toSeconds(bar.start), 'x', true));
+      const x1 = Math.round(u.valToPos(toSeconds(bar.end), 'x', true));
       const gap = x1 - x0 > 3 * pxRatio ? pxRatio : 0;
       const width = Math.max(x1 - x0 - gap, pxRatio);
       const height = Math.max(base - u.valToPos(bar.duration, 'm', true), MIN_BAR_HEIGHT * pxRatio);
@@ -343,8 +348,8 @@ export class TimelineChartUplotComponent {
               if (this.programmatic || !scale || !isNumber(scale.min) || !isNumber(scale.max)) return;
               const dataMin = u.data[0][0];
               const dataMax = u.data[0].at(-1);
-              const min = scale.min === dataMin ? null : new Date(secondsToMilliseconds(scale.min));
-              const max = scale.max === dataMax ? null : new Date(secondsToMilliseconds(scale.max));
+              const min = scale.min === dataMin ? null : new Date(toMilliseconds(scale.min));
+              const max = scale.max === dataMax ? null : new Date(toMilliseconds(scale.max));
               this.rangeChange.emit([min, max]);
             },
           ],
@@ -359,7 +364,7 @@ export class TimelineChartUplotComponent {
               if (this.programmatic && max > min) return [min, max];
               const currentMin = self.scales.x!.min!;
               const currentMax = self.scales.x!.max!;
-              const minRangeWidth = millisecondsToSeconds(daysToMilliseconds(0.99));
+              const minRangeWidth = toSeconds(daysToMilliseconds(0.99));
               const missingRange = max - min;
               return missingRange <= minRangeWidth
                 ? [currentMin - missingRange * 0.5, currentMax + missingRange * 0.5]
