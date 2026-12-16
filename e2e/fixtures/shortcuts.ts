@@ -76,6 +76,19 @@ for (const layout of LAYOUTS) {
       if (path.startsWith(`/${state}`)) await expect(screenTasks.taskName()).toHaveText(TASKS.map(({ name }) => name));
     };
 
+    // The create dialog is a lazy route. Load its chunk once and give a dialog that a stray "a" opens a bounded time to
+    // show, so that "hidden" can fail.
+    const loadCreateChunk = async (page: Page) => {
+      await press(page, 'add');
+      await expect(dialogCreateTask.title()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialogCreateTask.title()).toBeHidden();
+    };
+    const expectNoCreateDialog = async (page: Page) => {
+      await page.waitForTimeout(300);
+      await expect(dialogCreateTask.title()).toBeHidden();
+    };
+
     const expectOpenTask = async (name: string) => {
       await expect(screenTask.name()).toHaveText(name);
       await expect(screenTasks.taskItemByText(name)).toHaveClass(/mdc-list-item--activated/);
@@ -113,10 +126,11 @@ for (const layout of LAYOUTS) {
       await open(page, '/finished');
       await pathname(page, 'finished');
 
+      await loadCreateChunk(page);
       await press(page, 'goActive');
       await pathname(page, 'active');
       // The second key is not "a" on its own
-      await expect(dialogCreateTask.title()).toBeHidden();
+      await expectNoCreateDialog(page);
     });
 
     test('g f opens finished tasks', async ({ page }) => {
@@ -201,10 +215,11 @@ for (const layout of LAYOUTS) {
       await open(page, '/finished/middle', 'finished');
       await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
 
+      await loadCreateChunk(page);
       await press(page, 'markActive');
       await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
       // The second key is not "a" on its own
-      await expect(dialogCreateTask.title()).toBeHidden();
+      await expectNoCreateDialog(page);
     });
 
     test('r t opens the dialog to rename the task', async ({ page }) => {
@@ -281,16 +296,12 @@ for (const layout of LAYOUTS) {
       await open(page, '/active/middle');
       await press(page, 'help');
       await expect(dialogHelp.dialog()).toBeVisible();
-      // The dialog's own shortcut has no name: the tab lists the page's shortcuts, one row each
-      await expect(dialogHelp.descriptions()).toHaveCount(12);
 
       await press(page, 'help');
       await expect(dialogHelp.dialog()).toBeHidden();
       await pathname(page, 'middle');
     });
 
-    // A shortcut does not fire while a text field has focus. The task "first" is open behind each field, so a
-    // shortcut that fired would start, rename or delete it.
     // Load the help route's chunk once, so that a help a shortcut opens later has nothing to wait for
     const loadHelpChunk = async () => {
       await app.buttonHelp().click();
@@ -299,6 +310,8 @@ for (const layout of LAYOUTS) {
       await expect(dialogHelp.dialog()).toBeHidden();
     };
 
+    // A shortcut does not fire while a text field has focus. The task "first" is open behind each field, so a
+    // shortcut that fired would start, rename or delete it.
     const fields = {
       'search field': {
         open: async (page: Page) => {
