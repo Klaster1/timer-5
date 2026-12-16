@@ -145,14 +145,10 @@ Later chunks use `nowMilliseconds` for the current time and never cache `Tempora
 The filter, route, chart range and form times are `Temporal.Instant`; `src/` has no `new Date` or `instanceof Date`.
 `date-time.ts` now has `parseInstant` (D5), `instantFromMilliseconds` (truncates), `instantToString` (D4), `calendarPeriod` for the presets and `endOfMinute`; C4 moves the WebMCP parsing onto `parseInstant`.
 
-### ⏳ C4 — Times format and parse with Temporal
+### ✅ C4 — Times format and parse with Temporal
 
-After C3. Per D4, D5 and D6. Files: `screen-tasks.ts` and `timeline-chart-uplot.ts` (the
-`format()` calls), `webmcp-tools.ts` (its time output, and the C3 parser for its inputs), and a
-time pipe in `src/app/pipes/` in place of `DatePipe` in `screen-task` and `dialog-split-session`.
-The user sees no change.
-**Done when:** `src/` imports no `format`, `parseISO` or `isValid` from `date-fns`, and no
-`DatePipe`; the WebMCP, task-screen and chart screenshot tests pass unchanged.
+`src/` imports no `format`, `parseISO` or `isValid` from `date-fns` and no `DatePipe`; `date-time.ts` has the `format*` helpers, and `SessionTimePipe` (`sessionTime`) shows session times.
+`webmcp-tools.ts` reads its inputs with `parseInstant`; C6 can drop `date-fns` once C5's bar helpers go.
 
 ### ⬜ C5 — Chart bars found by binary search
 
