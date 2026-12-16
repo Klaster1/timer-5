@@ -802,6 +802,7 @@ test.describe('Filters', () => {
       await expect.poll(listed).toEqual(['Dentist appointment']);
 
       await screenTasks.taskItemByText('Dentist appointment').getByTestId('screen-tasks__task-name').click();
+      await expect(screenTask.name()).toHaveText('Dentist appointment');
       await pressCombo(page, 'r t');
       await page.getByTestId('dialog-rename-task__input').fill('Orthodontist visit');
       await pressCombo(page, 'enter');

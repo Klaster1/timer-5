@@ -697,6 +697,7 @@ test.describe('Tasks', () => {
 
     // Mark a task as finished, assert it moves from the active total to the finished total
     await screenTasks.taskItemByText('Complete').getByTestId('screen-tasks__task-name').click();
+    await expect(screenTask.name()).toHaveText('Complete');
     await pressCombo(page, 'm f');
     await expect(screenTasks.taskName()).toHaveText(['Running']);
     await expect(screenTasks.total()).toHaveText('1h30m');
@@ -707,6 +708,7 @@ test.describe('Tasks', () => {
     // Delete a task, assert the totals no longer include it
     await app.buttonDroppedTasks().click();
     await screenTasks.taskItemByText('Dropped').getByTestId('screen-tasks__task-name').click();
+    await expect(screenTask.name()).toHaveText('Dropped');
     await pressCombo(page, 'd t');
     await expect(screenTasks.taskItem()).toHaveCount(0);
     await app.buttonAllTasks().click();
