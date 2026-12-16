@@ -103,7 +103,8 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 - **Options:** keep the `Date.now` override. It lost for the reason above.
 - **Decided by:** agent.
 - **Rests on:** [e2e/utils.ts](../../../e2e/utils.ts); the clock code in `playwright-core` 1.65,
-  read 2026-12-16.
+  read 2026-12-16; the tests that already use the page clock,
+  [tasks.ts](../../../e2e/fixtures/tasks.ts) and [filters.ts](../../../e2e/fixtures/filters.ts).
 
 ## Open questions
 
@@ -121,7 +122,8 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 Per D8. `mockDate` and `advanceDate` in [e2e/utils.ts](../../../e2e/utils.ts) and the
 `mockDate` in [generate-screenshots.ts](../../../scripts/generate-screenshots.ts) use the page
 clock. `restoreDate` and its two `afterEach` hooks go: each test gets a new page. No app change.
-The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change.
+The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change; in a test
+page, `Temporal.Now` gives the faked time after the time is set and after it moves.
 
 ### ⬜ C2 — Current time and unit conversions use Temporal
 
