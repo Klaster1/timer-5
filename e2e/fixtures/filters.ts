@@ -175,32 +175,46 @@ test.describe('Filters', () => {
     await expect.poll(async () => getLocationSearch(page)).toBe('');
   });
 
-  test('Duration, from the keyboard', async ({ page }) => {
-    await seedTasks(page, [
-      { name: 'Two hours', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T12:00:00Z')] },
-      { name: 'One hour', sessions: [session('2026-11-11T10:00:00Z', '2026-11-11T11:00:00Z')] },
-    ]);
-    await page.goto('/all');
-    await pressCombo(page, 'ctrl+f');
-    await expect(screenTasks.filter.panel()).toBeVisible();
+  test.describe('Duration and "Esc"', () => {
+    test.beforeEach(async ({ page }) => {
+      await seedTasks(page, [
+        { name: 'Two hours', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T12:00:00Z')] },
+        { name: 'One hour', sessions: [session('2026-11-11T10:00:00Z', '2026-11-11T11:00:00Z')] },
+      ]);
+      await page.goto('/all');
+      await pressCombo(page, 'ctrl+f');
+      await expect(screenTasks.filter.panel()).toBeVisible();
+    });
 
-    // Pick an order with the keyboard: the select keeps focus
-    const select = screenTasks.filter.duration.select();
-    await select.focus();
-    await page.keyboard.press('Enter');
-    await expect(screenTasks.filter.duration.option('Longest first')).toBeVisible();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await expect(screenTasks.filter.duration.option('Longest first')).toBeHidden();
-    await expect(select).toContainText('Longest first');
-    await expect(select).toBeFocused();
+    test('A pick with the keyboard keeps focus, and "Esc" closes the filter', async ({ page }) => {
+      const select = screenTasks.filter.duration.select();
+      await select.focus();
+      await page.keyboard.press('Enter');
+      await expect(screenTasks.filter.duration.option('Longest first')).toBeVisible();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(screenTasks.filter.duration.option('Longest first')).toBeHidden();
+      await expect(select).toContainText('Longest first');
+      await expect(select).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(screenTasks.filter.panel()).toBeHidden();
+    });
 
-    // "Esc" on the open select closes it, and the next "Esc" closes the filter panel
-    await page.keyboard.press('Enter');
-    await expect(screenTasks.filter.duration.option('Longest first')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(screenTasks.filter.duration.option('Longest first')).toBeHidden();
-    await expect(screenTasks.filter.panel()).toBeHidden();
+    test('One "Esc" on the open select closes the select and the filter', async ({ page }) => {
+      await screenTasks.filter.duration.select().focus();
+      await page.keyboard.press('Enter');
+      await expect(screenTasks.filter.duration.option('Longest first')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(screenTasks.filter.duration.option('Longest first')).toBeHidden();
+      await expect(screenTasks.filter.panel()).toBeHidden();
+    });
+
+    test('"Esc" after a pick with the mouse closes the filter', async ({ page }) => {
+      await screenTasks.filter.duration.choose('Longest first');
+      await expect(screenTasks.filter.duration.select()).toContainText('Longest first');
+      await page.keyboard.press('Escape');
+      await expect(screenTasks.filter.panel()).toBeHidden();
+    });
   });
 
   test.describe('Date range', () => {

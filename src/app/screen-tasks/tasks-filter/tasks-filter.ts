@@ -125,16 +125,17 @@ export class TasksFilterComponent {
       .subscribe((value) => this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) }));
   }
 
-  public readonly durationSelect = viewChild.required('durationSelect', { read: ElementRef<HTMLElement> });
+  public readonly filterForm = viewChild.required('filterForm', { read: ElementRef<HTMLFormElement> });
   /**
    * TanStack leaves letters to a focused combobox, for its type-to-find, so while the select keeps focus after a pick
-   * the letter shortcuts do nothing. A pick with the mouse or a finger blurs it. A keyboard user keeps focus on the
-   * select: Escape there still closes the filter. The select returns focus to itself when its panel closes, before
+   * the letter shortcuts do nothing. After a pick with the mouse or a finger, focus moves to the form: TanStack leaves
+   * it no keys, and Escape there still closes the filter, which it would not from the page body. A keyboard user keeps
+   * focus on the select. The select returns focus to itself when its panel closes, before
    * `closed` emits, and the modality changes only on a key, mouse or touch press, so it is still the pick's own.
    */
-  private blurDurationSelect() {
+  private releaseDurationSelect() {
     const modality = this.inputModality.mostRecentModality;
-    if (modality === 'mouse' || modality === 'touch') this.durationSelect().nativeElement.blur();
+    if (modality === 'mouse' || modality === 'touch') this.filterForm().nativeElement.focus();
   }
 
   // The overlay closes the tips on the "Esc" keydown. The keyup that follows must not close the filter panel as well,

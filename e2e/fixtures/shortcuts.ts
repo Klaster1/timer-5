@@ -83,6 +83,7 @@ for (const layout of LAYOUTS) {
       await expect(dialogCreateTask.title()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(dialogCreateTask.title()).toBeHidden();
+      await expect.poll(() => page.url()).not.toContain('dialog:');
     };
     const expectNoCreateDialog = async (page: Page) => {
       await page.waitForTimeout(300);

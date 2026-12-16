@@ -181,7 +181,7 @@ export const pressLayoutKeys = async (page: Page, layout: KeyboardLayout, combo:
 
 /**
  * Holds one key as the given keyboard layout types it: a key down, then `repeats` more key downs that the browser
- * flags as auto repeat (`event.repeat`), then the key up. Takes a letter: no modifier, no Shift.
+ * flags as auto repeat (`event.repeat`), then the key up. Takes a letter, with no modifier.
  */
 export const holdLayoutKey = async (
   page: Page,

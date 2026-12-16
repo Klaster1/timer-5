@@ -75,10 +75,10 @@ The tab shows sections, General, Navigation and Open task, from each registratio
 
 ### D10 — The sort select gives up focus once the user picks an order with the mouse
 
-TanStack leaves letters to a focused combobox, its type-to-find, so after a pick with the mouse `J`, `S` and `G T` did nothing until a click elsewhere. Today, under Mousetrap, they fire there. A closed Material select also picks an option on a letter, so letting the shortcuts fire there would do both. The "Sort by duration" select therefore blurs when its panel closes after a mouse or touch pick, and the shortcuts fire again. A keyboard user keeps focus on the select, and Escape there still closes the select and the filter, as before the swap.
+TanStack leaves letters to a focused combobox, its type-to-find, so after a pick with the mouse `J`, `S` and `G T` did nothing until a click elsewhere. Today, under Mousetrap, they fire there. A closed Material select also picks an option on a letter, so letting the shortcuts fire there would do both. After a mouse or touch pick, the "Sort by duration" select therefore hands focus to the filter form when its panel closes. The form owns no keys in TanStack, so the shortcuts fire again, and Escape there still closes the filter. A keyboard user keeps focus on the select, and Escape there still closes the select and the filter, as before the swap.
 
-- **Options:** accept it, as the Goal does for menus, which lost: the user wants the shortcuts back; `ignoreInputs: false` on the letter shortcuts, which lost: it also fires them in text fields; a blur after every close, which lost: a keyboard pick left focus on the page body, and Escape no longer closed the filter.
-- **Decided by:** user, 2026-12-16 in chat (fix it); agent (blur after a pointer pick).
+- **Options:** accept it, as the Goal does for menus, which lost: the user wants the shortcuts back; `ignoreInputs: false` on the letter shortcuts, which lost: it also fires them in text fields; a blur after every close, which lost: a keyboard pick left focus on the page body, and Escape no longer closed the filter; a blur after a pointer pick only, which lost: Escape after a mouse pick no longer closed the filter.
+- **Decided by:** user, 2026-12-16 in chat (fix it); agent (focus to the form after a pointer pick).
 - **Rests on:** `getOwnedKeys` for `combobox` in `@tanstack/hotkeys` `_event-target.js`, `InputModalityDetector` in `@angular/cdk/a11y`, [tasks-filter.html](../../../src/app/screen-tasks/tasks-filter/tasks-filter.html).
 
 ### D11 — Three old shortcut bugs are fixed with TanStack's own options
