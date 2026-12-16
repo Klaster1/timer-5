@@ -132,12 +132,10 @@ Every spec passes unchanged with `--ignore-snapshots`; a normal run fails only o
 
 The user approved the capitalised keys and the grouped layout (D9); the three help screenshots are updated on Windows and Linux.
 
-### ⏳ C7 — The review's fixes land
+### ✅ C7 — The review's fixes land
 
-After C6. D10 and D11, each with a test in `shortcuts.ts` on both layouts: after a sort order is picked with the mouse, `J` opens a task; a held `S` leaves one running session; `D T` with the help open deletes nothing; `?` with the help open closes it.
+D10 and D11 are in, with four tests per layout; each fails with its fix removed.
 
-**Done when:** each new test fails with its fix removed; `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass, screenshots included.
-
-### ⬜ C8 — Branch review
+### ⏳ C8 — Branch review
 
 ### ⬜ C9 — PR
