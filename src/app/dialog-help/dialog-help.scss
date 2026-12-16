@@ -35,7 +35,8 @@ dd {
   margin: 0;
 }
 kbd {
-  font-family: monospace;
+  // A web font: the system monospace font differs between machines, and so do the dialog's row heights
+  font-family: 'Roboto Mono', monospace;
 }
 kbd:not(:last-child)::after {
   content: ', ';
