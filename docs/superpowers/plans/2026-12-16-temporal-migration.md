@@ -35,15 +35,13 @@ where code does calendar math, parses, formats or reads the current time.
 
 ### D3 — Absolute times that are `Date` today become `Temporal.Instant`
 
-This covers the filter's `from` and `to`, the chart range (`ScaleRange`), the task screen's route
-inputs and the `datetime-local` form fields. Calendar math converts an instant to a
-`Temporal.ZonedDateTime` in `Temporal.Now.timeZoneId()`, read at each call, as `date-fns` reads
-the system zone at each call. An instant made from a millisecond count truncates it first, as
-`new Date` does today, because a drag-zoom on the chart gives uPlot fractional seconds.
+This covers the filter's `from` and `to`, the chart range, the task screen's route inputs and the
+`datetime-local` fields. Calendar math uses a `Temporal.ZonedDateTime` in
+`Temporal.Now.timeZoneId()`, read at each call, as `date-fns` does. An instant made from
+milliseconds truncates them first, as `new Date` does: a chart drag-zoom gives fractional seconds.
 
-- **Options:** millisecond numbers, as D2 keeps for sessions, weighed in this plan's review on
-  2026-12-16. They lost: an instant can't be invalid, so the `NaN` checks go, and its `toString`
-  gives the URL string (D4).
+- **Options:** millisecond numbers, weighed in this plan's review, 2026-12-16. They lost: an
+  instant can't be invalid, and its `toString` gives the URL string (D4).
 - **Decided by:** agent.
 - **Rests on:** [router.ts](../../../src/app/domain/router.ts),
   [tasks-filter.ts](../../../src/app/screen-tasks/tasks-filter/tasks-filter.ts),
@@ -75,17 +73,14 @@ date (`2026-W45-1`). The parser returns `undefined` for any string with a `[`, b
 
 ### D6 — Fixed-pattern helpers and our own pipe replace `format()` and `DatePipe`
 
-The app shows fixed patterns (`HH:mm`, `M/d`, `yyyy-MM-dd`, `yyyy-MM-dd H:mm`,
-`yyyy-MM-dd HH:mm`). The session tables show an unpadded hour (`H:mm`), the chart legend a padded
-one (`HH:mm`). Temporal has no pattern formatter, and Angular's `DatePipe` takes no Temporal
-values. The pipe gives an empty string for `null` and `undefined`, as `DatePipe` does, so a
-running session's end stays empty. The helpers pad with `pad2`.
+Temporal has no pattern formatter, and `DatePipe` takes no Temporal values. Helpers cover
+`HH:mm`, `M/d`, `yyyy-MM-dd`, `yyyy-MM-dd H:mm` (session tables) and `yyyy-MM-dd HH:mm` (chart
+legend), padding with `pad2`. The pipe gives an empty string for `null` and `undefined`, so a
+running session's end stays empty.
 
-- **Options:** `Intl.DateTimeFormat`. It lost: locale formats change the text on screen and the
-  screenshots. Angular's `DatePipe` and `formatDate`, which take the millisecond numbers as they
-  are, weighed in this plan's review on 2026-12-16. It lost: the user asked to switch to Temporal
-  completely, and Angular formats through `Date`. The five patterns are a few lines, and D1's
-  uPlot exception exists only because its replacement is large.
+- **Options:** `Intl.DateTimeFormat`: locale formats change the text on screen. Angular's
+  `DatePipe` and `formatDate` on the numbers, weighed in this plan's review, 2026-12-16: they
+  format through `Date`, against the user's goal.
 - **Decided by:** agent.
 - **Rests on:** [screen-task.html](../../../src/app/screen-task/screen-task.html),
   [screen-tasks.ts](../../../src/app/screen-tasks/screen-tasks.ts),
@@ -103,16 +98,14 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 
 ### D8 — Tests call Playwright's clock directly; our time-faking helpers go
 
-Our helpers replace `Date.now` only, so they stop working once the app reads `Temporal.Now`.
-`page.clock.setFixedTime` fixes both `Date` and `Temporal` in a loaded page. A second call moves
-the time, so each test adds its delta to its own start time. Timers keep firing in real time, but
-the fake clock also takes over new timers, `performance` and `Intl`; C1's snapshot check covers
-that.
+Our helpers fake `Date.now` only, and the app will read `Temporal.Now`. `page.clock.setFixedTime`
+fixes both in a loaded page, and a second call moves the time, so each test adds its delta to its
+own start time. Timers keep firing in real time, but the fake clock also takes over new timers,
+`performance` and `Intl`; C1's snapshot check covers that.
 
-- **Options:** keep the `Date.now` override, weighed while writing this plan, 2026-12-16. It lost
-  for the reason above. Keep our helpers as wrappers of the page clock: the user chose direct
-  calls. `page.clock.fastForward` to move the time: it has no effect while the time is fixed
-  (probe, 2026-12-16).
+- **Options:** keep the `Date.now` override (it misses Temporal); keep our helpers as wrappers of
+  the page clock (the user chose direct calls); `page.clock.fastForward` (no effect while the time
+  is fixed, probe 2026-12-16). Weighed 2026-12-16.
 - **Decided by:** user, 2026-12-16 in chat (no helpers, the page clock in every test); agent
   (`setFixedTime` with start time plus delta).
 - **Rests on:** [e2e/utils.ts](../../../e2e/utils.ts); the clock code in `playwright-core` 1.65,
