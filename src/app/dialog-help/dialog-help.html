@@ -8,7 +8,9 @@
       <div class="sections">
         @for (section of sections(); track section.group) {
         <section>
+          @if (section.group) {
           <h2>{{ section.group }}</h2>
+          }
           <dl>
             @for (row of section.rows; track row.name) {
             <div class="row">

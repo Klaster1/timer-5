@@ -35,7 +35,7 @@ dd {
   margin: 0;
 }
 kbd {
-  font-family: 'Roboto Mono', monospace;
+  font-family: monospace;
 }
 kbd:not(:last-child)::after {
   content: ', ';
