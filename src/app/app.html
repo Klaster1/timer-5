@@ -67,14 +67,7 @@
             <input type="file" (change)="import($event)" data-e2e="navigation__input-import" />
             Import
           </label>
-          <a
-            mat-menu-item
-            data-e2e="navigation__button-export"
-            [href]="exportUrl()"
-            download="timer-data.json"
-            target="_blank"
-            >Export</a
-          >
+          <button mat-menu-item data-e2e="navigation__button-export" (click)="export()">Export</button>
         </mat-menu>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>

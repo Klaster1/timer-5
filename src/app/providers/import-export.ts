@@ -1,6 +1,10 @@
 import { inject, Service } from '@angular/core';
-import { fromStoredTasks } from '@app/domain/storage';
+import { fromStoredTasks, toStoredTasks } from '@app/domain/storage';
 import { AppStore } from './state';
+
+// The browser reads the file after the click that starts the download, so its URL stays valid for a while.
+// FileSaver.js waits the same 40 s before it frees the URL.
+const REVOKE_DELAY_MS = 40_000;
 
 @Service()
 export class ImportExportService {
@@ -20,5 +24,15 @@ export class ImportExportService {
       { once: true },
     );
     fileReader.readAsText(file);
+  }
+
+  export() {
+    const json = JSON.stringify(toStoredTasks(this.store.tasks()), null, '  ');
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'timer-data.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
   }
 }
