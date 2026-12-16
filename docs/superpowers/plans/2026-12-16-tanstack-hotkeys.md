@@ -72,7 +72,7 @@ None.
 
 ## Chunks
 
-### ⬜ C1 — The list shortcuts have tests on both layouts
+### ⏳ C1 — The list shortcuts have tests on both layouts
 
 No app change (D7, D8). Add `e2e/fixtures/shortcuts.ts` with its layout table and loop, and the layout helper in [utils.ts](../../../e2e/utils.ts), built from `pressRussianKeys` with Shift, Control and every letter the table needs.
 
