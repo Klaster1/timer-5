@@ -136,6 +136,8 @@ The user approved the capitalised keys and the grouped layout (D9); the three he
 
 D10 and D11 are in, with four tests per layout; each fails with its fix removed.
 
-### ⏳ C8 — Branch review
+### ✅ C8 — Branch review
 
-### ⬜ C9 — PR
+Four rounds found no blocker. Their fixes are in; the full suite passes on Windows and Linux.
+
+### ⏳ C9 — PR
