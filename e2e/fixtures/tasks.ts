@@ -509,9 +509,7 @@ test.describe('Tasks', () => {
     // Change a running task session start time, assert the total changes
     await screenTask.buttonSessionAction().click();
     await screenTask.menuSession.buttonEdit().click();
-    // The snapshot shows the reset button's tooltip. Material places a tooltip once, so a tooltip that
-    // appears while the dialog still scales in sits a few pixels off: wait for the open animation to end.
-    await expect(page.locator('mat-dialog-container.mdc-dialog--open:not(.mdc-dialog--opening)')).toBeVisible();
+    await dialogEditSession.waitForOpen();
     await dialogEditSession.setStart(now.replace('12', '09'));
     // setStart's click hides the reset button, which comes back under a still mouse. Chromium doesn't
     // always hover it then, so hovering it again makes the tooltip certain.

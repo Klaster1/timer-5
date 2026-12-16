@@ -1,10 +1,15 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export class DialogEditSession {
   public constructor(private readonly page: Page) {}
 
   private dialog(): Locator {
     return this.page.locator('mat-dialog-container').visible().last();
+  }
+
+  public async waitForOpen(): Promise<void> {
+    // A tooltip shown while the dialog still scales in is placed a few pixels off, and Material never moves it.
+    await expect(this.page.locator('mat-dialog-container.mdc-dialog--open:not(.mdc-dialog--opening)')).toBeVisible();
   }
 
   public buttonStartDatepickerToggle(): Locator {
