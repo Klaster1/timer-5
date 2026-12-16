@@ -73,13 +73,13 @@ The tab shows sections, General, Navigation and Open task, from each registratio
 - **Decided by:** user, 2026-12-16 in chat (the layout, after screenshots); agent (the sections and their members).
 - **Rests on:** `meta.group` in `@tanstack/hotkeys` `hotkey.types.d.ts`, [dialog-help.ts](../../../src/app/dialog-help/dialog-help.ts).
 
-### D10 — The sort select gives up focus once the user picks an order
+### D10 — The sort select gives up focus once the user picks an order with the mouse
 
-TanStack leaves letters to a focused combobox, its type-to-find, so after a pick with the mouse `J`, `S` and `G T` did nothing until a click elsewhere. Today, under Mousetrap, they fire there. A closed Material select also picks an option on a letter, so letting the shortcuts fire there would do both. The "Sort by duration" select therefore blurs when its panel closes, and the shortcuts fire again.
+TanStack leaves letters to a focused combobox, its type-to-find, so after a pick with the mouse `J`, `S` and `G T` did nothing until a click elsewhere. Today, under Mousetrap, they fire there. A closed Material select also picks an option on a letter, so letting the shortcuts fire there would do both. The "Sort by duration" select therefore blurs when its panel closes after a mouse or touch pick, and the shortcuts fire again. A keyboard user keeps focus on the select, and Escape there still closes the select and the filter, as before the swap.
 
-- **Options:** accept it, as the Goal does for menus, which lost: the user wants the shortcuts back; `ignoreInputs: false` on the letter shortcuts, which lost: it also fires them in text fields.
-- **Decided by:** user, 2026-12-16 in chat (fix it); agent (blur on close).
-- **Rests on:** `getOwnedKeys` for `combobox` in `@tanstack/hotkeys` `_event-target.js`, [tasks-filter.html](../../../src/app/screen-tasks/tasks-filter/tasks-filter.html).
+- **Options:** accept it, as the Goal does for menus, which lost: the user wants the shortcuts back; `ignoreInputs: false` on the letter shortcuts, which lost: it also fires them in text fields; a blur after every close, which lost: a keyboard pick left focus on the page body, and Escape no longer closed the filter.
+- **Decided by:** user, 2026-12-16 in chat (fix it); agent (blur after a pointer pick).
+- **Rests on:** `getOwnedKeys` for `combobox` in `@tanstack/hotkeys` `_event-target.js`, `InputModalityDetector` in `@angular/cdk/a11y`, [tasks-filter.html](../../../src/app/screen-tasks/tasks-filter/tasks-filter.html).
 
 ### D11 — Three old shortcut bugs are fixed with TanStack's own options
 
@@ -89,7 +89,7 @@ They predate the swap, and the base build shows each.
 - With the help dialog open, `D T` deletes the task behind it: the dialog provides an exclusive hotkeys scope, so the page's shortcuts pause while it is open.
 - `?`, "Show / hide this help menu", doesn't hide the help: the dialog registers its own `?`, with no name, that closes it.
 - **Decided by:** user, 2026-12-16 in chat (fix them); agent (the options).
-- **Rests on:** `requireReset` in `hotkey-manager.d.ts`, `provideHotkeys` and `injectHotkeysContext` in `@tanstack/angular-hotkeys` `hotkeys-provider.d.ts`.
+- **Rests on:** `requireReset` in `hotkey-manager.d.ts`, `provideHotkeys` in `@tanstack/angular-hotkeys` `hotkeys-provider.d.ts`.
 
 ## Open questions
 

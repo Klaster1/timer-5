@@ -1,4 +1,4 @@
-import { A11yModule } from '@angular/cdk/a11y';
+import { A11yModule, InputModalityDetector } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import {
   Component,
@@ -72,6 +72,7 @@ export class TasksFilterComponent {
   private store = inject(AppStore);
   private router = inject<Router>(Router);
   private destroyRef = inject(DestroyRef);
+  private inputModality = inject(InputModalityDetector);
 
   // Inputs from parent (screen-tasks)
   public readonly chartModel = input<ChartModel | undefined>(undefined);
@@ -124,13 +125,16 @@ export class TasksFilterComponent {
       .subscribe((value) => this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) }));
   }
 
-  private durationSelect = viewChild.required('durationSelect', { read: ElementRef<HTMLElement> });
+  public readonly durationSelect = viewChild.required('durationSelect', { read: ElementRef<HTMLElement> });
   /**
    * TanStack leaves letters to a focused combobox, for its type-to-find, so while the select keeps focus after a pick
-   * the letter shortcuts do nothing. The select returns focus to itself when its panel closes, before `closed` emits.
+   * the letter shortcuts do nothing. A pick with the mouse or a finger blurs it. A keyboard user keeps focus on the
+   * select: Escape there still closes the filter. The select returns focus to itself when its panel closes, before
+   * `closed` emits, and the modality changes only on a key, mouse or touch press, so it is still the pick's own.
    */
   private blurDurationSelect() {
-    this.durationSelect().nativeElement.blur();
+    const modality = this.inputModality.mostRecentModality;
+    if (modality === 'mouse' || modality === 'touch') this.durationSelect().nativeElement.blur();
   }
 
   // The overlay closes the tips on the "Esc" keydown. The keyup that follows must not close the filter panel as well,
