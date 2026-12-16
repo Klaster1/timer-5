@@ -149,7 +149,8 @@ Per D8. [e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts),
 The three time-faking helpers leave [e2e/utils.ts](../../../e2e/utils.ts), and the two
 `afterEach` hooks that restore the time go: each test gets a new page. No app change.
 The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change; in a test
-page, `Temporal.Now` gives the faked time after the time is set and after it moves.
+page, `Temporal.Now` gives the faked time after the time is set and after it moves;
+`npm run generate-screenshots` runs to the end.
 
 ### ⬜ C2 — Current time and unit conversions use Temporal
 
