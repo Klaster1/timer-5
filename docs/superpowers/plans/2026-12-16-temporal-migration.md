@@ -113,10 +113,12 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 
 ## Open questions
 
-- **Node 26 for tests and scripts, or `Date` on the Node side?** Today the repo needs Node 22.14
-  or newer, and CI runs 22.22.3. Node 22 and 24 have no Temporal. Node 26 has it, is the current
-  LTS (26.15.0), and is in Angular 22's engine range. With Node 26, C7 and C8 run and no `Date`
-  stays in `e2e/` or `scripts/`. Without it, C7 and C8 go, and Node-side test code keeps `Date`.
+- **Node 26, a Temporal polyfill, or `Date` on the Node side for tests and scripts?** Today the
+  repo needs Node 22.14 or newer, and CI runs 22.22.3. Node 22 and 24 have no Temporal. Node 26
+  has it, is the current LTS (26.15.0), and is in Angular 22's engine range. With Node 26, CI's
+  one job, the build included, moves to Node 26. C7 and C8 run, and no `Date` stays in `e2e/` or
+  `scripts/`. A Temporal polyfill as a dev dependency gives Node-side test and script code
+  Temporal, with Node 22 kept. With `Date` kept, C7 and C8 go, and Node-side test code keeps it.
   Code inside `page.evaluate` runs in the browser and moves to Temporal either way. The user
   answers; C7 and C8 wait on it.
 
