@@ -147,8 +147,15 @@ export const seedTasks = async (page: Page, tasks: readonly SeedTask[]): Promise
   );
 };
 
+/** The epoch milliseconds of an ISO string with an offset or `Z`. */
+export const instantMilliseconds = (value: string): number => Temporal.Instant.from(value).epochMilliseconds;
+
+/** The epoch milliseconds of a string with no offset, read in the runner's time zone. */
+export const localMilliseconds = (value: string): number =>
+  Temporal.PlainDateTime.from(value).toZonedDateTime(Temporal.Now.timeZoneId()).epochMilliseconds;
+
 /** A session from ISO timestamps. */
 export const session = (start: string, end: string | null): readonly [number, number | null] => [
-  Date.parse(start),
-  end === null ? null : Date.parse(end),
+  instantMilliseconds(start),
+  end === null ? null : instantMilliseconds(end),
 ];

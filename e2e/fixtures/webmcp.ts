@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { App } from '../page-objects/app';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
+import { instantMilliseconds } from '../utils';
 
 type SeedTask = { id: string; name: string; state: 0 | 1 | 2; sessions: [string, string | null][] };
 
@@ -22,7 +23,7 @@ const TOOL_NAMES = [
 
 const HOUR = 3_600_000;
 // The mocked "now": the running task has been running since 23:30 the evening before.
-const NOW = '2024-06-04T05:00:00+02:00';
+const NOW = instantMilliseconds('2024-06-04T05:00:00+02:00');
 
 const SEED: SeedTask[] = [
   { id: 'fresh', name: 'Fresh task', state: 1, sessions: [] },
@@ -46,7 +47,7 @@ const toolNames = async (page: Page): Promise<string[]> => (await page.webmcp.to
 const callTool = async (page: Page, name: string, args: Record<string, unknown> = {}): Promise<any> =>
   page.webmcp.callTool(name, args);
 
-const seconds = (iso: string): number => Date.parse(iso) / 1000;
+const seconds = (iso: string): number => instantMilliseconds(iso) / 1000;
 
 // Chromium offers WebMCP behind a flag. The flag needs its own browser, so it is set for the whole file.
 test.use({ launchOptions: { args: ['--enable-features=WebMCP'] } });
@@ -67,7 +68,7 @@ test.describe('WebMCP', () => {
     await page.localStorage.setItem('tasks', JSON.stringify({ version: 1, value: seedToStorage(tasks) }));
     await page.goto('/all');
     await expect.poll(() => toolNames(page)).toEqual(TOOL_NAMES);
-    await page.clock.setFixedTime(new Date(NOW));
+    await page.clock.setFixedTime(NOW);
   };
 
   test.use({ timezoneId: 'Europe/Berlin' });
@@ -104,7 +105,7 @@ test.describe('WebMCP', () => {
     await expect(app.favicon()).toHaveAttribute('href', /\/favicon-active\.svg/);
 
     // Let 90 seconds pass, assert the running session counts up to now
-    await page.clock.setFixedTime(new Date(NOW).getTime() + 90_000);
+    await page.clock.setFixedTime(NOW + 90_000);
     expect(await callTool(page, 'get_task', { taskId: created.id })).toEqual({
       ...created,
       totalMs: 90_000,

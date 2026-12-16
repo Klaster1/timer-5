@@ -60,15 +60,18 @@ const ensureTestData = async (): Promise<void> => {
   await writeFile(SCREENSHOT_DATA_FILE, data, { encoding: 'utf-8' });
 };
 
+const localMilliseconds = (value: string): number =>
+  Temporal.PlainDateTime.from(value).toZonedDateTime(Temporal.Now.timeZoneId()).epochMilliseconds;
+
 const importDataAndPrepare = async (page: Page): Promise<void> => {
   await page.goto('/');
   await installScreenshotStabilizers(page);
   await page.locator('[data-e2e="navigation__button-import-export"]').click();
   await page.locator('[data-e2e="navigation__input-import"]').setInputFiles(SCREENSHOT_DATA_FILE);
 
-  await page.clock.setFixedTime(new Date('2024-07-13T13:41:05'));
+  await page.clock.setFixedTime(localMilliseconds('2024-07-13T13:41:05'));
   await pressCombo(page, 'g t j s');
-  await page.clock.setFixedTime(new Date('2024-07-13T15:33:44'));
+  await page.clock.setFixedTime(localMilliseconds('2024-07-13T15:33:44'));
   await pressCombo(page, 'esc');
   // The filter panel shows the chart, with the open task in its colour
   await page.locator('[data-e2e="screen-tasks__button-toggle-filter"]').click();

@@ -165,7 +165,7 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `.node-version` pins Node 26.15.0 for fnm and CI, and `devEngines` refuses older Node or npm.
 npm 12 dropped the optional peers `rollup` and nested `chokidar@6` from the lockfile; the build uses neither.
 
-### ⬜ C8 — Node-side test dates use Temporal
+### ⏳ C8 — Node-side test dates use Temporal
 
 After C1, C7. The e2e specs, `e2e/utils.ts` and `scripts/generate-screenshots.ts` build times
 with Temporal: `Instant.from` for a string with an offset, and `PlainDateTime` in

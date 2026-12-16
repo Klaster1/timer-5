@@ -1,6 +1,7 @@
 {
   "base": "./",
   "compilerOptions": {
+    "target": "esnext",
     "esModuleInterop": true,
     "downlevelIteration": true
   }

@@ -15,6 +15,8 @@ import {
   clearDeviceMetrics,
   dispatchF2,
   getLocationPathname,
+  instantMilliseconds,
+  localMilliseconds,
   pressCombo,
   reloadIgnoringCache,
   seedTasks,
@@ -102,7 +104,7 @@ test.describe('Tasks', () => {
   });
 
   test('Starting and stopping the task', async ({ page }) => {
-    const start = new Date('2024-06-01T12:00:00');
+    const start = localMilliseconds('2024-06-01T12:00:00');
     let elapsed = 0;
     await page.clock.setFixedTime(start);
 
@@ -158,13 +160,13 @@ test.describe('Tasks', () => {
     // Stop and start the session several times with deterministic 1-second progress per closed session.
     for (const _ of [1, 2, 3]) {
       elapsed += 1_000;
-      await page.clock.setFixedTime(start.getTime() + elapsed);
+      await page.clock.setFixedTime(start + elapsed);
       await screenTask.buttonStop().click();
       await screenTask.buttonStart().click();
     }
     // Advance the currently running session to 5 seconds.
     elapsed += 5_000;
-    await page.clock.setFixedTime(start.getTime() + elapsed);
+    await page.clock.setFixedTime(start + elapsed);
 
     // Assert a session with start time and no end time appears at the top of the session list, with 5s duration.
     await expect(screenTask.sessionRow()).toHaveCount(4);
@@ -310,7 +312,7 @@ test.describe('Tasks', () => {
   });
 
   test('Finishing a running task stops it', async ({ page }) => {
-    const start = new Date('2024-06-01T12:00:00');
+    const start = localMilliseconds('2024-06-01T12:00:00');
     await page.clock.setFixedTime(start);
     await screenTasks.emptyStateAddTaskButton().click();
     await dialogCreateTask.input().fill('Task');
@@ -318,7 +320,7 @@ test.describe('Tasks', () => {
     await screenTask.buttonStart().click();
     await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
     await expect(screenTask.sessionEnd().first()).not.toContainText(/\d/);
-    await page.clock.setFixedTime(start.getTime() + 10 * 60 * 1000);
+    await page.clock.setFixedTime(start + 10 * 60 * 1000);
 
     // Change the running task to finished, assert it stops and the snackbar says so
     await menuTaskActions.openState(screenTask.buttonTaskAction());
@@ -492,13 +494,13 @@ test.describe('Tasks', () => {
 
   test('Editing a session', async ({ page }) => {
     const now = '2024-06-01T12:00:00';
-    const start = new Date(now);
+    const start = localMilliseconds(now);
     await page.clock.setFixedTime(start);
 
     // Have a running task
     await screenTasks.addTask('Test');
     await pressCombo(page, 's');
-    await page.clock.setFixedTime(start.getTime() + 4_000);
+    await page.clock.setFixedTime(start + 4_000);
 
     await expect(screenTask.sessionDuration().nth(0)).toHaveText('4s');
     await expect(screenTask.taskDuration()).toHaveText('4s');
@@ -548,14 +550,14 @@ test.describe('Tasks', () => {
   });
 
   test('Moving a session', async ({ page }) => {
-    const start = new Date('2025-07-05T06:09:00');
+    const start = localMilliseconds('2025-07-05T06:09:00');
     await page.clock.setFixedTime(start);
 
     // Have two tasks with sessions
     await screenTasks.addTask('To');
     await screenTasks.addTask('From');
     await pressCombo(page, 's');
-    await page.clock.setFixedTime(start.getTime() + 500);
+    await page.clock.setFixedTime(start + 500);
     await pressCombo(page, 's');
 
     // Open task 1, drag a session to the task 2
@@ -601,13 +603,13 @@ test.describe('Tasks', () => {
       await expect(dialogSplitSession.sessionDuration().nth(index)).toHaveText(session.duration);
     };
 
-    const start = new Date('2024-07-07T17:56:00');
+    const start = localMilliseconds('2024-07-07T17:56:00');
     await page.clock.setFixedTime(start);
 
     // Have a task with 4h long session
     await screenTasks.addTask('Test');
     await pressCombo(page, 's');
-    await page.clock.setFixedTime(start.getTime() + 14_400_000);
+    await page.clock.setFixedTime(start + 14_400_000);
     await pressCombo(page, 's');
 
     // Open the session split dialog
@@ -656,7 +658,7 @@ test.describe('Tasks', () => {
 
   test('Totals', async ({ page }) => {
     // The clock starts at 12:00 and keeps running, the running session started an hour earlier
-    await page.clock.install({ time: new Date('2026-11-18T12:00:00Z') });
+    await page.clock.install({ time: instantMilliseconds('2026-11-18T12:00:00Z') });
     await seedTasks(page, [
       {
         name: 'Running',
@@ -721,7 +723,7 @@ test.describe('Tasks', () => {
 
   test('Deleting a session', async ({ page }) => {
     // The clock starts at 14:00 and keeps running
-    await page.clock.install({ time: new Date('2026-11-18T14:00:00Z') });
+    await page.clock.install({ time: instantMilliseconds('2026-11-18T14:00:00Z') });
     await seedTasks(page, [
       {
         name: 'Work',
@@ -789,7 +791,7 @@ test.describe('Tasks', () => {
 
   test('Session order', async ({ page }) => {
     // The clock starts at 14:00 and keeps running
-    await page.clock.install({ time: new Date('2026-11-18T14:00:00Z') });
+    await page.clock.install({ time: instantMilliseconds('2026-11-18T14:00:00Z') });
     // Sessions are stored in no particular order
     await seedTasks(page, [
       {
@@ -865,7 +867,7 @@ test.describe('Tasks', () => {
 
   test('Task order', async ({ page }) => {
     // The clock starts at 14:00 and keeps running
-    await page.clock.install({ time: new Date('2026-11-18T14:00:00Z') });
+    await page.clock.install({ time: instantMilliseconds('2026-11-18T14:00:00Z') });
     await seedTasks(page, [
       { name: 'Old', sessions: [session('2026-11-18T08:00:00Z', '2026-11-18T09:00:00Z')] },
       { name: 'Newer', sessions: [session('2026-11-18T10:00:00Z', '2026-11-18T11:00:00Z')] },
@@ -895,11 +897,9 @@ test.describe('Tasks', () => {
   });
 
   test('Duration format', async ({ page }) => {
+    const sessionStart = instantMilliseconds('2026-11-10T10:00:00Z');
     const minutes = (m: number, extraSeconds = 0) =>
-      [
-        Date.parse('2026-11-10T10:00:00Z'),
-        Date.parse('2026-11-10T10:00:00Z') + (m * 60 + extraSeconds) * 1000,
-      ] as const;
+      [sessionStart, sessionStart + (m * 60 + extraSeconds) * 1000] as const;
     await seedTasks(
       page,
       [
