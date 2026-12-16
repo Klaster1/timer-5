@@ -1,6 +1,6 @@
 # Timer
 
-Angular 22 time tracker. The app keeps all data in `localStorage`. Node 26.15 and npm 12.2 or newer.
+Angular 22 time tracker. The app keeps all data in `localStorage`. Node 26.15 and npm 12.2.3 or newer.
 
 ## Angular
 
