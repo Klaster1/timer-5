@@ -163,4 +163,8 @@ After C1, C7.
 
 ### ⬜ C9 — Branch review
 
+After C8. Runs `npm run e2e` and `npm run e2e:docker` once.
+
 ### ⬜ C10 — Pull request
+
+After C9.
