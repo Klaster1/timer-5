@@ -160,7 +160,9 @@ than with `date-fns` (13–17 ms, measured 2026-12-16); the chart screenshot tes
 
 ### ⬜ C6 — date-fns leaves the dependencies
 
-After C3, C4, C5.
+After C3, C4, C5. `date-fns` leaves `package.json` and the lockfile. The user sees no change.
+**Done when:** no file imports `date-fns`; the production build passes, and its JavaScript is
+smaller than before the branch (1,418,577 bytes, measured 2026-12-16).
 
 ### ⬜ C7 — The repo runs on Node 26 and npm 12
 
