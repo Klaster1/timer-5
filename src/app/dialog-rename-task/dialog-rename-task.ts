@@ -31,7 +31,7 @@ export default class DialogRenameTaskComponent {
 
   private taskModel = linkedSignal(() => {
     const taskId = this.taskId();
-    return { value: taskId ? (this.state.tasks()[taskId]?.name ?? '') : '' };
+    return { value: taskId ? (this.state.tasks().get(taskId)?.name ?? '') : '' };
   });
   private form = signalForm(this.taskModel, (schema) => {
     required(schema.value);

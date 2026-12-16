@@ -15,9 +15,11 @@ import {
 } from '@app/domain/task';
 import { RoutedDialogs } from '@app/providers/routed-dialogs';
 import { deepEquals } from '@app/utils/assert';
-import { Draft, produce } from 'immer';
+import { castDraft, Draft, enableMapSet, produce } from 'immer';
 
-export type NormalizedTasks = { [id: string]: Task };
+enableMapSet();
+
+export type NormalizedTasks = ReadonlyMap<TaskId, Task>;
 
 export type ThemeMode = 'auto' | 'manual';
 export type ThemeVariant = 'light' | 'dark';
@@ -32,7 +34,7 @@ type AppState = {
 };
 
 const initialState: AppState = {
-  tasks: {},
+  tasks: new Map(),
   theme: { mode: 'auto', variant: 'light' },
 };
 
@@ -50,7 +52,7 @@ export class AppStore {
 
   readonly tasks = computed(() => this.state().tasks);
   readonly theme = computed(() => this.state().theme);
-  readonly allTasks = computed(() => Object.values(this.tasks()));
+  readonly allTasks = computed(() => [...this.tasks().values()]);
   readonly isAnyTaskActive = computed(() => this.allTasks().some(isTaskRunning));
 
   constructor() {
@@ -133,16 +135,16 @@ export class AppStore {
   }
 
   taskById(taskId: string): Signal<Task | undefined> {
-    return computed(() => this.tasks()[taskId]);
+    return computed(() => this.tasks().get(taskId));
   }
 
   getSessionAtIndex(taskId: string, sessionIndex: number): Signal<Session | undefined> {
-    return computed(() => this.tasks()[taskId]?.sessions[sessionIndex]);
+    return computed(() => this.tasks().get(taskId)?.sessions[sessionIndex]);
   }
 
   renameTask(taskId: string, name: string): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       if (task) task.name = name;
     });
     this.routedDialogs.close();
@@ -150,7 +152,7 @@ export class AppStore {
 
   deleteTask(taskIdToRemove: string): void {
     this.update((draft) => {
-      delete draft.tasks[taskIdToRemove];
+      draft.tasks.delete(taskIdToRemove);
     });
     // Re-run guards on the current URL; taskExistsGuard closes the detail pane if its task is gone
     this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
@@ -158,7 +160,7 @@ export class AppStore {
 
   editSession(taskId: string, sessionIndex: number, updatedSession: Session): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       if (!task) return;
       task.sessions.splice(sessionIndex, 1, updatedSession);
     });
@@ -167,7 +169,7 @@ export class AppStore {
 
   splitSession(taskId: string, sessionIndex: number, updatedSessions: Session[]): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       if (!task) return;
       task.sessions.splice(sessionIndex, 1, ...updatedSessions);
     });
@@ -177,7 +179,7 @@ export class AppStore {
   createTask(name: string): TaskId {
     const taskId = makeTaskId();
     this.update((draft) => {
-      draft.tasks[taskId] = { id: taskId, name, sessions: [], state: TaskState.active };
+      draft.tasks.set(taskId, { id: taskId, name, sessions: [], state: TaskState.active });
     });
     this.router.navigate(['/', { outlets: { dialog: null, primary: ['active', taskId] } }]);
     return taskId;
@@ -185,7 +187,7 @@ export class AppStore {
 
   stopTask(taskId: string, timestamp: number): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       const sessions = task?.sessions;
       const session = sessions?.find((session) => typeof session.end !== 'number');
       if (!task || !sessions || !session) return;
@@ -195,7 +197,7 @@ export class AppStore {
 
   deleteSession(taskId: string, sessionId: SessionId): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       const sessions = task?.sessions;
       const session = sessions?.find((session) => isSessionWithId(sessionId)(session));
       if (!task || !sessions || !session) return;
@@ -205,13 +207,13 @@ export class AppStore {
 
   loadTasks(tasks: NormalizedTasks): void {
     this.update((draft) => {
-      draft.tasks = tasks;
+      draft.tasks = castDraft(tasks);
     });
   }
 
   updateTaskState(taskId: string, state: TaskState, timestamp = nowMilliseconds()): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       if (!task) return;
       task.state = state;
       if (state === TaskState.active) return;
@@ -221,7 +223,7 @@ export class AppStore {
   }
   reopenTask(taskId: string, state: TaskState, sessionStart: number): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       const session = task?.sessions.find((session) => session.start === sessionStart);
       if (!task || !session) return;
       task.state = state;
@@ -231,7 +233,7 @@ export class AppStore {
 
   startTask(taskId: string, timestamp: number): void {
     this.update((draft) => {
-      const task = draft.tasks[taskId];
+      const task = draft.tasks.get(taskId);
       if (task) {
         task.state = TaskState.active;
         task.sessions.push({ start: timestamp, end: undefined });
@@ -241,8 +243,8 @@ export class AppStore {
 
   moveSessionToTask(fromTaskId: string, toTaskId: string, session: Session): void {
     this.update((draft) => {
-      const fromTask = draft.tasks[fromTaskId];
-      const toTask = draft.tasks[toTaskId];
+      const fromTask = draft.tasks.get(fromTaskId);
+      const toTask = draft.tasks.get(toTaskId);
       if (fromTask && toTask) {
         const indexToRemove = fromTask.sessions.findIndex((s) => deepEquals(s, session));
         if (indexToRemove === -1) return;

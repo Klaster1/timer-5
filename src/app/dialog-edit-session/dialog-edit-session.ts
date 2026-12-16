@@ -41,7 +41,7 @@ export default class DialogEditSessionComponent {
     const taskId = this.taskId();
     const idx = this.sessionIndex();
     if (!taskId || idx === undefined) return undefined;
-    return this.state.tasks()[taskId]?.sessions[idx];
+    return this.state.tasks().get(taskId)?.sessions[idx];
   });
 
   private sessionModel = linkedSignal<{ start: Temporal.Instant | null; end: Temporal.Instant | null }>(() => {
