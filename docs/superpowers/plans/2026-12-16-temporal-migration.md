@@ -65,8 +65,10 @@ Temporal throws a `RangeError` on bad input, `2026-02-30` included, and the pars
 
 ### D6 — Fixed-pattern helpers and our own pipe replace `format()` and `DatePipe`
 
-The app shows fixed patterns (`HH:mm`, `M/d`, `yyyy-MM-dd`, `yyyy-MM-dd H:mm`). Temporal has no
-pattern formatter, and Angular's `DatePipe` takes no Temporal values.
+The app shows fixed patterns (`HH:mm`, `M/d`, `yyyy-MM-dd`, `yyyy-MM-dd H:mm`,
+`yyyy-MM-dd HH:mm`). The session tables show an unpadded hour (`H:mm`), the chart legend a padded
+one (`HH:mm`). Temporal has no pattern formatter, and Angular's `DatePipe` takes no Temporal
+values.
 
 - **Options:** `Intl.DateTimeFormat`. It lost: locale formats change the text on screen and the
   screenshots.
