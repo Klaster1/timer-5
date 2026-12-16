@@ -6,7 +6,7 @@ import { addHours } from 'date-fns/addHours';
 import { startOfDay } from 'date-fns/startOfDay';
 import { startOfHour } from 'date-fns/startOfHour';
 
-export type ScaleRange = readonly [Date | null, Date | null];
+export type ScaleRange = readonly [Temporal.Instant | null, Temporal.Instant | null];
 
 export type BarSize = 'day' | 'hour';
 /** The time of each task in one day or hour, in milliseconds. `end` is the start of the next bar. */

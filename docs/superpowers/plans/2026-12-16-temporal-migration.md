@@ -140,7 +140,7 @@ Later tests set the time to the test's start time plus the elapsed time; the rep
 `date-time.ts` has `nowMilliseconds` (reads `Temporal.Now` at each call), `toSeconds` (truncates) and `toMilliseconds`; `src/` has no `Date.now` or date-fns seconds conversion.
 Later chunks use `nowMilliseconds` for the current time and never cache `Temporal` in a module-level constant, so the test clock applies.
 
-### ⬜ C3 — Filter, route, chart range and form times are instants
+### ⏳ C3 — Filter, route, chart range and form times are instants
 
 After C2. Per D3, D4 and D5. The parser lands here, and the route params use it. Files:
 `router.ts`, `utils/date.ts`, `task.ts` (the from and to filters, the end of minute, the sort's

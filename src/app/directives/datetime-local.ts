@@ -1,14 +1,9 @@
 import { Directive, ElementRef, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { parseInstant } from '@app/domain/date-time';
 
-const utcDateToLocalDate = (date: Date): Date => {
-  const utcDate = new Date(date);
-  return new Date(utcDate.getTime() - utcDate.getTimezoneOffset() * 60000);
-};
-
-const toDateTimeLocalValue = (date: Date): string => {
-  return date.toISOString().replace('Z', '');
-};
+const toDateTimeLocalValue = (instant: Temporal.Instant): string =>
+  instant.toZonedDateTimeISO(Temporal.Now.timeZoneId()).toPlainDateTime().toString({ fractionalSecondDigits: 3 });
 
 @Directive({
   selector: 'input[type="datetime-local"]',
@@ -28,7 +23,7 @@ export class DatetimeLocalDirective implements ControlValueAccessor {
   private _elementRef = inject<ElementRef<HTMLInputElement>>(ElementRef);
 
   writeValue(value: unknown): void {
-    const normalizedValue = value instanceof Date ? toDateTimeLocalValue(utcDateToLocalDate(value)) : null;
+    const normalizedValue = value instanceof Temporal.Instant ? toDateTimeLocalValue(value) : null;
     this._elementRef.nativeElement.value = normalizedValue ?? '';
   }
 
@@ -37,7 +32,7 @@ export class DatetimeLocalDirective implements ControlValueAccessor {
     // A date under the field's `min` stays in the field, marked invalid, and doesn't reach the model
     if (event.target.validity.rangeUnderflow) return;
     const value = event.target.value;
-    this.onChange(value.length ? new Date(value) : null);
+    this.onChange(value.length ? (parseInstant(value) ?? null) : null);
   }
 
   private onChange = (_: any) => {};

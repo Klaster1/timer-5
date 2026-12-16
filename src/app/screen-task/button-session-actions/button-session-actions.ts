@@ -3,6 +3,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
+import { instantFromMilliseconds, nowMilliseconds } from '@app/domain/date-time';
 import { encodeFilterParams } from '@app/domain/router';
 import { Session, Task, getSessionId, isSessionRunning } from '@app/domain/task';
 import { DialogLinkDirective } from '@app/providers/routed-dialogs';
@@ -36,9 +37,9 @@ export class ButtonSessionActionsComponent {
     this.store.deleteSession(this.task().id, getSessionId(this.session()));
   }
   private get skipBeforeParams() {
-    return encodeFilterParams({ from: new Date(this.session().start) });
+    return encodeFilterParams({ from: instantFromMilliseconds(this.session().start) });
   }
   private get skipAfterParams() {
-    return encodeFilterParams({ to: new Date(this.session()?.end ?? new Date()) });
+    return encodeFilterParams({ to: instantFromMilliseconds(this.session()?.end ?? nowMilliseconds()) });
   }
 }

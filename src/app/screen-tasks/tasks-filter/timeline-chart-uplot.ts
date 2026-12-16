@@ -14,6 +14,7 @@ import {
   Milliseconds,
   daysToMilliseconds,
   formatDurationShort,
+  instantFromMilliseconds,
   nowMilliseconds,
   toMilliseconds,
   toSeconds,
@@ -197,8 +198,8 @@ export class TimelineChartUplotComponent {
     const dataMin = times[0];
     const dataMax = times.at(-1);
     const now = toSeconds(nowMilliseconds());
-    const newMin = value[0] instanceof Date ? toSeconds(value[0].valueOf()) : (dataMin ?? now);
-    const newMax = value[1] instanceof Date ? toSeconds(value[1].valueOf()) : (dataMax ?? now);
+    const newMin = value[0] ? toSeconds(value[0].epochMilliseconds) : (dataMin ?? now);
+    const newMax = value[1] ? toSeconds(value[1].epochMilliseconds) : (dataMax ?? now);
     if (Math.round(u.scales.x?.min ?? -1) === newMin && Math.round(u.scales.x?.max ?? -1) === newMax) return;
     this.withoutRangeChange((u) => u.setScale('x', { min: newMin, max: newMax }));
   }
@@ -348,8 +349,8 @@ export class TimelineChartUplotComponent {
               if (this.programmatic || !scale || !isNumber(scale.min) || !isNumber(scale.max)) return;
               const dataMin = u.data[0][0];
               const dataMax = u.data[0].at(-1);
-              const min = scale.min === dataMin ? null : new Date(toMilliseconds(scale.min));
-              const max = scale.max === dataMax ? null : new Date(toMilliseconds(scale.max));
+              const min = scale.min === dataMin ? null : instantFromMilliseconds(toMilliseconds(scale.min));
+              const max = scale.max === dataMax ? null : instantFromMilliseconds(toMilliseconds(scale.max));
               this.rangeChange.emit([min, max]);
             },
           ],
