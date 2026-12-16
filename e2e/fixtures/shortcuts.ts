@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { App } from '../page-objects/app';
 import { DialogCreateTask } from '../page-objects/dialog-create-task';
 import { DialogHelp } from '../page-objects/dialog-help';
+import { DialogRenameTask } from '../page-objects/dialog-rename-task';
 import { ScreenTask } from '../page-objects/screen-task';
 import { ScreenTasks } from '../page-objects/screen-tasks';
 import { getLocationPathname, pressLayoutKeys, seedTasks, session, type KeyboardLayout } from '../utils';
@@ -17,9 +18,19 @@ const SHORTCUTS = {
   search: { en: 'ctrl+f', ru: 'ctrl+а' },
   next: { en: 'j', ru: 'о' },
   prev: { en: 'k', ru: 'л' },
+  startStop: { en: 's', ru: 'ы' },
+  markFinished: { en: 'm f', ru: 'ь а' },
+  markActive: { en: 'm a', ru: 'ь ф' },
+  rename: { en: 'r t', ru: 'к е' },
+  // F2 is the same key on both layouts
+  renameAlt: { en: 'f2', ru: 'f2' },
+  deleteTask: { en: 'd t', ru: 'в е' },
 } as const satisfies Record<string, Record<KeyboardLayout, string>>;
 
 const LAYOUTS: readonly KeyboardLayout[] = ['en', 'ru'];
+
+// A letter that no shortcut uses, to prove a field still takes typed text after a shortcut key
+const PLAIN_LETTER = { en: 'x', ru: 'ч' } as const satisfies Record<KeyboardLayout, string>;
 
 // The tasks in list order: the newest session comes first
 const TASKS = [
@@ -33,6 +44,7 @@ for (const layout of LAYOUTS) {
     let app: App;
     let dialogCreateTask: DialogCreateTask;
     let dialogHelp: DialogHelp;
+    let dialogRenameTask: DialogRenameTask;
     let screenTask: ScreenTask;
     let screenTasks: ScreenTasks;
 
@@ -44,13 +56,13 @@ for (const layout of LAYOUTS) {
       expect.poll(async () => getLocationPathname(page)).toMatch(new RegExp('/' + route + '$'));
 
     // The tasks are in localStorage and each test opens its state by URL, so no shortcut sets up another
-    const open = async (page: Page, path: string) => {
+    const open = async (page: Page, path: string, state: 'active' | 'finished' = 'active') => {
       await seedTasks(
         page,
         TASKS.map(({ id, name }, index) => ({
           id,
           name,
-          state: 'active',
+          state,
           sessions: [
             session(`2026-01-0${TASKS.length - index}T10:00:00Z`, `2026-01-0${TASKS.length - index}T11:00:00Z`),
           ],
@@ -58,8 +70,8 @@ for (const layout of LAYOUTS) {
       );
       await page.goto(path);
       await expect(app.buttonAllTasks()).toBeVisible();
-      // All seeded tasks are active: the other states have no list to wait for
-      if (path.startsWith('/active')) await expect(screenTasks.taskName()).toHaveText(TASKS.map(({ name }) => name));
+      // The seeded tasks are all in one state: the other states have no list to wait for
+      if (path.startsWith(`/${state}`)) await expect(screenTasks.taskName()).toHaveText(TASKS.map(({ name }) => name));
     };
 
     const expectOpenTask = async (name: string) => {
@@ -73,6 +85,7 @@ for (const layout of LAYOUTS) {
       app = new App(page);
       dialogCreateTask = new DialogCreateTask(page);
       dialogHelp = new DialogHelp(page);
+      dialogRenameTask = new DialogRenameTask(page);
       screenTask = new ScreenTask(page);
       screenTasks = new ScreenTasks(page);
     });
@@ -156,6 +169,142 @@ for (const layout of LAYOUTS) {
       await expectOpenTask('First task');
       await press(page, 'prev');
       await expectOpenTask('Last task');
+    });
+
+    test('s starts the open task and stops it again', async ({ page }) => {
+      await open(page, '/active/middle');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+
+      await press(page, 'startStop');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'pause_circle');
+      await expect(screenTask.buttonStop()).toBeVisible();
+
+      await press(page, 'startStop');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+      await expect(screenTask.buttonStart()).toBeVisible();
+    });
+
+    test('m f marks the open task as finished', async ({ page }) => {
+      await open(page, '/active/middle');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+
+      await press(page, 'markFinished');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
+    });
+
+    test('m a marks a finished task as active', async ({ page }) => {
+      await open(page, '/finished/middle', 'finished');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
+
+      await press(page, 'markActive');
+      await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+    });
+
+    test('r t opens the dialog to rename the task', async ({ page }) => {
+      await open(page, '/active/middle');
+      await expect(dialogRenameTask.title()).toBeHidden();
+
+      await press(page, 'rename');
+      await expect(dialogRenameTask.title()).toHaveText('Rename task');
+      await expect(dialogRenameTask.input()).toHaveValue('Middle task');
+    });
+
+    test('F2 opens the dialog to rename the task', async ({ page }) => {
+      await open(page, '/active/middle');
+      await expect(dialogRenameTask.title()).toBeHidden();
+
+      await press(page, 'renameAlt');
+      await expect(dialogRenameTask.title()).toHaveText('Rename task');
+      await expect(dialogRenameTask.input()).toHaveValue('Middle task');
+    });
+
+    test('d t deletes the open task', async ({ page }) => {
+      await open(page, '/active/middle');
+
+      // The delete has no confirm step: the task leaves the list and its details close
+      await press(page, 'deleteTask');
+      await expect(screenTasks.taskName()).toHaveText(['First task', 'Last task']);
+      await expect(screenTask.screen()).toBeHidden();
+      await pathname(page, 'active');
+    });
+
+    // A shortcut does not fire while a text field has focus. The task "first" is open behind each field, so a
+    // shortcut that fired would start, rename or delete it.
+    const fields = {
+      'search field': {
+        open: async (page: Page) => {
+          await open(page, '/active/first');
+          await screenTasks.buttonToggleFilter().click();
+          const input = screenTasks.filter.name.input();
+          await input.click();
+          return input;
+        },
+        // The typed text filters the list: clear it to see the tasks again
+        close: async (page: Page) => {
+          await screenTasks.filter.name.input().fill('');
+        },
+      },
+      'rename dialog field': {
+        // The dialog is for another task than the open one, so a shortcut that fired would change the dialog
+        open: async (page: Page) => {
+          await open(page, '/active/first(dialog:tasks/middle/rename)');
+          await expect(dialogRenameTask.title()).toBeVisible();
+          const input = dialogRenameTask.input();
+          await input.fill('');
+          return input;
+        },
+        close: async (page: Page) => {
+          await page.keyboard.press('Escape');
+          await expect(dialogRenameTask.title()).toBeHidden();
+        },
+      },
+    };
+
+    const typedKeys = (...actions: (keyof typeof SHORTCUTS)[]) =>
+      actions.map((action) => SHORTCUTS[action][layout].replaceAll(' ', '')).join('');
+
+    for (const [fieldName, field] of Object.entries(fields)) {
+      const expectNothingHappened = async () => {
+        await expect(dialogHelp.dialog()).toBeHidden();
+        await expect(dialogRenameTask.title()).toBeHidden();
+        await expect(screenTasks.taskName()).toHaveText(TASKS.map(({ name }) => name));
+        await expect(screenTask.name()).toHaveText('First task');
+        await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+      };
+
+      const typedCases = [
+        { title: 's', actions: ['startStop'] },
+        { title: 'd t', actions: ['deleteTask'] },
+        { title: '?', actions: ['help'] },
+      ] as const;
+      for (const { title, actions } of typedCases) {
+        test(`${fieldName}: "${title}" is typed and starts nothing`, async ({ page }) => {
+          const input = await field.open(page);
+          for (const action of actions) await press(page, action);
+          await expect(input).toHaveValue(typedKeys(...actions));
+
+          await field.close(page);
+          await expectNothingHappened();
+        });
+      }
+
+      test(`${fieldName}: F2 opens nothing`, async ({ page }) => {
+        const input = await field.open(page);
+        await press(page, 'renameAlt');
+        await pressLayoutKeys(page, layout, PLAIN_LETTER[layout]);
+        await expect(input).toHaveValue(PLAIN_LETTER[layout]);
+
+        await field.close(page);
+        await expectNothingHappened();
+      });
+    }
+
+    test('search field: ctrl+f closes the filter panel', async ({ page }) => {
+      await fields['search field'].open(page);
+      await expect(screenTasks.filter.panel()).toBeVisible();
+
+      await press(page, 'search');
+      await expect(screenTasks.filter.panel()).toBeHidden();
     });
   });
 }
