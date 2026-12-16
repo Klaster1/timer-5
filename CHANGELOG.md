@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.5.1](https://github.com/Klaster1/timer-5/compare/v5.5.0...v5.5.1) (2026-12-16)
+
+
+### Performance Improvements
+
+* make the app faster and lighter on memory with thousands of tasks ([#78](https://github.com/Klaster1/timer-5/issues/78)) ([4b5e98c](https://github.com/Klaster1/timer-5/commit/4b5e98c68b5d2700b5b9a3609070eee68d70178d))
+
 ## [5.5.0](https://github.com/Klaster1/timer-5/compare/v5.4.0...v5.5.0) (2026-12-16)
 
 
