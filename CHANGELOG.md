@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.4.0](https://github.com/Klaster1/timer-5/compare/v5.3.3...v5.4.0) (2026-12-16)
+
+
+### Features
+
+* group the keyboard shortcuts in the help dialog ([#74](https://github.com/Klaster1/timer-5/issues/74)) ([6b9625a](https://github.com/Klaster1/timer-5/commit/6b9625aa2b3f820198e85c8c73436298e5c04086))
+
+
+### Bug Fixes
+
+* ? closes the help when it is open ([6b9625a](https://github.com/Klaster1/timer-5/commit/6b9625aa2b3f820198e85c8c73436298e5c04086))
+* holding S starts or stops the task once, not on every key repeat ([6b9625a](https://github.com/Klaster1/timer-5/commit/6b9625aa2b3f820198e85c8c73436298e5c04086))
+* shortcuts pause while the help is open, so D T no longer deletes the task behind it ([6b9625a](https://github.com/Klaster1/timer-5/commit/6b9625aa2b3f820198e85c8c73436298e5c04086))
+
 ## [5.3.3](https://github.com/Klaster1/timer-5/compare/v5.3.2...v5.3.3) (2026-12-16)
 
 
