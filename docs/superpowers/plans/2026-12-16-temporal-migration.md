@@ -100,14 +100,19 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 - **Decided by:** agent.
 - **Rests on:** [chart.ts](../../../src/app/domain/chart.ts)
 
-### D8 — Tests fake time with Playwright's clock
+### D8 — Tests call Playwright's clock directly; our time-faking helpers go
 
-`mockDate` and `advanceDate` replace `Date.now` only, so they stop working once the app reads
-`Temporal.Now`. `page.clock.setFixedTime` replaces both `Date` and `Temporal` in the page.
+Our helpers replace `Date.now` only, so they stop working once the app reads `Temporal.Now`.
+`page.clock.setFixedTime` fixes both `Date` and `Temporal` in a loaded page, and the page's
+timers keep running, as today. A second call moves the time, so each test adds its delta to its
+own start time.
 
 - **Options:** keep the `Date.now` override, weighed while writing this plan, 2026-12-16. It lost
-  for the reason above.
-- **Decided by:** agent.
+  for the reason above. Keep our helpers as wrappers of the page clock: the user chose direct
+  calls. `page.clock.fastForward` to move the time: it has no effect while the time is fixed
+  (probe, 2026-12-16).
+- **Decided by:** user, 2026-12-16 in chat (no helpers, the page clock in every test); agent
+  (`setFixedTime` with start time plus delta).
 - **Rests on:** [e2e/utils.ts](../../../e2e/utils.ts); the clock code in `playwright-core` 1.65,
   read 2026-12-16; the tests that already use the page clock,
   [tasks.ts](../../../e2e/fixtures/tasks.ts) and [filters.ts](../../../e2e/fixtures/filters.ts).
@@ -127,12 +132,11 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 
 ### ⬜ C1 — Tests fake time with Playwright's clock
 
-Per D8. The time-faking helpers in [e2e/utils.ts](../../../e2e/utils.ts) and
-[scripts/generate-screenshots.ts](../../../scripts/generate-screenshots.ts) use the page clock.
-The restore helper and its two `afterEach` hooks in
-[e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts) and
-[e2e/fixtures/webmcp.ts](../../../e2e/fixtures/webmcp.ts) go: each test gets a new page. No app
-change.
+Per D8. [e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts),
+[e2e/fixtures/webmcp.ts](../../../e2e/fixtures/webmcp.ts) and
+[scripts/generate-screenshots.ts](../../../scripts/generate-screenshots.ts) call the page clock.
+The three time-faking helpers leave [e2e/utils.ts](../../../e2e/utils.ts), and the two
+`afterEach` hooks that restore the time go: each test gets a new page. No app change.
 The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change; in a test
 page, `Temporal.Now` gives the faked time after the time is set and after it moves.
 
