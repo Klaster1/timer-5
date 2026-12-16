@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.2](https://github.com/Klaster1/timer-5/compare/v5.3.1...v5.3.2) (2026-12-16)
+
+
+### Code Refactoring
+
+* move from date-fns and Date to Temporal ([67bc89e](https://github.com/Klaster1/timer-5/commit/67bc89e55511ff2cc92c312eac88cf6bb9910622))
+
 ## [5.3.1](https://github.com/Klaster1/timer-5/compare/v5.3.0...v5.3.1) (2026-12-03)
 
 
