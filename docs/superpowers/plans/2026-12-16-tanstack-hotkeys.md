@@ -74,6 +74,7 @@ After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 - Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
 - Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
 - The help dialog lists the registrations as D6 says, with plain labels until C3.
+- Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and `hasCyrillics` in [string.ts](../../../src/app/utils/string.ts) with the dialog's `withoutCyrillics`.
 
 **Done when:** every C1 test passes; `npm ls mousetrap` finds nothing.
 
