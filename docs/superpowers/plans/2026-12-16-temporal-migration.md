@@ -117,16 +117,19 @@ own start time.
   read 2026-12-16; the tests that already use the page clock,
   [tasks.ts](../../../e2e/fixtures/tasks.ts) and [filters.ts](../../../e2e/fixtures/filters.ts).
 
-## Open questions
+### D9 — The repo runs on the latest stable Node and npm: 26.15.0 and 12.2.3
 
-- **Node 26, a Temporal polyfill, or `Date` on the Node side for tests and scripts?** Today the
-  repo needs Node 22.14 or newer, and CI runs 22.22.3. Node 22 and 24 have no Temporal. Node 26
-  has it, is the current LTS (26.15.0), and is in Angular 22's engine range. With Node 26, CI's
-  one job, the build included, moves to Node 26. C7 and C8 run, and no `Date` stays in `e2e/` or
-  `scripts/`. A Temporal polyfill as a dev dependency gives Node-side test and script code
-  Temporal, with Node 22 kept. With `Date` kept, C7 and C8 go, and Node-side test code keeps it.
-  Code inside `page.evaluate` runs in the browser and moves to Temporal either way. The user
-  answers; C7 and C8 wait on it.
+Node-side test and script code needs Temporal, and Node 22 and 24 lack it. Today the repo needs
+Node 22.14 or newer, and CI runs 22.22.3 with its bundled npm. Node 26.15.0 is the newest
+non-prerelease Node and the current LTS. It has Temporal, Angular 22 accepts it, and it bundles
+npm 11.21.3, so npm 12.2.3 needs its own install step. Versions stay exact pins, as in CI today.
+
+- **Options:** a Temporal polyfill as a dev dependency with Node 22 kept, and `Date` kept in
+  Node-side code, both weighed in chat on 2026-12-16. They lost to the user's choice.
+- **Decided by:** user, 2026-12-16 in chat (the latest stable Node and npm); agent (exact pins).
+- **Rests on:** [package.json](../../../package.json),
+  [cicd.yaml](../../../.github/workflows/cicd.yaml); `fnm list-remote` and `npm view npm`,
+  2026-12-16.
 
 ## Chunks
 
@@ -166,9 +169,9 @@ After C4.
 
 After C3, C4, C5.
 
-### ⬜ C7 — Tests and scripts run on Node 26
+### ⬜ C7 — The repo runs on Node 26 and npm 12
 
-Waits on the open question.
+Per D9. Independent of C1–C6.
 
 ### ⬜ C8 — Node-side test dates use Temporal
 
