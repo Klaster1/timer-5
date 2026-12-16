@@ -41,6 +41,9 @@ inputs and the `datetime-local` form fields. Calendar math converts an instant t
 the system zone at each call. An instant made from a millisecond count truncates it first, as
 `new Date` does today, because a drag-zoom on the chart gives uPlot fractional seconds.
 
+- **Options:** millisecond numbers, as D2 keeps for sessions, weighed in this plan's review on
+  2026-12-16. They lost: an instant can't be invalid, so the `NaN` checks go, and its `toString`
+  gives the URL string (D4).
 - **Decided by:** agent.
 - **Rests on:** [router.ts](../../../src/app/domain/router.ts),
   [tasks-filter.ts](../../../src/app/screen-tasks/tasks-filter/tasks-filter.ts),
