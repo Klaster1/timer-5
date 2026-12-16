@@ -130,16 +130,10 @@ and `devEngines` makes npm require Node 26.15.0 and npm 12.2.3 or newer. The Nod
 
 ## Chunks
 
-### ⏳ C1 — Tests fake time with Playwright's clock
+### ✅ C1 — Tests fake time with Playwright's clock
 
-Per D8. [e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts),
-[e2e/fixtures/webmcp.ts](../../../e2e/fixtures/webmcp.ts) and
-[scripts/generate-screenshots.ts](../../../scripts/generate-screenshots.ts) call the page clock.
-The three time-faking helpers leave [e2e/utils.ts](../../../e2e/utils.ts), and the two
-`afterEach` hooks that restore the time go: each test gets a new page. No app change.
-The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change; in a test
-page, `Temporal.Now` gives the faked time after the time is set and after it moves;
-`npm run generate-screenshots` runs to the end.
+The e2e tests and the screenshot script fake time with `page.clock.setFixedTime`, and `Temporal.Now` follows it.
+Later tests set the time to the test's start time plus the elapsed time; the repo has no time helpers or restore hooks.
 
 ### ⬜ C2 — Current time and unit conversions use Temporal
 
