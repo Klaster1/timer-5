@@ -104,9 +104,10 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 ### D8 — Tests call Playwright's clock directly; our time-faking helpers go
 
 Our helpers replace `Date.now` only, so they stop working once the app reads `Temporal.Now`.
-`page.clock.setFixedTime` fixes both `Date` and `Temporal` in a loaded page, and the page's
-timers keep running, as today. A second call moves the time, so each test adds its delta to its
-own start time.
+`page.clock.setFixedTime` fixes both `Date` and `Temporal` in a loaded page. A second call moves
+the time, so each test adds its delta to its own start time. Timers keep firing in real time, but
+the fake clock also takes over new timers, `performance` and `Intl`; C1's snapshot check covers
+that.
 
 - **Options:** keep the `Date.now` override, weighed while writing this plan, 2026-12-16. It lost
   for the reason above. Keep our helpers as wrappers of the page clock: the user chose direct
