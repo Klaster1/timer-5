@@ -76,7 +76,7 @@ After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 - The help dialog lists the registrations as D6 says, with plain labels until C3.
 - Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and `hasCyrillics` in [string.ts](../../../src/app/utils/string.ts) with the dialog's `withoutCyrillics`.
 
-**Done when:** every C1 test passes; `npm ls mousetrap` finds nothing.
+**Done when:** every test in `general.ts`, `tasks.ts` and `filters.ts` passes, the two help screenshots excepted until C3; F2 in the search field, with a task open, opens no dialog (D4); the build passes with no `mousetrap` in `npm ls`.
 
 ### ⬜ C3 — The help dialog's shortcut labels are approved
 
