@@ -84,17 +84,22 @@ None.
 
 Only `shortcuts.ts` presses Cyrillic keys; `pressRussianKeys`, `dispatchF2` and the Cyrillic `KEY_ALIAS` entries are gone, and `pressLayoutKeys` presses `F2` in `tasks.ts`.
 
-### ⏳ C4 — Coverage is proven complete before any app change
+### ✅ C4 — Coverage is proven complete before any app change
 
-No app change (D7). After C3. This chunk is the gate: C5 starts only when it is ✅.
+Run on `shortcuts.ts` at 74bf3b3, one change at a time; each failed only the tests named. The `?` rename-field race it found is fixed in 74bf3b3.
 
-- List every binding: each constant in [hotkeys.ts](../../../src/app/domain/hotkeys.ts) and `?` from `HotkeyModule.forRoot`, on each layout, plus each field rule in D7.
-- Remove each binding in turn, run `shortcuts.ts`, and record which test fails. Then put it back.
-- Record the table in this chunk when it is done: binding, layout, the failing test. The Russian `ctrl+f` row names D7's exception.
+| Change                                                                                               | Fails                                                                                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remove any `_EN` or `_RU` key of `j`, `k`, `a`, `g t`, `g a`, `g f`, `s`, `m f`, `m a`, `r t`, `d t` | that shortcut's test, on that layout only                                                                                                                                                |
+| Remove `ctrl+f`                                                                                      | both `ctrl+f` tests, on both layouts (Mousetrap fires it for Control+`а`)                                                                                                                |
+| Remove `ctrl+а`                                                                                      | nothing: D7's exception                                                                                                                                                                  |
+| Remove `f2`                                                                                          | the `F2` test, on both layouts                                                                                                                                                           |
+| `disableCheatSheet: true`                                                                            | the `?` test, on both layouts                                                                                                                                                            |
+| `allowIn: ['INPUT']` on `s`, `d t` or rename                                                         | that key's field tests, both fields, both layouts                                                                                                                                        |
+| Search without `allowIn`                                                                             | the `ctrl+f` field test, both layouts                                                                                                                                                    |
+| `?` allowed in fields                                                                                | the rename-field `?` test, 10 of 10 runs; in the search field the typed `?` wins the navigation, so the test guards the typed character, which TanStack's `preventDefault` would swallow |
 
-**Done when:** every binding and field rule has a row with a failing test, or D7's named exception; `git diff` shows no app change.
-
-### ⬜ C5 — The shortcuts run on TanStack Hotkeys
+### ⏳ C5 — The shortcuts run on TanStack Hotkeys
 
 After C4. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
 
