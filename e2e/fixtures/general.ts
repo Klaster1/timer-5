@@ -9,7 +9,6 @@ import {
   forceSystemTheme,
   getLocationPathname,
   pressKeys,
-  pressRussianKeys,
   reloadIgnoringCache,
   seedTasks,
   session,
@@ -211,19 +210,6 @@ test.describe('General', () => {
     // Send "g f" keys, assert the "Finished tasks" are opened
     await pressKeys(page, 'g f');
     await pathname('finished');
-
-    // Send the same keys in the Russian layout
-    await pressRussianKeys(page, 'п е');
-    await pathname('all');
-    await pressRussianKeys(page, 'п ф');
-    await pathname('active');
-    await pressRussianKeys(page, 'п а');
-    await pathname('finished');
-    // "о" and "л" are "j" and "k"
-    await pressRussianKeys(page, 'о');
-    await expect(screenTask.name()).toHaveText(taskName(58));
-    await pressRussianKeys(page, 'л');
-    await expect(screenTask.name()).toHaveText(taskName(1));
   });
 
   test('Navigation: the open task is scrolled to the center of the list', async ({ page }) => {

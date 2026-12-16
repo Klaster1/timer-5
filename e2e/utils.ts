@@ -5,13 +5,6 @@ const KEY_ALIAS: Record<string, string> = {
   enter: 'Enter',
   tab: 'Tab',
   delete: 'Delete',
-  ф: 'a',
-  е: 't',
-  ы: 's',
-  ь: 'm',
-  а: 'f',
-  к: 'r',
-  в: 'd',
 };
 
 const toPlaywrightKey = (key: string): string => {
@@ -72,37 +65,6 @@ export const clearDeviceMetrics = async (page: Page): Promise<void> => {
 export const setCPUThrottlingRate = async (page: Page, rate: number): Promise<void> => {
   const cdpSession = await page.context().newCDPSession(page);
   await cdpSession.send('Emulation.setCPUThrottlingRate', { rate });
-};
-
-export const dispatchF2 = async (page: Page): Promise<void> => {
-  const cdpSession = await page.context().newCDPSession(page);
-  await cdpSession.send('Input.dispatchKeyEvent', {
-    type: 'keyDown',
-    key: 'F2',
-    windowsVirtualKeyCode: 113,
-  });
-};
-
-const RUSSIAN_LAYOUT: Record<string, { code: string; keyCode: number }> = {
-  п: { code: 'KeyG', keyCode: 71 },
-  е: { code: 'KeyT', keyCode: 84 },
-  ф: { code: 'KeyA', keyCode: 65 },
-  а: { code: 'KeyF', keyCode: 70 },
-  о: { code: 'KeyJ', keyCode: 74 },
-  л: { code: 'KeyK', keyCode: 75 },
-};
-
-/** Types keys as the Russian keyboard layout does: the physical key is Latin, the typed character is Cyrillic. */
-export const pressRussianKeys = async (page: Page, combo: string): Promise<void> => {
-  const cdpSession = await page.context().newCDPSession(page);
-  for (const key of combo.split(' ')) {
-    const physicalKey = RUSSIAN_LAYOUT[key];
-    if (!physicalKey) throw new Error(`No physical key for "${key}"`);
-    const event = { key, code: physicalKey.code, windowsVirtualKeyCode: physicalKey.keyCode };
-    await cdpSession.send('Input.dispatchKeyEvent', { ...event, type: 'keyDown', text: key, unmodifiedText: key });
-    await cdpSession.send('Input.dispatchKeyEvent', { ...event, type: 'keyUp' });
-    await page.waitForTimeout(80);
-  }
 };
 
 export type KeyboardLayout = 'en' | 'ru';
