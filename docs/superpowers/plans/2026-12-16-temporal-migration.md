@@ -17,8 +17,8 @@ release.
 The x axis uses uPlot's `time: true`, and uPlot builds tick labels with `Date` inside the library.
 Our code passes it seconds only.
 
-- **Options:** our own x-axis tick logic for days, months and years. It lost: a lot of work for
-  no visible change.
+- **Options:** our own x-axis tick logic for days, months and years, weighed in chat on
+  2026-12-16. It lost: a lot of work for no visible change.
 - **Decided by:** user, 2026-12-16 in chat (switch completely, drop the library and `Date`);
   agent (the uPlot exception).
 - **Rests on:** [timeline-chart-uplot.ts](../../../src/app/screen-tasks/tasks-filter/timeline-chart-uplot.ts)
@@ -26,8 +26,8 @@ Our code passes it seconds only.
 ### D2 — Times stay epoch seconds in storage and epoch milliseconds in the store
 
 Sessions are numbers today: storage keeps epoch seconds and the store keeps epoch milliseconds.
-The user's data holds about 40,000 sessions. Temporal objects
-appear only where code does calendar math, parses, formats or reads the current time.
+The user's data holds about 40,000 sessions (measured 2026-11-19). Temporal objects appear only
+where code does calendar math, parses, formats or reads the current time.
 
 - **Decided by:** agent.
 - **Rests on:** [storage.ts](../../../src/app/domain/storage.ts),
@@ -95,8 +95,8 @@ running session's end stays empty. The helpers pad with `pad2`.
 `chartBars` calls `startOfDay` for every slice of every session today. The edges become one
 Temporal pass, a few thousand days at most, then plain number lookups.
 
-- **Options:** a Temporal call per slice. It lost: 40,000 start-of-day calls take 71 ms with
-  Temporal and 13 ms with `Date` (Chromium 158, 2026-12-16).
+- **Options:** a Temporal call per slice, weighed in chat on 2026-12-16. It lost: 40,000
+  start-of-day calls take 71 ms with Temporal and 13 ms with `Date` (Chromium 158, 2026-12-16).
 - **Decided by:** agent.
 - **Rests on:** [chart.ts](../../../src/app/domain/chart.ts)
 
@@ -105,7 +105,8 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 `mockDate` and `advanceDate` replace `Date.now` only, so they stop working once the app reads
 `Temporal.Now`. `page.clock.setFixedTime` replaces both `Date` and `Temporal` in the page.
 
-- **Options:** keep the `Date.now` override. It lost for the reason above.
+- **Options:** keep the `Date.now` override, weighed while writing this plan, 2026-12-16. It lost
+  for the reason above.
 - **Decided by:** agent.
 - **Rests on:** [e2e/utils.ts](../../../e2e/utils.ts); the clock code in `playwright-core` 1.65,
   read 2026-12-16; the tests that already use the page clock,
@@ -126,9 +127,12 @@ Temporal pass, a few thousand days at most, then plain number lookups.
 
 ### ⬜ C1 — Tests fake time with Playwright's clock
 
-Per D8. `mockDate` and `advanceDate` in [e2e/utils.ts](../../../e2e/utils.ts) and the
-`mockDate` in [generate-screenshots.ts](../../../scripts/generate-screenshots.ts) use the page
-clock. `restoreDate` and its two `afterEach` hooks go: each test gets a new page. No app change.
+Per D8. The time-faking helpers in [e2e/utils.ts](../../../e2e/utils.ts) and
+[scripts/generate-screenshots.ts](../../../scripts/generate-screenshots.ts) use the page clock.
+The restore helper and its two `afterEach` hooks in
+[e2e/fixtures/tasks.ts](../../../e2e/fixtures/tasks.ts) and
+[e2e/fixtures/webmcp.ts](../../../e2e/fixtures/webmcp.ts) go: each test gets a new page. No app
+change.
 The user sees no change. **Done when:** `npm run e2e` passes with no snapshot change; in a test
 page, `Temporal.Now` gives the faked time after the time is set and after it moves.
 
