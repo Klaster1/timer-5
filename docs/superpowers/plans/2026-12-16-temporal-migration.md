@@ -135,15 +135,10 @@ and `devEngines` makes npm require Node 26.15.0 and npm 12.2.3 or newer. The Nod
 The e2e tests and the screenshot script fake time with `page.clock.setFixedTime`, and `Temporal.Now` follows it.
 Later tests set the time to the test's start time plus the elapsed time; the repo has no time helpers or restore hooks.
 
-### ⏳ C2 — Current time and unit conversions use Temporal
+### ✅ C2 — Current time and unit conversions use Temporal
 
-After C1. [date-time.ts](../../../src/app/domain/date-time.ts) gets only the current time and the
-seconds conversions (milliseconds to seconds truncates, and seconds to milliseconds keeps the
-fraction, both as `date-fns` does). Each other helper D3–D6 need lands in the chunk that first
-calls it. `Date.now()` and the seconds conversions in `storage.ts`, `main.ts`, `duration.ts`,
-`state.ts`, `screen-task.ts`, `webmcp-tools.ts`, `chart.ts` and `timeline-chart-uplot.ts` use them.
-The user sees no change.
-**Done when:** `src/` has no `Date.now`, `millisecondsToSeconds` or `secondsToMilliseconds`.
+`date-time.ts` has `nowMilliseconds` (reads `Temporal.Now` at each call), `toSeconds` (truncates) and `toMilliseconds`; `src/` has no `Date.now` or date-fns seconds conversion.
+Later chunks use `nowMilliseconds` for the current time and never cache `Temporal` in a module-level constant, so the test clock applies.
 
 ### ⬜ C3 — Filter, route, chart range and form times are instants
 
