@@ -76,16 +76,11 @@ None.
 
 `e2e/fixtures/shortcuts.ts` runs 8 tests per layout through `pressLayoutKeys` in [utils.ts](../../../e2e/utils.ts); each fails when its binding is removed, except D7's Russian `ctrl+f`. C2 adds its tests to the same spec and table.
 
-### ⏳ C2 — The task shortcuts and field rules have tests
+### ✅ C2 — The task shortcuts and field rules have tests
 
-No app change (D7, D8). After C1: it adds to `shortcuts.ts`.
+`shortcuts.ts` now runs 23 tests per layout, field rules in the search and rename fields included; each shortcut test fails when its binding is removed, and the `s`, `d t` and `F2` field tests fail under `allowIn: ['INPUT']`. `F2` shares one registration with `r t` today, so its `allowIn` check covers all three keys.
 
-- One test per shortcut, on both layouts: `s`, `m f`, `m a`, `r t`, `d t`, and `F2`.
-- The field rules, on both layouts, in the search field and in the "Rename task" dialog's field, with a task open: typing `s`, `d t` and `?` types those characters and starts, deletes and opens nothing; `F2` opens nothing. `ctrl+f` closes the filter panel from the search field.
-
-**Done when:** every test passes on `angular2-hotkeys` on both layouts; each shortcut test fails as C1's do, `F2` when it leaves `KEYS_RENAME`; each field-rule test for `s`, `d t` and `F2` fails when that shortcut gets `allowIn: ['INPUT']`.
-
-### ⬜ C3 — The other specs leave layout checks to the hotkey spec
+### ⏳ C3 — The other specs leave layout checks to the hotkey spec
 
 No app change. After C2.
 
