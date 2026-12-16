@@ -69,7 +69,7 @@ export const setCPUThrottlingRate = async (page: Page, rate: number): Promise<vo
 
 export type KeyboardLayout = 'en' | 'ru';
 
-type PhysicalKey = { code: string; keyCode: number; plain: string; shifted: string };
+type PhysicalKey = { code: string; keyCode: number; plain: string; shifted?: string };
 
 const LATIN_LETTER_KEYS = 'abcdefghijklmnopqrstuvwxyz';
 // The Russian letter on each of the 26 physical letter keys. The other Russian letters sit on punctuation keys.
@@ -82,43 +82,18 @@ const letterKeys = (letterOf: (latin: string) => string): PhysicalKey[] =>
     code: `Key${latin.toUpperCase()}`,
     keyCode: latin.toUpperCase().charCodeAt(0),
     plain: letterOf(latin),
-    shifted: letterOf(latin).toUpperCase(),
   }));
 
-const digitKeys = (shiftedDigits: string): PhysicalKey[] =>
-  [...'0123456789'].map((digit, i) => ({
-    code: `Digit${digit}`,
-    keyCode: 48 + i,
-    plain: digit,
-    shifted: shiftedDigits[i]!,
-  }));
-
+// The layouts hold the keys the shortcut tests press: the letters, and the key that types "?" with Shift
 const LAYOUTS: Record<KeyboardLayout, PhysicalKey[]> = {
-  en: [
-    ...letterKeys((latin) => latin),
-    ...digitKeys(')!@#$%^&*('),
-    { code: 'Slash', keyCode: 191, plain: '/', shifted: '?' },
-  ],
-  ru: [
-    ...letterKeys((latin) => RUSSIAN_LETTERS[latin]!),
-    ...digitKeys(')!"№;%:?*('),
-    { code: 'Slash', keyCode: 191, plain: '.', shifted: ',' },
-  ],
+  en: [...letterKeys((latin) => latin), { code: 'Slash', keyCode: 191, plain: '/', shifted: '?' }],
+  ru: [...letterKeys((latin) => RUSSIAN_LETTERS[latin]!), { code: 'Digit7', keyCode: 55, plain: '7', shifted: '?' }],
 };
 
-type NamedKey = { key: string; code: string; keyCode: number; text?: string };
-
-const NAMED_KEYS: Record<string, NamedKey> = {
-  esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
-  escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
-  enter: { key: 'Enter', code: 'Enter', keyCode: 13, text: '\r' },
-  tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
-  f2: { key: 'F2', code: 'F2', keyCode: 113 },
-};
+const F2 = { key: 'F2', code: 'F2', keyCode: 113 };
 
 const SHIFT = { key: 'Shift', code: 'ShiftLeft', keyCode: 16, mask: 8 } as const;
 const CONTROL = { key: 'Control', code: 'ControlLeft', keyCode: 17, mask: 2 } as const;
-const MODIFIER_KEYS = { shift: SHIFT, ctrl: CONTROL } as const;
 
 type ResolvedKey = {
   key: string;
@@ -130,10 +105,9 @@ type ResolvedKey = {
 };
 
 const resolveKey = (layout: KeyboardLayout, name: string): ResolvedKey => {
-  const named = NAMED_KEYS[name.toLowerCase()];
-  if (named) return { ...named, unmodifiedText: named.text, shift: false };
+  if (name.toLowerCase() === 'f2') return { ...F2, shift: false };
   for (const physical of LAYOUTS[layout]) {
-    const shift = physical.shifted === name && physical.plain !== name;
+    const shift = physical.shifted === name;
     if (physical.plain === name || shift) {
       return {
         key: name,
@@ -150,8 +124,8 @@ const resolveKey = (layout: KeyboardLayout, name: string): ResolvedKey => {
 
 /**
  * Types a combo as the given keyboard layout does: each key carries the layout's real `key`, `code`,
- * `windowsVirtualKeyCode` and typed `text`. Keys are separated by a space, modifiers by `+`: `g t`, `ctrl+f`, `?`.
- * A character that needs Shift on the layout, such as `?`, is typed with Shift held.
+ * `windowsVirtualKeyCode` and typed `text`. Keys are separated by a space: `g t`, `ctrl+f`, `?`, `f2`.
+ * Control is the only modifier to write. A character that needs Shift on the layout, such as `?`, is typed with Shift held.
  * With Control held, a key sends no `text`, as Playwright's keyboard does.
  */
 export const pressLayoutKeys = async (page: Page, layout: KeyboardLayout, combo: string): Promise<void> => {
@@ -162,11 +136,10 @@ export const pressLayoutKeys = async (page: Page, layout: KeyboardLayout, combo:
       const names = chord.split('+');
       const target = resolveKey(layout, names.pop()!);
       const held: (typeof SHIFT | typeof CONTROL)[] = names.map((name) => {
-        const modifier = MODIFIER_KEYS[name.toLowerCase() as keyof typeof MODIFIER_KEYS];
-        if (!modifier) throw new Error(`Unknown modifier "${name}"`);
-        return modifier;
+        if (name.toLowerCase() !== 'ctrl') throw new Error(`Unknown modifier "${name}"`);
+        return CONTROL;
       });
-      if (target.shift && !held.includes(SHIFT)) held.push(SHIFT);
+      if (target.shift) held.push(SHIFT);
 
       let modifiers = 0;
       for (const modifier of held) {

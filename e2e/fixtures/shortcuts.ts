@@ -115,6 +115,8 @@ for (const layout of LAYOUTS) {
 
       await press(page, 'goActive');
       await pathname(page, 'active');
+      // The second key is not "a" on its own
+      await expect(dialogCreateTask.title()).toBeHidden();
     });
 
     test('g f opens finished tasks', async ({ page }) => {
@@ -201,6 +203,8 @@ for (const layout of LAYOUTS) {
 
       await press(page, 'markActive');
       await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'play_circle');
+      // The second key is not "a" on its own
+      await expect(dialogCreateTask.title()).toBeHidden();
     });
 
     test('r t opens the dialog to rename the task', async ({ page }) => {
@@ -233,17 +237,26 @@ for (const layout of LAYOUTS) {
 
     // A shortcut does not fire while a text field has focus. The task "first" is open behind each field, so a
     // shortcut that fired would start, rename or delete it.
+    // Load the help route's chunk once, so that a help a shortcut opens later has nothing to wait for
+    const loadHelpChunk = async () => {
+      await app.buttonHelp().click();
+      await expect(dialogHelp.dialog()).toBeVisible();
+      await dialogHelp.buttonDismiss().click();
+      await expect(dialogHelp.dialog()).toBeHidden();
+    };
+
     const fields = {
       'search field': {
         open: async (page: Page) => {
           await open(page, '/active/first');
+          await loadHelpChunk();
           await screenTasks.buttonToggleFilter().click();
           const input = screenTasks.filter.name.input();
           await input.click();
           return input;
         },
         // The typed text filters the list: clear it to see the tasks again
-        close: async (page: Page) => {
+        close: async () => {
           await screenTasks.filter.name.input().fill('');
         },
       },
@@ -251,11 +264,7 @@ for (const layout of LAYOUTS) {
         // The dialog is for another task than the open one, so a shortcut that fired would change the dialog
         open: async (page: Page) => {
           await open(page, '/active/first');
-          // Load the help route's chunk once, so that a help a shortcut opens later has nothing to wait for
-          await app.buttonHelp().click();
-          await expect(dialogHelp.dialog()).toBeVisible();
-          await dialogHelp.buttonDismiss().click();
-          await expect(dialogHelp.dialog()).toBeHidden();
+          await loadHelpChunk();
           // Rename the middle task from its row, so that a dialog a shortcut opens for the open task shows
           await screenTasks.buttonTaskAction().nth(1).click();
           await menuTaskActions.buttonRename().click();
