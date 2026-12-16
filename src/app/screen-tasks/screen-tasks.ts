@@ -210,9 +210,21 @@ export default class ScreenTasksComponent {
         callback: () => this.routedDialogs.navigate(['tasks', 'create']),
         options: { meta: { name: 'Add task', group: 'General' } },
       },
-      { hotkey: KEYS_NEXT, callback: () => this.openAdjacentTask(1), options: { meta: { name: 'Next/prev task', group: 'Navigation' } } },
-      { hotkey: KEYS_PREV, callback: () => this.openAdjacentTask(-1), options: { meta: { name: 'Next/prev task', group: 'Navigation' } } },
-      { hotkey: KEYS_SEARCH, callback: () => this.toggleFilter(), options: { meta: { name: 'Toggle search', group: 'General' } } },
+      {
+        hotkey: KEYS_NEXT,
+        callback: () => this.openAdjacentTask(1),
+        options: { meta: { name: 'Next/prev task', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_PREV,
+        callback: () => this.openAdjacentTask(-1),
+        options: { meta: { name: 'Next/prev task', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_SEARCH,
+        callback: () => this.toggleFilter(),
+        options: { meta: { name: 'Toggle search', group: 'General' } },
+      },
     ]);
     // Scroll to top when tasks change
     effect(() => {
