@@ -32,10 +32,10 @@ Today [app.ts](../../../src/app/app.ts), [screen-tasks.ts](../../../src/app/scre
 
 ### D4 — Shortcuts keep today's keys
 
-Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser's own find. Help stays `?`. Rename keeps `F2` as an alternate of `R T`. Next and previous task become two registrations, `J` and `K`, in place of one handler that reads `event.key`.
+Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser's own find. Help stays `?`, named "Show / hide this help menu": today `HotkeyModule.forRoot` registers it, so `app.ts` registers it itself, first, in place of the `cheatSheetToggle` subscription. Rename keeps `F2` as an alternate of `R T`. Next and previous task become two registrations, `J` and `K`, in place of one handler that reads `event.key`.
 
 - **Decided by:** agent.
-- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), [key matching](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("`Mod` follows the operating system").
+- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `initCheatSheet` in `angular2-hotkeys` (the `?` registration), [key matching](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("`Mod` follows the operating system").
 
 ### D5 — Callbacks run at once; the `setTimeout` deferral goes
 
@@ -70,7 +70,7 @@ No app change. `master` already presses most shortcuts: `g t`, `g a`, `g f`, `j`
 
 ### ⬜ C2 — The shortcuts run on TanStack Hotkeys
 
-After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`. Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). Remove `HotkeyModule` from [main.ts](../../../src/main.ts). The help dialog lists the registrations as D6 says, with plain labels until C3. **Done when:** every C1 test passes; pressing `a` and `r t` opens a dialog whose field holds no typed letter (D5); `npm ls mousetrap` finds nothing.
+After C1. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`. Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4). The help dialog lists the registrations as D6 says, with plain labels until C3. **Done when:** every C1 test passes; pressing `a` and `r t` opens a dialog whose field holds no typed letter (D5); `npm ls mousetrap` finds nothing.
 
 ### ⬜ C3 — The help dialog's shortcut labels are approved
 
