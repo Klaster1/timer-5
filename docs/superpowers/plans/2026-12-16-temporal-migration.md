@@ -124,14 +124,17 @@ Node-side test and script code needs Temporal, and Node 22 and 24 lack it. Today
 Node 22.14 or newer, and CI runs 22.22.3 with its bundled npm. Node 26.15.0 is the newest
 non-prerelease Node and the current LTS. It has Temporal, Angular 22 accepts it, and it bundles
 npm 11.21.3, so npm 12.2.3 needs its own install step. `engines` in `package.json` becomes
-`>=26.15.0`. Versions stay exact pins, as in CI today.
+`>=26.15.0`. A `.node-version` file pins 26.15.0 for fnm and for CI's `setup-node`
+(`node-version-file`). `devEngines` in `package.json` requires Node 26.15.0 and npm 12.2.3 or
+newer; npm checks it before `install`, `ci` and `run`. CI installs npm 12.2.3 after `setup-node`.
 
 - **Options:** a Temporal polyfill as a dev dependency with Node 22 kept, and `Date` kept in
   Node-side code, both weighed in chat on 2026-12-16. They lost to the user's choice.
-- **Decided by:** user, 2026-12-16 in chat (the latest stable Node and npm); agent (exact pins).
+- **Decided by:** user, 2026-12-16 in chat (the latest stable Node and npm); agent
+  (`.node-version`, `devEngines`, the CI npm step).
 - **Rests on:** [package.json](../../../package.json),
   [cicd.yaml](../../../.github/workflows/cicd.yaml); `fnm list-remote` and `npm view npm`,
-  2026-12-16.
+  2026-12-16; npm's `devEngines` docs.
 
 ## Chunks
 
