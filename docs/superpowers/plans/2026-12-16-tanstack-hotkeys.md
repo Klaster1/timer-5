@@ -39,7 +39,7 @@ Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser'
 
 ### D5 — Callbacks run at once; the `setTimeout` deferral goes
 
-`hotkey()` defers every callback by a tick. [436e343](https://github.com/Klaster1/timer-5/commit/436e34394839a4e16e257b9e70cc10eb79b40391), "Fix key combos leaking into forms", added it: the key that opened a dialog was typed into the dialog's field. That can't happen today: the create and rename dialogs are lazy routes, and `RoutedDialogs` opens them after the route loads, when the key's events are over. TanStack also calls `preventDefault()` on a matched key.
+`hotkey()` defers every callback by a tick. [436e343](https://github.com/Klaster1/timer-5/commit/436e34394839a4e16e257b9e70cc10eb79b40391), "Fix key combos leaking into forms", added it: the key that opened a dialog was typed into the dialog's field. That can't happen today: the create and rename dialogs are lazy routes, and `RoutedDialogs` opens them after the route loads, when the key's events are over. TanStack also calls `preventDefault()` and `stopPropagation()` on a matched key; the app has no window or document key listener that the second would starve.
 
 - **Decided by:** agent.
 - **Rests on:** the `loadComponent` dialog routes in [main.ts](../../../src/main.ts), [routed-dialogs.ts](../../../src/app/providers/routed-dialogs.ts), [sensible defaults](https://github.com/TanStack/hotkeys/blob/main/docs/guides/sensible-defaults.md) ("Browser behavior").
