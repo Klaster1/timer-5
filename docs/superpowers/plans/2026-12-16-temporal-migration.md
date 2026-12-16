@@ -7,6 +7,8 @@ old API can go.
 **Goal.** The app uses Temporal for time. `date-fns` leaves `package.json`, and our code has no
 `Date`. The user sees no change: stored data, URLs, WebMCP output and screenshots stay the same.
 Out of scope: uPlot's internal `Date` (D1), and new tests for days with a daylight-saving change.
+No commit or PR title is `feat`, `fix` or `perf`, since users see no change and those types make a
+release.
 
 ## Decisions
 
