@@ -85,7 +85,13 @@ export class TaskNameSearch {
         // Extended search: the words are ANDed and each allows a typo. An operator makes a word exact: a quote before
         // it (include), "^" before it (starts with), "$" after it (ends with), "!" before it (excludes), "|" between words (either).
         // The list sorts by the score, so the workers skip their own sort.
-        { useExtendedSearch: true, threshold: NAME_FUZZINESS, ignoreLocation: true, shouldSort: false, includeScore: true },
+        {
+          useExtendedSearch: true,
+          threshold: NAME_FUZZINESS,
+          ignoreLocation: true,
+          shouldSort: false,
+          includeScore: true,
+        },
         { numWorkers: WORKERS, workerUrl: new URL('assets/fuse.worker.mjs', document.baseURI) },
       );
     }

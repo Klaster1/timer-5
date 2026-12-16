@@ -8,7 +8,7 @@ import {
   effect,
   inject,
   input,
-  reflectComponentType
+  reflectComponentType,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';

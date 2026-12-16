@@ -18,7 +18,7 @@ jobs:
       # It keeps a release pull request open that bumps the version and writes CHANGELOG.md from the commit titles.
       # Merging that pull request tags the release and publishes it on GitHub.
       - id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         with:
           # The personal access token, not the default one: pushes and releases made with the default token start no
           # workflows, so the merge below would neither tag the release nor deploy.

@@ -95,7 +95,6 @@
 </mat-menu>
 @if (hasAnyTasks()) { @if (dataRange(); as dataRange) { @defer {
 <timeline-chart-uplot
-  [@inOutAnimation]
   [model]="dataRange.model"
   [highlighted]="chartHighlightedTask()"
   [range]="dataRange.range"

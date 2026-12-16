@@ -65,3 +65,13 @@ input[type='search']::-webkit-search-cancel-button {
 input:invalid {
   color: var(--mat-sys-error);
 }
+
+timeline-chart-uplot {
+  animation: chart-fade-in 300ms ease-out;
+}
+
+@keyframes chart-fade-in {
+  from {
+    opacity: 0;
+  }
+}
