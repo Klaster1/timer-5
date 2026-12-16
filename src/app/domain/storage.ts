@@ -1,6 +1,6 @@
 import { makeTaskId, Session, Task, TaskState } from '@app/domain/task';
 import { NormalizedTasks } from '@app/providers/state';
-import { assertNever, isNumber, isTruthy } from '@app/utils/assert';
+import { assertNever, isNumber } from '@app/utils/assert';
 import { Seconds, toMilliseconds, toSeconds } from './date-time';
 
 type AppTasks = NormalizedTasks;
@@ -44,7 +44,7 @@ const fromLegacyGames = (data: LegacyGames): NormalizedTasks => {
         }),
       ),
     }));
-    return Object.fromEntries(tasks.map((task) => [task.id, task] as const));
+    return new Map(tasks.map((task) => [task.id, task]));
   }
 };
 
@@ -101,18 +101,12 @@ const storedSessionToAppSession = (storedSession: StoredSessionV1): Session =>
 
 export const toStoredTasks = (appTasks: AppTasks): LatestStoredTasks => ({
   version: 1,
-  value: Object.keys(appTasks)
-    .map((id) => {
-      const task = appTasks[id];
-      if (!task) return null;
-      return {
-        id,
-        name: task.name,
-        state: appTaskStateToStoredTaskStateV1(task.state),
-        sessions: task.sessions.map(appSessionToStoredSession),
-      };
-    })
-    .filter(isTruthy),
+  value: Array.from(appTasks, ([id, task]) => ({
+    id,
+    name: task.name,
+    state: appTaskStateToStoredTaskStateV1(task.state),
+    sessions: task.sessions.map(appSessionToStoredSession),
+  })),
 });
 
 const fromStoredTasksV1 = (storedTasks: StoredTasksV1): AppTasks => {
@@ -122,7 +116,7 @@ const fromStoredTasksV1 = (storedTasks: StoredTasksV1): AppTasks => {
     state: storedTaskStateToAppTaskStateV1(task.state),
     sessions: task.sessions.map(storedSessionToAppSession),
   }));
-  return Object.fromEntries(tasks.map((task) => [task.id, task] as const));
+  return new Map(tasks.map((task) => [task.id, task]));
 };
 
 // Public

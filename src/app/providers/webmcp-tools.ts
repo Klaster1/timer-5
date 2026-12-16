@@ -87,9 +87,7 @@ const optionalTime = (args: Args, key: string): Milliseconds | undefined => {
 
 const requireTask = (args: Args, store: AppStore): Task => {
   const taskId = requireString(args, 'taskId');
-  const tasks = store.tasks();
-  // Plain-object lookup: ids such as "constructor" would otherwise find Object.prototype members.
-  const task = Object.hasOwn(tasks, taskId) ? tasks[taskId] : undefined;
+  const task = store.tasks().get(taskId);
   if (!task) throw new ToolInputError(`No task with id ${describeValue(taskId)}.`);
   return task;
 };

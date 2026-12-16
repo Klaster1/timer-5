@@ -74,7 +74,7 @@ export default class ScreenTaskComponent {
   private currentTask = computed(() => {
     const taskId = this.taskId();
     if (!taskId) return undefined;
-    const task = this.store.tasks()[taskId];
+    const task = this.store.tasks().get(taskId);
     if (!task) return undefined;
     return filterTaskSessions(task, { from: this.from(), to: this.to() });
   });

@@ -189,9 +189,11 @@ export default class ScreenTasksComponent {
   );
 
   constructor() {
-    // When a search opens, the workers get the names, so the first keystroke does not wait for them
+    // When the filter opens, Fuse loads and gets the names, so the first keystroke does not wait for them. When it closes,
+    // the search workers stop.
     effect(() => {
       if (this.searchOpened()) this.nameSearch.prepare(this.store.allTasks()).catch((error) => console.error(error));
+      else this.nameSearch.release().catch((error) => console.error(error));
     });
     effect((onCleanup) => {
       const text = (this.listSearch.value() ?? '').trim();

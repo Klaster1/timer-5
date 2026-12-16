@@ -25,6 +25,7 @@ const exactNumbers = (text: string): string =>
 export class TaskNameSearch {
   private worker?: FuseWorker<string>;
   private ids: TaskId[] = [];
+  private names: string[] = [];
   private synced?: Task[];
   private lowerNames: string[] = [];
   private lowered?: Task[];
@@ -37,6 +38,19 @@ export class TaskNameSearch {
   /** Gives the workers the names of the tasks, so the first search of a search box does not wait for them. */
   prepare(tasks: Task[]): Promise<void> {
     return this.enqueue(async () => void (await this.sync(tasks)));
+  }
+
+  /** Stops the workers and drops the names: four workers take about 22 MB with 20,000 tasks. The next search starts them again. */
+  release(): Promise<void> {
+    return this.enqueue(async () => {
+      this.worker?.terminate();
+      this.worker = undefined;
+      this.ids = [];
+      this.names = [];
+      this.synced = undefined;
+      this.lowerNames = [];
+      this.lowered = undefined;
+    });
   }
 
   /**
@@ -76,6 +90,14 @@ export class TaskNameSearch {
   private async sync(tasks: Task[]): Promise<FuseWorker<string>> {
     if (this.worker && this.synced === tasks) return this.worker;
     const names = tasks.map((task) => task.name);
+    // Starting or stopping a task changes no name, and a new collection makes every worker build its index again
+    const sameNames =
+      names.length === this.names.length &&
+      tasks.every((task, index) => task.id === this.ids[index] && names[index] === this.names[index]);
+    if (this.worker && sameNames) {
+      this.synced = tasks;
+      return this.worker;
+    }
     if (this.worker) {
       await this.worker.setCollection(names);
     } else {
@@ -96,6 +118,7 @@ export class TaskNameSearch {
       );
     }
     this.ids = tasks.map((task) => task.id);
+    this.names = names;
     this.synced = tasks;
     return this.worker;
   }

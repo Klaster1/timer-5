@@ -4,7 +4,7 @@ import { AppStore } from '@app/providers/state';
 
 export const taskExistsGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
   const store = inject(AppStore);
-  if (store.tasks()[next.params['taskId']]) return true;
+  if (store.tasks().has(next.params['taskId'])) return true;
   // Task is gone — redirect up to the list. Filters live in query params, preserved via `queryParams`;
   // the parent `:state` segment (and any matrix params it carries) is rebuilt from the parent route.
   const router = inject(Router);

@@ -469,11 +469,12 @@ test.describe('Tasks', () => {
       await expect(screenTasks.taskName().nth(2)).toHaveText('Task 3');
 
       // Assert that export works
-      const href = await app.buttonExport().getAttribute('href');
-      expect(href).toBeTruthy();
-      const exportedData = await page.evaluate(async (url) => fetch(url).then((res) => res.json()), href!);
-      expect(exportedData).toEqual(referenceData);
-      // Clicking and checking downloaded file works too, but flakes a lot
+      const [download] = await Promise.all([page.waitForEvent('download'), app.buttonExport().click()]);
+      expect(download.suggestedFilename()).toBe('timer-data.json');
+      // A stream, not download.path(): the docker project's browser runs in a container
+      const chunks: Buffer[] = [];
+      for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+      expect(JSON.parse(Buffer.concat(chunks).toString('utf8'))).toEqual(referenceData);
     } finally {
       await rm(filePath, { force: true }).catch(() => undefined);
     }

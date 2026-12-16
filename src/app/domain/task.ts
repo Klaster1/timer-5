@@ -154,11 +154,12 @@ const filterByTo: Filter = (filter, t) => {
 const sortTasks = (filter: FilterParams, tasks: Task[], nameMatches: NameMatches | undefined): Task[] => {
   const now = filter.to?.epochMilliseconds ?? nowMilliseconds();
   if (filter.durationSort) {
-    return [...tasks].sort((a, b) =>
-      filter.durationSort === 'shortestFirst'
-        ? taskDuration(a)(now) - taskDuration(b)(now)
-        : taskDuration(b)(now) - taskDuration(a)(now),
-    );
+    // A comparator that adds up the sessions does it about 30 times per task: 100 ms with 20,000 tasks
+    const direction = filter.durationSort === 'shortestFirst' ? 1 : -1;
+    return tasks
+      .map((task) => ({ task, duration: taskDuration(task)(now) }))
+      .sort((a, b) => direction * (a.duration - b.duration))
+      .map(({ task }) => task);
   } else if (nameMatches) {
     return [...tasks].sort((a, b) => nameMatches.get(a.id)! - nameMatches.get(b.id)! || compareTasks(a, b));
   } else {
