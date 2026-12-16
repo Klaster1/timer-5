@@ -32,10 +32,10 @@ Today [app.ts](../../../src/app/app.ts), [screen-tasks.ts](../../../src/app/scre
 
 ### D4 — Shortcuts keep today's keys
 
-Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser's own find. Help stays `?`, named "Show / hide this help menu": today `HotkeyModule.forRoot` registers it, so `app.ts` registers it itself, first, in place of the `cheatSheetToggle` subscription. Rename keeps `F2` as an alternate of `R T`. Next and previous task become two registrations, `J` and `K`, in place of one handler that reads `event.key`.
+Search stays `Control+F`, not `Mod+F`, so macOS keeps Command+F for the browser's own find. Help stays `?`, named "Show / hide this help menu": today `HotkeyModule.forRoot` registers it, so `app.ts` registers it itself, first, in place of the `cheatSheetToggle` subscription. Rename keeps `F2` as an alternate of `R T`, with `ignoreInputs: true`: TanStack's default lets function keys fire in a text field, and today no shortcut but search fires there. Search keeps firing in fields, as its `allowIn: ['INPUT']` does today. Next and previous task become two registrations, `J` and `K`, in place of one handler that reads `event.key`.
 
 - **Decided by:** agent.
-- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `initCheatSheet` in `angular2-hotkeys` (the `?` registration), [key matching](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("`Mod` follows the operating system").
+- **Rests on:** [hotkeys.ts](../../../src/app/domain/hotkeys.ts), `initCheatSheet` and `preventIn` in `angular2-hotkeys`, `NON_TYPING_KEY` in TanStack's [`_constants.ts`](https://github.com/TanStack/hotkeys/blob/main/packages/hotkeys/src/_constants.ts), [key matching](https://github.com/TanStack/hotkeys/blob/main/docs/guides/key-matching-and-layouts.md) ("`Mod` follows the operating system").
 
 ### D5 — Callbacks run at once; the `setTimeout` deferral goes
 
