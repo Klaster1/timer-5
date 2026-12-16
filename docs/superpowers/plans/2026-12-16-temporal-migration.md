@@ -21,9 +21,10 @@ Our code passes it seconds only.
   agent (the uPlot exception).
 - **Rests on:** [timeline-chart-uplot.ts](../../../src/app/screen-tasks/tasks-filter/timeline-chart-uplot.ts)
 
-### D2 — Times stay epoch milliseconds in storage and in the store
+### D2 — Times stay epoch seconds in storage and epoch milliseconds in the store
 
-Sessions are numbers today, and the user's data holds about 40,000 of them. Temporal objects
+Sessions are numbers today: storage keeps epoch seconds and the store keeps epoch milliseconds.
+The user's data holds about 40,000 sessions. Temporal objects
 appear only where code does calendar math, parses, formats or reads the current time.
 
 - **Decided by:** agent.
