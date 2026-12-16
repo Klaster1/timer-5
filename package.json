@@ -60,6 +60,18 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=22.14.0"
+    "node": ">=26.15.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.15.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=12.2.3",
+      "onFail": "error"
+    }
   }
 }

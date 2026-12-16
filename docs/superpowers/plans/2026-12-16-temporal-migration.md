@@ -160,9 +160,10 @@ The filter, route, chart range and form times are `Temporal.Instant`; `src/` has
 `date-fns` is gone from `package.json` and the lockfile. The production JavaScript went from
 1,418,577 to 1,383,170 bytes (2026-12-16).
 
-### ⬜ C7 — The repo runs on Node 26 and npm 12
+### ✅ C7 — The repo runs on Node 26 and npm 12
 
-Per D9. Independent of C1–C6.
+`.node-version` pins Node 26.15.0 for fnm and CI, and `devEngines` refuses older Node or npm.
+npm 12 dropped the optional peers `rollup` and nested `chokidar@6` from the lockfile; the build uses neither.
 
 ### ⬜ C8 — Node-side test dates use Temporal
 

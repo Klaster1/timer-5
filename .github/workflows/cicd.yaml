@@ -25,8 +25,11 @@ jobs:
       - name: Adding Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.22.3
+          node-version-file: .node-version
           cache: 'npm'
+
+      - name: Adding npm
+        run: npm install -g npm@12.2.3
 
       - name: Install Dependencies
         run: npm install
