@@ -35,7 +35,8 @@ appear only where code does calendar math, parses, formats or reads the current 
 This covers the filter's `from` and `to`, the chart range (`ScaleRange`), the task screen's route
 inputs and the `datetime-local` form fields. Calendar math converts an instant to a
 `Temporal.ZonedDateTime` in `Temporal.Now.timeZoneId()`, read at each call, as `date-fns` reads
-the system zone at each call.
+the system zone at each call. An instant made from a millisecond count truncates it first, as
+`new Date` does today, because a drag-zoom on the chart gives uPlot fractional seconds.
 
 - **Decided by:** agent.
 - **Rests on:** [router.ts](../../../src/app/domain/router.ts),
@@ -114,7 +115,8 @@ The user sees no change. **Done when:** `npm run e2e` passes with no snapshot ch
 ### ⬜ C2 — Time helpers, current time and unit conversions use Temporal
 
 After C1. [date-time.ts](../../../src/app/domain/date-time.ts) gets the helpers D3–D6 need:
-current time, seconds conversions with `Math.trunc` (as `date-fns` does), zoned time, the start
+current time, seconds conversions (milliseconds to seconds truncates, and seconds to milliseconds
+keeps the fraction, both as `date-fns` does), zoned time, the start
 and end of each calendar unit, the parser and the formatters. `Date.now()` and the seconds
 conversions in `storage.ts`, `main.ts`, `duration.ts`, `state.ts`, `screen-task.ts`,
 `webmcp-tools.ts` and `timeline-chart-uplot.ts` use them. The user sees no change.
