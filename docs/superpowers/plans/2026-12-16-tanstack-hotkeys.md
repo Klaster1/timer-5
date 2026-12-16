@@ -2,7 +2,7 @@
 
 **Issue.** The app's shortcuts run on `angular2-hotkeys`, which was last published in August 2023 and wraps `mousetrap`, which has had no commits in years. Its `HotkeyModule.forRoot` setup is the app's last NgModule-style provider. Every shortcut is bound twice, once per keyboard layout (`g t` and `п е`).
 
-**Goal.** The same shortcuts work as today, on the English and the Russian layout, through `@tanstack/angular-hotkeys`. The help dialog's "Keyboard shortcuts" tab lists them from the live registrations. `angular2-hotkeys` and `mousetrap` leave the dependencies. Out of scope: new shortcuts, remapping, and a setting to turn single-key shortcuts off.
+**Goal.** The same shortcuts work as today, on the English and the Russian layout, through `@tanstack/angular-hotkeys`. The help dialog's "Keyboard shortcuts" tab lists them from the live registrations. `angular2-hotkeys` and `mousetrap` leave the dependencies. One difference is accepted: while a menu such as a task's "⋮" menu has focus, single-key shortcuts like `s` stop firing, because TanStack leaves letters to the menu's type-to-find. Out of scope: new shortcuts, remapping, and a setting to turn single-key shortcuts off.
 
 ## Decisions
 
