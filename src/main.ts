@@ -3,7 +3,6 @@ import {
   APP_INITIALIZER,
   DestroyRef,
   enableProdMode,
-  importProvidersFrom,
   inject,
   isDevMode,
   provideExperimentalWebMcpTools,
@@ -23,7 +22,6 @@ import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
 import { webMcpTools } from '@app/providers/webmcp-tools';
-import { HotkeyModule } from 'angular2-hotkeys';
 import { interval } from 'rxjs';
 import ScreenTaskComponent from './app/screen-task/screen-task';
 import ScreenTasksComponent from './app/screen-tasks/screen-tasks';
@@ -37,7 +35,6 @@ bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
     provideExperimentalWebMcpTools(webMcpTools),
-    importProvidersFrom(HotkeyModule.forRoot({ cheatSheetCloseEsc: false, disableCheatSheet: false })),
     provideRouter(
       [
         { path: '', redirectTo: 'active', pathMatch: 'full' },

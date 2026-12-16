@@ -6,13 +6,13 @@
     </mat-tab>
     <mat-tab label="Keyboard shortcuts">
       <dl>
-        @for (key of keys; track key.description) {
+        @for (row of rows(); track row.name) {
         <dt>
-          @for (formatted of key.formatted | map: withoutCyrillics; track formatted) {
-          <kbd>{{ formatted }}</kbd>
+          @for (keys of row.keys; track keys) {
+          <kbd>{{ keys }}</kbd>
           }
         </dt>
-        <dd>{{ key.description }}</dd>
+        <dd>{{ row.name }}</dd>
         }
       </dl>
     </mat-tab>
