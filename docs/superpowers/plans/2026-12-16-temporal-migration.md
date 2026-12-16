@@ -147,7 +147,14 @@ The user sees no change.
 
 ### ⬜ C3 — Filter, route, chart range and form times are instants
 
-After C2. C3 owns the parser for the route params.
+After C2. Per D3, D4 and D5. The parser lands here, and the route params use it. Files:
+`router.ts`, `utils/date.ts`, `task.ts` (the from and to filters, the end of minute, the sort's
+current time), `chart.ts` (`ScaleRange`), `timeline-chart-uplot.ts` (the range input and output),
+`screen-tasks.ts`, `screen-task.ts`, `button-session-actions.ts`, the `datetime-local` directive,
+`dialog-edit-session.ts`, and `tasks-filter.ts` with its eight presets. One chunk, as the form
+fields, the filter and the route share one type. The user sees no change.
+**Done when:** `src/` has no `new Date` or `instanceof Date`; the filter, edit-session and
+task-screen e2e tests pass unchanged, their `.000Z` URL assertions included.
 
 ### ⬜ C4 — Times format and parse with Temporal
 
