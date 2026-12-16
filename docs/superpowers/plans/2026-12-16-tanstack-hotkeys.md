@@ -72,15 +72,11 @@ None.
 
 ## Chunks
 
-### ⏳ C1 — The list shortcuts have tests on both layouts
+### ✅ C1 — The list shortcuts have tests on both layouts
 
-No app change (D7, D8). Add `e2e/fixtures/shortcuts.ts` with its layout table and loop, and the layout helper in [utils.ts](../../../e2e/utils.ts), built from `pressRussianKeys` with Shift, Control and every letter the table needs.
+`e2e/fixtures/shortcuts.ts` runs 8 tests per layout through `pressLayoutKeys` in [utils.ts](../../../e2e/utils.ts); each fails when its binding is removed, except D7's Russian `ctrl+f`. C2 adds its tests to the same spec and table.
 
-- One test per shortcut, each asserting its effect on screen: `?`, `g t`, `g a`, `g f`, `a`, `ctrl+f`, and `j` and `k`, each with its wrap at the list's end.
-
-**Done when:** every test passes on `angular2-hotkeys` on both layouts; each test fails on the layout whose binding is removed from `hotkeys.ts`, one binding at a time. The exceptions are named in D7: the Russian `ctrl+f` run, and `?`, which fails when `disableCheatSheet` is `true`.
-
-### ⬜ C2 — The task shortcuts and field rules have tests
+### ⏳ C2 — The task shortcuts and field rules have tests
 
 No app change (D7, D8). After C1: it adds to `shortcuts.ts`.
 
