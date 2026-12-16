@@ -153,7 +153,12 @@ task-screen e2e tests pass unchanged, their `.000Z` URL assertions included.
 
 ### ⬜ C4 — Times format and parse with Temporal
 
-After C3.
+After C3. Per D4, D5 and D6. Files: `screen-tasks.ts` and `timeline-chart-uplot.ts` (the
+`format()` calls), `webmcp-tools.ts` (its time output, and the C3 parser for its inputs), and a
+time pipe in `src/app/pipes/` in place of `DatePipe` in `screen-task` and `dialog-split-session`.
+The user sees no change.
+**Done when:** `src/` imports no `format`, `parseISO` or `isValid` from `date-fns`, and no
+`DatePipe`; the WebMCP, task-screen and chart screenshot tests pass unchanged.
 
 ### ⬜ C5 — Chart bars found by binary search
 
