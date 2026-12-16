@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Service, Signal, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Service, Signal, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { nowMilliseconds } from '@app/domain/date-time';
 import { fromStoredTasks, toStoredTasks } from '@app/domain/storage';
@@ -35,6 +35,8 @@ const initialState: AppState = {
   tasks: {},
   theme: { mode: 'auto', variant: 'light' },
 };
+
+const SAVE_TIMEOUT_MS = 1000;
 
 const prefersDarkMode = () => window.matchMedia(`(prefers-color-scheme: dark)`).matches;
 
@@ -100,8 +102,24 @@ export class AppStore {
       const tasksToLoad = fromStoredTasks(parsedTasks);
       this.loadTasks(tasksToLoad);
     }
+    // Saving 20,000 tasks takes about 30 ms. In idle time it does not delay the click that changed them, and the changes
+    // of a busy moment share one save. A hidden page saves at once: the browser may close it without more idle time.
+    let saveScheduled = false;
+    const save = () => {
+      if (!saveScheduled) return;
+      saveScheduled = false;
+      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(untracked(this.tasks))));
+    };
     effect(() => {
-      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(this.tasks())));
+      this.tasks();
+      if (saveScheduled) return;
+      saveScheduled = true;
+      if (document.visibilityState === 'hidden') save();
+      else if ('requestIdleCallback' in window) requestIdleCallback(save, { timeout: SAVE_TIMEOUT_MS });
+      else setTimeout(save); // Safari has no requestIdleCallback
+    });
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save(), {
+      signal: this.destroy.signal,
     });
   }
 
