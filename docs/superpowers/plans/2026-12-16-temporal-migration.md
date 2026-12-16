@@ -127,13 +127,15 @@ npm 11.21.3, so npm 12.2.3 needs its own install step. `engines` in `package.jso
 `>=26.15.0`. A `.node-version` file pins 26.15.0 for fnm and for CI's `setup-node`
 (`node-version-file`). `devEngines` in `package.json` requires Node 26.15.0 and npm 12.2.3 or
 newer; npm checks it before `install`, `ci` and `run`. CI installs npm 12.2.3 after `setup-node`.
+The Node lines in `CLAUDE.md` and `README.md` follow.
 
 - **Options:** a Temporal polyfill as a dev dependency with Node 22 kept, and `Date` kept in
   Node-side code, both weighed in chat on 2026-12-16. They lost to the user's choice.
 - **Decided by:** user, 2026-12-16 in chat (the latest stable Node and npm); agent
   (`.node-version`, `devEngines`, the CI npm step).
 - **Rests on:** [package.json](../../../package.json),
-  [cicd.yaml](../../../.github/workflows/cicd.yaml); `fnm list-remote` and `npm view npm`,
+  [cicd.yaml](../../../.github/workflows/cicd.yaml), [CLAUDE.md](../../../CLAUDE.md),
+  [README.md](../../../README.md); `fnm list-remote` and `npm view npm`,
   2026-12-16; npm's `devEngines` docs.
 
 ## Chunks
