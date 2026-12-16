@@ -99,18 +99,13 @@ Run on `shortcuts.ts` at 74bf3b3, one change at a time; each failed only the tes
 | Search without `allowIn`                                                                             | the `ctrl+f` field test, both layouts                                                                                                                                                    |
 | `?` allowed in fields                                                                                | the rename-field `?` test, 10 of 10 runs; in the search field the typed `?` wins the navigation, so the test guards the typed character, which TanStack's `preventDefault` would swallow |
 
-### ⏳ C5 — The shortcuts run on TanStack Hotkeys
+### ✅ C5 — The shortcuts run on TanStack Hotkeys
 
-After C4. Install `@tanstack/angular-hotkeys` and remove `angular2-hotkeys`.
+Every spec passes unchanged with `--ignore-snapshots`; a normal run fails only on the help screenshots, whose keys now print in capitals. The components register in their constructors, an injection context like a field initializer, because `injectHotkeys` returns nothing to keep.
 
-- Move the registrations in `app.ts`, `screen-tasks.ts` and `screen-task.ts` to `injectHotkeys` with `meta.name` (D2–D5). `screen-tasks.ts` registers in a field initializer: `injectHotkeys` needs an injection context, so the `afterNextRender` and `onDestroy` calls around its hotkeys go. The scroll's `afterNextRender` stays.
-- Remove `HotkeyModule` from [main.ts](../../../src/main.ts) and register `?` in `app.ts` (D4).
-- The help dialog lists the registrations as D6 says, with plain labels until C6.
-- Remove what only the old library or the Cyrillic bindings used: the `mousetrap` entry in `allowedCommonJsDependencies` in [angular.json](../../../angular.json), the `_RU` constants and the `hotkey()` factory in `hotkeys.ts`, and [string.ts](../../../src/app/utils/string.ts), whose only export is `hasCyrillics`, with the dialog's `withoutCyrillics`.
+### 🚫 C6 — The help dialog's shortcut labels are approved
 
-**Done when:** `shortcuts.ts`, `general.ts`, `tasks.ts` and `filters.ts` pass unchanged with `--ignore-snapshots`, so "Hotkey help" runs past its first screenshot; a normal run fails only on the two help screenshots, until C6; the build passes with no `mousetrap` in `npm ls`.
-
-### ⬜ C6 — The help dialog's shortcut labels are approved
+Waits on the user's approval of the new labels: the keys print in capitals and `Ctrl+F` in place of `ctrl + f`; the rows stay the same. On approval, update the two help screenshots on Windows and Linux.
 
 ### ⬜ C7 — Branch review
 
