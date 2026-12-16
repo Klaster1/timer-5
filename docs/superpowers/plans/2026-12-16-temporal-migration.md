@@ -73,13 +73,17 @@ The app shows fixed patterns (`HH:mm`, `M/d`, `yyyy-MM-dd`, `yyyy-MM-dd H:mm`,
 `yyyy-MM-dd HH:mm`). The session tables show an unpadded hour (`H:mm`), the chart legend a padded
 one (`HH:mm`). Temporal has no pattern formatter, and Angular's `DatePipe` takes no Temporal
 values. The pipe gives an empty string for `null` and `undefined`, as `DatePipe` does, so a
-running session's end stays empty.
+running session's end stays empty. The helpers pad with `pad2`.
 
 - **Options:** `Intl.DateTimeFormat`. It lost: locale formats change the text on screen and the
-  screenshots.
+  screenshots. Angular's `DatePipe` and `formatDate`, which take the millisecond numbers as they
+  are, weighed in this plan's review on 2026-12-16. It lost: the user asked to switch to Temporal
+  completely, and Angular formats through `Date`. The five patterns are a few lines, and D1's
+  uPlot exception exists only because its replacement is large.
 - **Decided by:** agent.
 - **Rests on:** [screen-task.html](../../../src/app/screen-task/screen-task.html),
-  [screen-tasks.ts](../../../src/app/screen-tasks/screen-tasks.ts)
+  [screen-tasks.ts](../../../src/app/screen-tasks/screen-tasks.ts),
+  [utils/number.ts](../../../src/app/utils/number.ts)
 
 ### D7 — The chart computes bar edges once and finds bars by binary search
 
