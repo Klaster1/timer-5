@@ -1,6 +1,5 @@
 import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
-import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -30,6 +29,7 @@ import {
   taskDuration,
 } from '@app/domain/task';
 import { MapPipe } from '@app/pipes/map';
+import { SessionTimePipe } from '@app/pipes/session-time';
 import { TaskStateIconPipe } from '@app/pipes/task-state-icon';
 import { RoutedDialogs } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
@@ -52,7 +52,7 @@ import { ButtonSessionActionsComponent } from './button-session-actions/button-s
     MapPipe,
     CdkDrag,
     CdkDropList,
-    DatePipe,
+    SessionTimePipe,
     RouterLink,
     MatIconButton,
     MatFabButton,

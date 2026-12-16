@@ -24,7 +24,7 @@ import { ButtonTaskActionsComponent } from '@app/button-task-actions/button-task
 import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
 import { ChartModel, chartDays, taskColor } from '@app/domain/chart';
-import { formatDurationShort } from '@app/domain/date-time';
+import { formatClockTime, formatDurationShort, formatMonthDay } from '@app/domain/date-time';
 import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH, hotkey } from '@app/domain/hotkeys';
 import { decodeFilterMatrixParams, decodeTaskState } from '@app/domain/router';
 import {
@@ -48,7 +48,6 @@ import type ScreenTaskComponent from '@app/screen-task/screen-task';
 import { TypeSafeCdkVirtualForDirective } from '@app/screen-task/type-safe-virtual-for';
 import { deepEquals } from '@app/utils/assert';
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
-import { format } from 'date-fns/format';
 import { CheckViewportSizeWhenValueChangesDirective } from './checkViewportSizeWhenValueChanges';
 import { EmptyStateComponent } from './empty-state/empty-state';
 import { ScrollToIndexDirective } from './scrollToIndex';
@@ -169,7 +168,7 @@ export default class ScreenTasksComponent {
     const hovered = this.searchOpened() ? this.hoveredBar() : null;
     if (!hovered) return null;
     const when =
-      hovered.size === 'hour' ? `at ${format(hovered.bar.start, 'HH:mm')}` : `on ${format(hovered.bar.start, 'M/d')}`;
+      hovered.size === 'hour' ? `at ${formatClockTime(hovered.bar.start)}` : `on ${formatMonthDay(hovered.bar.start)}`;
     return new Map([...hovered.bar.tasks].map(([id, duration]) => [id, `${formatDurationShort(duration)} ${when}`]));
   });
 

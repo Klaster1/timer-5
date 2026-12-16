@@ -13,6 +13,9 @@ import { Bar, BarSize, ChartModel, ScaleRange, chartBars, splitBar, taskColor } 
 import {
   Milliseconds,
   daysToMilliseconds,
+  formatClockTime,
+  formatDate,
+  formatDateTime,
   formatDurationShort,
   instantFromMilliseconds,
   nowMilliseconds,
@@ -22,7 +25,6 @@ import {
 import { TaskId } from '@app/domain/task';
 import { AppStore } from '@app/providers/state';
 import { isNumber } from '@app/utils/assert';
-import { format } from 'date-fns/format';
 import uPlot, { AlignedData } from 'uplot';
 
 export type HoveredBar = { bar: Bar; size: BarSize };
@@ -378,8 +380,8 @@ export class TimelineChartUplotComponent {
             label: 'Day',
             value: legendValue((bar) =>
               this.view.size === 'hour'
-                ? `${format(bar.start, 'yyyy-MM-dd HH:mm')}–${format(bar.end, 'HH:mm')}`
-                : format(bar.start, 'yyyy-MM-dd'),
+                ? `${formatDateTime(bar.start)}–${formatClockTime(bar.end)}`
+                : formatDate(bar.start),
             ),
           },
           {

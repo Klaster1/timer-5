@@ -1,3 +1,5 @@
+import { pad2 } from '@app/utils/number';
+
 export type Duration = Milliseconds;
 export type Seconds = number;
 export type Milliseconds = number;
@@ -53,6 +55,42 @@ export const parseInstant = (value: string): Temporal.Instant | undefined => {
 
 /** The `toString` form of URLs and form fields: always three fractional digits. */
 export const instantToString = (instant: Temporal.Instant): string => instant.toString({ fractionalSecondDigits: 3 });
+
+const zonedDateTime = (time: Milliseconds): Temporal.ZonedDateTime =>
+  instantFromMilliseconds(time).toZonedDateTimeISO(Temporal.Now.timeZoneId());
+
+const clockTime = (time: Temporal.ZonedDateTime): string => `${pad2(time.hour)}:${pad2(time.minute)}`;
+
+const calendarDate = (time: Temporal.ZonedDateTime): string =>
+  `${time.year.toString().padStart(4, '0')}-${pad2(time.month)}-${pad2(time.day)}`;
+
+/** `09:05`, in the current time zone. */
+export const formatClockTime = (time: Milliseconds): string => clockTime(zonedDateTime(time));
+
+/** `2026-11-18`, in the current time zone. */
+export const formatDate = (time: Milliseconds): string => calendarDate(zonedDateTime(time));
+
+/** `2026-11-18 09:05`, in the current time zone. */
+export const formatDateTime = (time: Milliseconds): string => {
+  const zoned = zonedDateTime(time);
+  return `${calendarDate(zoned)} ${clockTime(zoned)}`;
+};
+
+/** `11/18`: the month and the day without padding, in the current time zone. */
+export const formatMonthDay = (time: Milliseconds): string => {
+  const { month, day } = zonedDateTime(time);
+  return `${month}/${day}`;
+};
+
+/** `2026-11-18 9:05`: the session tables show the hour without padding, in the current time zone. */
+export const formatSessionTime = (time: Milliseconds): string => {
+  const zoned = zonedDateTime(time);
+  return `${calendarDate(zoned)} ${zoned.hour}:${pad2(zoned.minute)}`;
+};
+
+/** An ISO 8601 string with the offset of the current time zone, `2026-11-18T14:00:00.000+02:00`. */
+export const formatIsoWithOffset = (time: Milliseconds): string =>
+  zonedDateTime(time).toString({ fractionalSecondDigits: 3, timeZoneName: 'never' });
 
 export type CalendarUnit = 'day' | 'week' | 'month' | 'year';
 
