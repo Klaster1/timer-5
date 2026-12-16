@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.3](https://github.com/Klaster1/timer-5/compare/v5.3.2...v5.3.3) (2026-12-16)
+
+
+### Miscellaneous Chores
+
+* update CI actions, drop @angular/animations, check formatting and e2e types ([baa03be](https://github.com/Klaster1/timer-5/commit/baa03bef34fd5c8ba2e7d9721184c51d852f4cbe))
+
 ## [5.3.2](https://github.com/Klaster1/timer-5/compare/v5.3.1...v5.3.2) (2026-12-16)
 
 
