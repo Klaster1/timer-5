@@ -1,6 +1,5 @@
 import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
-import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, viewChild } from '@angular/core';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -11,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { ButtonTaskActionsComponent } from '@app/button-task-actions/button-task-actions';
 import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
+import { nowMilliseconds } from '@app/domain/date-time';
 import {
   KEYS_DELETE_TASK,
   KEYS_MARK_ACTIVE,
@@ -29,6 +29,7 @@ import {
   taskDuration,
 } from '@app/domain/task';
 import { MapPipe } from '@app/pipes/map';
+import { SessionTimePipe } from '@app/pipes/session-time';
 import { TaskStateIconPipe } from '@app/pipes/task-state-icon';
 import { RoutedDialogs } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
@@ -51,7 +52,7 @@ import { ButtonSessionActionsComponent } from './button-session-actions/button-s
     MapPipe,
     CdkDrag,
     CdkDropList,
-    DatePipe,
+    SessionTimePipe,
     RouterLink,
     MatIconButton,
     MatFabButton,
@@ -130,9 +131,9 @@ export default class ScreenTaskComponent {
     });
   }
   private start(taskId: string) {
-    this.store.startTask(taskId, Date.now());
+    this.store.startTask(taskId, nowMilliseconds());
   }
   private stop(taskId: string) {
-    this.store.stopTask(taskId, Date.now());
+    this.store.stopTask(taskId, nowMilliseconds());
   }
 }

@@ -41,7 +41,7 @@ export class ScreenTasks {
   }
 
   public buttonTaskAction() {
-    return this.page.locator('screen-tasks').getByTestId('button-task-actions__trigger');
+    return this.page.getByTestId('screen-tasks__task-item').getByTestId('button-task-actions__trigger');
   }
 
   public total() {

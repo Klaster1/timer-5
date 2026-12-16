@@ -14,32 +14,20 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { DatetimeLocalDirective } from '@app/directives/datetime-local';
 import { ChartModel, ScaleRange } from '@app/domain/chart';
+import { calendarPeriod } from '@app/domain/date-time';
 import { FilterMatrixParams, encodeFilterParams } from '@app/domain/router';
 import { TaskId } from '@app/domain/task';
 import { AppStore } from '@app/providers/state';
 import { SearchHelpComponent } from '@app/search-help/search-help';
 import { deepEquals } from '@app/utils/assert';
-import { endOfDay } from 'date-fns/endOfDay';
-import { endOfMonth } from 'date-fns/endOfMonth';
-import { endOfWeek } from 'date-fns/endOfWeek';
-import { endOfYear } from 'date-fns/endOfYear';
-import { startOfDay } from 'date-fns/startOfDay';
-import { startOfMinute } from 'date-fns/startOfMinute';
-import { startOfMonth } from 'date-fns/startOfMonth';
-import { startOfWeek } from 'date-fns/startOfWeek';
-import { startOfYear } from 'date-fns/startOfYear';
-import { subDays } from 'date-fns/subDays';
-import { subMonths } from 'date-fns/subMonths';
-import { subWeeks } from 'date-fns/subWeeks';
-import { subYears } from 'date-fns/subYears';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ButtonResetInputComponent } from '../../directives/button-reset-input';
 import { HoveredBar, TimelineChartUplotComponent } from './timeline-chart-uplot';
 
 interface FilterFormData {
   search: string;
-  from: Date | null;
-  to: Date | null;
+  from: Temporal.Instant | null;
+  to: Temporal.Instant | null;
   durationSort: 'longestFirst' | 'shortestFirst' | null;
 }
 
@@ -83,7 +71,7 @@ export class TasksFilterComponent {
   // Inputs from parent (screen-tasks)
   public readonly chartModel = input<ChartModel | undefined>(undefined);
   public readonly chartHighlightedTask = input<TaskId | undefined>(undefined);
-  public readonly filterRange = input<readonly [Date | null, Date | null] | undefined>(undefined);
+  public readonly filterRange = input<ScaleRange | undefined>(undefined);
   public readonly decodedFilterParams = input<FilterMatrixParams>({});
   public readonly hoveredBarChange = output<HoveredBar | null>();
 
@@ -157,59 +145,27 @@ export class TasksFilterComponent {
     this.filterModel.update((m) => ({ ...m, from: null, to: null }));
   }
   private setToday() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfDay(new Date()),
-      to: startOfMinute(endOfDay(new Date())),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('day') }));
   }
   private setYesterday() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfDay(subDays(new Date(), 1)),
-      to: startOfMinute(endOfDay(subDays(new Date(), 1))),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('day', 1) }));
   }
   private setThisWeek() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfWeek(new Date(), { weekStartsOn: 1 }),
-      to: startOfMinute(endOfWeek(new Date(), { weekStartsOn: 1 })),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('week') }));
   }
   private setPreviousWeek() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfWeek(subWeeks(new Date(), 1), { weekStartsOn: 1 }),
-      to: startOfMinute(endOfWeek(subWeeks(new Date(), 1), { weekStartsOn: 1 })),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('week', 1) }));
   }
   private setThisMonth() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfMonth(new Date()),
-      to: startOfMinute(endOfMonth(new Date())),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('month') }));
   }
   private setPreviousMonth() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfMonth(subMonths(new Date(), 1)),
-      to: startOfMinute(endOfMonth(subMonths(new Date(), 1))),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('month', 1) }));
   }
   private setThisYear() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfYear(new Date()),
-      to: startOfMinute(endOfYear(new Date())),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('year') }));
   }
   private setPreviousYear() {
-    this.filterModel.update((m) => ({
-      ...m,
-      from: startOfYear(subYears(new Date(), 1)),
-      to: startOfMinute(endOfYear(subYears(new Date(), 1))),
-    }));
+    this.filterModel.update((m) => ({ ...m, ...calendarPeriod('year', 1) }));
   }
 }

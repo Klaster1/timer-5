@@ -139,7 +139,11 @@ test.describe('General', () => {
   test('Navigation', async ({ page }) => {
     // Have several screens worth of tasks of all statuses, "Task 59" is the newest
     const states = ['active', 'finished', 'dropped'] as const;
-    const hour = (i: number, h: number) => new Date(Date.UTC(2026, 0, 1 + i, h)).toISOString();
+    const hour = (i: number, h: number) =>
+      Temporal.ZonedDateTime.from({ timeZone: 'UTC', year: 2026, month: 1, day: 1, hour: h })
+        .add({ days: i })
+        .toInstant()
+        .toString({ fractionalSecondDigits: 3 });
     const taskName = (i: number) => `Task ${String(i).padStart(2, '0')}`;
     await seedTasks(
       page,
@@ -223,7 +227,11 @@ test.describe('General', () => {
   });
 
   test('Navigation: the open task is scrolled to the center of the list', async ({ page }) => {
-    const hour = (i: number, h: number) => new Date(Date.UTC(2026, 0, 1 + i, h)).toISOString();
+    const hour = (i: number, h: number) =>
+      Temporal.ZonedDateTime.from({ timeZone: 'UTC', year: 2026, month: 1, day: 1, hour: h })
+        .add({ days: i })
+        .toInstant()
+        .toString({ fractionalSecondDigits: 3 });
     const taskName = (i: number) => `Task ${String(i).padStart(2, '0')}`;
     await seedTasks(
       page,

@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
@@ -15,6 +15,7 @@ import { TemplateContextTypeDirective } from '@app/directives/template-context-t
 import { Milliseconds } from '@app/domain/date-time';
 import { Session, sessionDuration } from '@app/domain/task';
 import { MapPipe } from '@app/pipes/map';
+import { SessionTimePipe } from '@app/pipes/session-time';
 import { AppStore } from '@app/providers/state';
 import { optionalNumber } from '@app/utils/number';
 
@@ -35,7 +36,7 @@ export interface DialogSplitSessionData {
     MatButton,
     MatSlider,
     MatSliderThumb,
-    DatePipe,
+    SessionTimePipe,
     DurationComponent,
     MatTableModule,
     MapPipe,

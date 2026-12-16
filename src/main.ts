@@ -19,12 +19,12 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { SwUpdate, provideServiceWorker } from '@angular/service-worker';
 import { AppComponent } from '@app/app';
+import { toMilliseconds } from '@app/domain/date-time';
 import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
 import { webMcpTools } from '@app/providers/webmcp-tools';
 import { HotkeyModule } from 'angular2-hotkeys';
-import { secondsToMilliseconds } from 'date-fns/secondsToMilliseconds';
 import { interval } from 'rxjs';
 import ScreenTaskComponent from './app/screen-task/screen-task';
 import ScreenTasksComponent from './app/screen-tasks/screen-tasks';
@@ -125,7 +125,7 @@ bootstrapApplication(AppComponent, {
         return () => {
           if (!sw.isEnabled) return;
 
-          interval(secondsToMilliseconds(60))
+          interval(toMilliseconds(60))
             .pipe(takeUntilDestroyed(destroyRef))
             .subscribe(() => sw.checkForUpdate());
           sw.versionUpdates.pipe(takeUntilDestroyed(destroyRef)).subscribe((evt) => {

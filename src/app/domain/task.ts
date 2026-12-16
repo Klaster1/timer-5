@@ -1,8 +1,7 @@
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { deepEquals, isNumber } from '@app/utils/assert';
-import { endOfMinute } from 'date-fns/endOfMinute';
 import { nanoid } from 'nanoid';
-import { DurationFn, Milliseconds } from './date-time';
+import { DurationFn, Milliseconds, endOfMinute, nowMilliseconds } from './date-time';
 import { FilterMatrixParams, RouteFragmentParams } from './router';
 
 export enum TaskState {
@@ -131,8 +130,8 @@ const filterByName = (nameMatches: NameMatches | undefined, t: Nullable<Task>): 
 const filterByFrom: Filter = (filter, t) => {
   if (!t) return t;
   const { from } = filter;
-  if (from instanceof Date && !Number.isNaN(from.valueOf())) {
-    const sessions = t.sessions.filter((s) => s.start >= from.valueOf());
+  if (from) {
+    const sessions = t.sessions.filter((s) => s.start >= from.epochMilliseconds);
     return sessions.length ? { ...t, sessions } : null;
   } else {
     return t;
@@ -141,9 +140,9 @@ const filterByFrom: Filter = (filter, t) => {
 const filterByTo: Filter = (filter, t) => {
   if (!t) return t;
   const { to } = filter;
-  if (to instanceof Date && !Number.isNaN(to.valueOf())) {
+  if (to) {
     // The fields show whole minutes, so To counts to the end of its minute
-    const end = endOfMinute(to).valueOf();
+    const end = endOfMinute(to);
     const sessions = t.sessions.filter((s) => (isNumber(s.end) ? s.end <= end : s.start <= end));
     return sessions.length ? { ...t, sessions } : null;
   } else {
@@ -153,7 +152,7 @@ const filterByTo: Filter = (filter, t) => {
 
 // A duration sort wins over the rank of a name search
 const sortTasks = (filter: FilterParams, tasks: Task[], nameMatches: NameMatches | undefined): Task[] => {
-  const now = (filter.to ?? new Date()).valueOf();
+  const now = filter.to?.epochMilliseconds ?? nowMilliseconds();
   if (filter.durationSort) {
     return [...tasks].sort((a, b) =>
       filter.durationSort === 'shortestFirst'

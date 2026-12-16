@@ -1,13 +1,12 @@
-import { isValid } from 'date-fns/isValid';
-import { parseISO } from 'date-fns/parseISO';
+import { instantToString, parseInstant } from './date-time';
 import { RouteTaskState, TaskId, TaskState } from './task';
 
 type EncodedParams<T> = Partial<Record<keyof T, string>>;
 
 export type FilterMatrixParams = Partial<{
   search: string;
-  from: Date;
-  to: Date;
+  from: Temporal.Instant;
+  to: Temporal.Instant;
   durationSort: 'longestFirst' | 'shortestFirst';
 }>;
 export type RouteFragmentParams = Partial<{ taskId: TaskId; state: RouteTaskState }>;
@@ -19,12 +18,12 @@ export const decodeFilterMatrixParams: Decoder<FilterMatrixParams> = (value) => 
   const result = {} as FilterMatrixParams;
   if (value.search) result.search = decodeURIComponent(value.search);
   if (value.from) {
-    const parsedFrom = parseISO(decodeURIComponent(value.from));
-    if (isValid(parsedFrom)) result.from = parsedFrom;
+    const parsedFrom = parseInstant(decodeURIComponent(value.from));
+    if (parsedFrom) result.from = parsedFrom;
   }
   if (value.to) {
-    const parsedTo = parseISO(decodeURIComponent(value.to));
-    if (isValid(parsedTo)) result.to = parsedTo;
+    const parsedTo = parseInstant(decodeURIComponent(value.to));
+    if (parsedTo) result.to = parsedTo;
   }
   if (value.durationSort === 'longestFirst' || value.durationSort === 'shortestFirst')
     result.durationSort = value.durationSort;
@@ -49,8 +48,8 @@ export const decodeRouteParams: Decoder<RouteFragmentParams> = (value) => {
 export const encodeFilterParams: Encoder<FilterMatrixParams> = (value) => {
   const result = {} as Record<string, string>;
   if (value.search) result.search = encodeURIComponent(value.search);
-  if (value.from) result.from = encodeURIComponent(value.from.toISOString());
-  if (value.to) result.to = encodeURIComponent(value.to?.toISOString());
+  if (value.from) result.from = encodeURIComponent(instantToString(value.from));
+  if (value.to) result.to = encodeURIComponent(instantToString(value.to));
   if (value.durationSort) result.durationSort = value.durationSort;
   return result;
 };

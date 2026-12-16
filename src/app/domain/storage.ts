@@ -1,9 +1,7 @@
 import { makeTaskId, Session, Task, TaskState } from '@app/domain/task';
 import { NormalizedTasks } from '@app/providers/state';
 import { assertNever, isNumber, isTruthy } from '@app/utils/assert';
-import { millisecondsToSeconds } from 'date-fns/millisecondsToSeconds';
-import { secondsToMilliseconds } from 'date-fns/secondsToMilliseconds';
-import { Seconds } from './date-time';
+import { Seconds, toMilliseconds, toSeconds } from './date-time';
 
 type AppTasks = NormalizedTasks;
 type StoredTasks = LegacyGames | StoredTasksV1;
@@ -93,13 +91,13 @@ const storedTaskStateToAppTaskStateV1 = (state: StoredTaskStateV1): TaskState =>
 };
 
 const appSessionToStoredSession = (session: Session): StoredSessionV1 => [
-  millisecondsToSeconds(session.start),
-  isNumber(session.end) ? millisecondsToSeconds(session.end) : null,
+  toSeconds(session.start),
+  isNumber(session.end) ? toSeconds(session.end) : null,
 ];
 const storedSessionToAppSession = (storedSession: StoredSessionV1): Session =>
   storedSession[1] === null
-    ? { start: secondsToMilliseconds(storedSession[0]) }
-    : { start: secondsToMilliseconds(storedSession[0]), end: secondsToMilliseconds(storedSession[1]) };
+    ? { start: toMilliseconds(storedSession[0]) }
+    : { start: toMilliseconds(storedSession[0]), end: toMilliseconds(storedSession[1]) };
 
 export const toStoredTasks = (appTasks: AppTasks): LatestStoredTasks => ({
   version: 1,

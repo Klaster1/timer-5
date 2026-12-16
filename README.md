@@ -18,7 +18,11 @@ Originally created back in 2011 to track my time spent on video games, it eventu
 
 # Development
 
-You will need Node.js 22 or newer.
+You will need Node.js 26.15 and npm 12.2.3 or newer. Node.js 26.15 comes with npm 11, so install npm 12 once:
+
+```sh
+npm install -g npm@12.2.3
+```
 
 ## Running the app for development locally
 

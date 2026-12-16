@@ -54,18 +54,14 @@ const pressCombo = async (page: Page, combo: string): Promise<void> => {
   }
 };
 
-const mockDate = async (page: Page, dateString: string): Promise<void> => {
-  const timestamp = new Date(dateString).valueOf();
-  await page.evaluate((ts: number) => {
-    Date.now = () => ts;
-  }, timestamp);
-};
-
 const ensureTestData = async (): Promise<void> => {
   if (existsSync(SCREENSHOT_DATA_FILE)) return;
   const data = await fetch(TEST_DATA_URL).then((res) => res.text());
   await writeFile(SCREENSHOT_DATA_FILE, data, { encoding: 'utf-8' });
 };
+
+const localMilliseconds = (value: string): number =>
+  Temporal.PlainDateTime.from(value).toZonedDateTime(Temporal.Now.timeZoneId()).epochMilliseconds;
 
 const importDataAndPrepare = async (page: Page): Promise<void> => {
   await page.goto('/');
@@ -73,9 +69,9 @@ const importDataAndPrepare = async (page: Page): Promise<void> => {
   await page.locator('[data-e2e="navigation__button-import-export"]').click();
   await page.locator('[data-e2e="navigation__input-import"]').setInputFiles(SCREENSHOT_DATA_FILE);
 
-  await mockDate(page, '2024-07-13T13:41:05');
+  await page.clock.setFixedTime(localMilliseconds('2024-07-13T13:41:05'));
   await pressCombo(page, 'g t j s');
-  await mockDate(page, '2024-07-13T15:33:44');
+  await page.clock.setFixedTime(localMilliseconds('2024-07-13T15:33:44'));
   await pressCombo(page, 'esc');
   // The filter panel shows the chart, with the open task in its colour
   await page.locator('[data-e2e="screen-tasks__button-toggle-filter"]').click();

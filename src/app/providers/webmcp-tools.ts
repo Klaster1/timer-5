@@ -1,5 +1,5 @@
 import { inject, WebMcpToolDescriptor } from '@angular/core';
-import { Milliseconds } from '@app/domain/date-time';
+import { formatIsoWithOffset, Milliseconds, nowMilliseconds, parseInstant } from '@app/domain/date-time';
 import {
   filterTasks,
   getSessionId,
@@ -13,9 +13,6 @@ import {
 import { AppStore } from '@app/providers/state';
 import { TaskNameSearch } from '@app/providers/task-name-search';
 import { isNumber } from '@app/utils/assert';
-import { format } from 'date-fns/format';
-import { isValid } from 'date-fns/isValid';
-import { parseISO } from 'date-fns/parseISO';
 
 type Args = Record<string, unknown>;
 type Handler = (args: Args, store: AppStore, now: Milliseconds) => unknown | Promise<unknown>;
@@ -30,7 +27,7 @@ const TIME_INPUT_NOTE =
   'or a date ("2026-11-05", local midnight).';
 const SESSION_NOTE = 'Sessions are numbered from 0, in the order get_task lists them.';
 
-const toIso = (time: Milliseconds): string => format(time, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx");
+const toIso = (time: Milliseconds): string => formatIsoWithOffset(time);
 const toIsoOrNull = (time: Milliseconds | undefined): string | null => (isNumber(time) ? toIso(time) : null);
 
 const describeValue = (value: unknown): string => JSON.stringify(value) ?? String(value);
@@ -76,11 +73,11 @@ const optionalChoice = <const Choice extends string>(
 };
 
 const parseTime = (key: string, value: unknown): Milliseconds => {
-  const date = typeof value === 'string' ? parseISO(value) : undefined;
-  if (!date || !isValid(date)) {
+  const instant = typeof value === 'string' ? parseInstant(value) : undefined;
+  if (!instant) {
     throw new ToolInputError(`Input "${key}" must be an ISO 8601 date or date-time, got ${describeValue(value)}.`);
   }
-  return date.valueOf();
+  return instant.epochMilliseconds;
 };
 const requireTime = (args: Args, key: string): Milliseconds => parseTime(key, args[key]);
 const optionalTime = (args: Args, key: string): Milliseconds | undefined => {
@@ -127,7 +124,7 @@ const defineTool = (
   execute: async (args) => {
     const store = inject(AppStore); // Before the first await: `inject` needs the injection context
     try {
-      return JSON.stringify(await handler(args ?? {}, store, Date.now()));
+      return JSON.stringify(await handler(args ?? {}, store, nowMilliseconds()));
     } catch (error) {
       if (error instanceof ToolInputError) return JSON.stringify({ error: error.message });
       throw error;

@@ -6,6 +6,7 @@ import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/f
 import { MatInput } from '@angular/material/input';
 import { ButtonResetInputComponent } from '@app/directives/button-reset-input';
 import { DatetimeLocalDirective } from '@app/directives/datetime-local';
+import { instantFromMilliseconds } from '@app/domain/date-time';
 import { AppStore } from '@app/providers/state';
 import { optionalNumber } from '@app/utils/number';
 
@@ -43,11 +44,11 @@ export default class DialogEditSessionComponent {
     return this.state.tasks()[taskId]?.sessions[idx];
   });
 
-  private sessionModel = linkedSignal<{ start: Date | null; end: Date | null }>(() => {
+  private sessionModel = linkedSignal<{ start: Temporal.Instant | null; end: Temporal.Instant | null }>(() => {
     const session = this.session();
     return {
-      start: session?.start != null ? new Date(session.start) : null,
-      end: session?.end != null ? new Date(session.end) : null,
+      start: session?.start != null ? instantFromMilliseconds(session.start) : null,
+      end: session?.end != null ? instantFromMilliseconds(session.end) : null,
     };
   });
   private form = signalForm(this.sessionModel, (schema) => {
@@ -58,10 +59,10 @@ export default class DialogEditSessionComponent {
     const taskId = this.taskId();
     const idx = this.sessionIndex();
     const { start, end } = this.sessionModel();
-    if (this.form.start().valid() && start instanceof Date && taskId && idx !== undefined) {
+    if (this.form.start().valid() && start && taskId && idx !== undefined) {
       this.state.editSession(taskId, idx, {
-        start: start.valueOf(),
-        end: end instanceof Date ? end.valueOf() : undefined,
+        start: start.epochMilliseconds,
+        end: end?.epochMilliseconds,
       });
     }
   }

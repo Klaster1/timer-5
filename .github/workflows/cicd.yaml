@@ -25,8 +25,19 @@ jobs:
       - name: Adding Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.22.3
-          cache: 'npm'
+          node-version-file: .node-version
+
+      - name: Adding npm
+        run: npm install -g npm@12.2.3
+
+      # setup-node's own npm cache runs the bundled npm 11 in the repo, which devEngines refuses.
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
 
       - name: Install Dependencies
         run: npm install

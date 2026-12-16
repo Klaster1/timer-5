@@ -39,7 +39,6 @@
     "@angular/router": "^22.3.0",
     "@angular/service-worker": "^22.3.0",
     "angular2-hotkeys": "^16.0.1",
-    "date-fns": "^4.4.0",
     "fuse.js": "^7.5.0",
     "immer": "^11.1.8",
     "nanoid": "^5.1.11",
@@ -61,6 +60,18 @@
     "typescript": "^6.0.3"
   },
   "engines": {
-    "node": ">=22.14.0"
+    "node": ">=26.15.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.15.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=12.2.3",
+      "onFail": "error"
+    }
   }
 }

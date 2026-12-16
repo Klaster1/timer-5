@@ -82,31 +82,6 @@ export const dispatchF2 = async (page: Page): Promise<void> => {
   });
 };
 
-export const mockDate = async (page: Page, date: Date): Promise<void> => {
-  const timestamp = date.valueOf();
-  await page.evaluate((ts) => {
-    Date.now = () => ts;
-  }, timestamp);
-};
-
-export const advanceDate = async (page: Page, ms: number): Promise<void> => {
-  await page.evaluate((delta) => {
-    const oldNow = Date.now();
-    Date.now = () => oldNow + delta;
-  }, ms);
-};
-
-export const restoreDate = async (page: Page): Promise<void> => {
-  await page.evaluate(() => {
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    document.body.appendChild(iframe);
-    const originalDateNow = (iframe.contentWindow as unknown as typeof globalThis).Date.now;
-    document.body.removeChild(iframe);
-    Date.now = originalDateNow;
-  });
-};
-
 const RUSSIAN_LAYOUT: Record<string, { code: string; keyCode: number }> = {
   п: { code: 'KeyG', keyCode: 71 },
   е: { code: 'KeyT', keyCode: 84 },
@@ -172,8 +147,15 @@ export const seedTasks = async (page: Page, tasks: readonly SeedTask[]): Promise
   );
 };
 
+/** The epoch milliseconds of an ISO string with an offset or `Z`. */
+export const instantMilliseconds = (value: string): number => Temporal.Instant.from(value).epochMilliseconds;
+
+/** The epoch milliseconds of a string with no offset, read in the runner's time zone. */
+export const localMilliseconds = (value: string): number =>
+  Temporal.PlainDateTime.from(value).toZonedDateTime(Temporal.Now.timeZoneId()).epochMilliseconds;
+
 /** A session from ISO timestamps. */
 export const session = (start: string, end: string | null): readonly [number, number | null] => [
-  Date.parse(start),
-  end === null ? null : Date.parse(end),
+  instantMilliseconds(start),
+  end === null ? null : instantMilliseconds(end),
 ];

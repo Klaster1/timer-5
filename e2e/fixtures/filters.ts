@@ -5,6 +5,7 @@ import { ScreenTasks } from '../page-objects/screen-tasks';
 import {
   getFilterParams,
   getLocationSearch,
+  instantMilliseconds,
   pressCombo,
   reloadIgnoringCache,
   seedTasks,
@@ -62,29 +63,19 @@ test.describe('Filters', () => {
   });
 
   test('Date range: yesterday excludes running tasks started today', async ({ page }) => {
-    const now = new Date();
+    const now = Temporal.Now.zonedDateTimeISO();
+    const startOfToday = now.startOfDay();
+    const yesterdayStart = startOfToday.subtract({ days: 1 });
+    const yesterdayEnd = yesterdayStart.with({ hour: 23, minute: 59, second: 59, millisecond: 999 });
+    const yesterdaySessionStart = yesterdayStart.with({ hour: 10 });
+    const yesterdaySessionEnd = yesterdayStart.with({ hour: 11 });
 
-    const startOfToday = new Date(now);
-    startOfToday.setHours(0, 0, 0, 0);
-
-    const yesterdayStart = new Date(startOfToday);
-    yesterdayStart.setDate(yesterdayStart.getDate() - 1);
-
-    const yesterdayEnd = new Date(yesterdayStart);
-    yesterdayEnd.setHours(23, 59, 59, 999);
-
-    const yesterdaySessionStart = new Date(yesterdayStart);
-    yesterdaySessionStart.setHours(10, 0, 0, 0);
-
-    const yesterdaySessionEnd = new Date(yesterdayStart);
-    yesterdaySessionEnd.setHours(11, 0, 0, 0);
-
-    let todayRunningStart = new Date(now.getTime() - 60 * 1000);
-    if (todayRunningStart < startOfToday) {
-      todayRunningStart = new Date(startOfToday.getTime() + 1000);
+    let todayRunningStart = now.epochMilliseconds - 60 * 1000;
+    if (todayRunningStart < startOfToday.epochMilliseconds) {
+      todayRunningStart = startOfToday.epochMilliseconds + 1000;
     }
-    if (todayRunningStart > now) {
-      todayRunningStart = new Date(now.getTime() - 1000);
+    if (todayRunningStart > now.epochMilliseconds) {
+      todayRunningStart = now.epochMilliseconds - 1000;
     }
 
     const toSec = (ms: number) => Math.floor(ms / 1000);
@@ -98,20 +89,20 @@ test.describe('Filters', () => {
             id: 'y1',
             name: 'YESTERDAY TASK',
             state: 0,
-            sessions: [[toSec(yesterdaySessionStart.valueOf()), toSec(yesterdaySessionEnd.valueOf())]],
+            sessions: [[toSec(yesterdaySessionStart.epochMilliseconds), toSec(yesterdaySessionEnd.epochMilliseconds)]],
           },
           {
             id: 't1',
             name: 'TODAY RUNNING TASK',
             state: 0,
-            sessions: [[toSec(todayRunningStart.valueOf()), null]],
+            sessions: [[toSec(todayRunningStart), null]],
           },
         ],
       }),
     );
 
-    const from = encodeURIComponent(yesterdayStart.toISOString());
-    const to = encodeURIComponent(yesterdayEnd.toISOString());
+    const from = encodeURIComponent(yesterdayStart.toInstant().toString({ fractionalSecondDigits: 3 }));
+    const to = encodeURIComponent(yesterdayEnd.toInstant().toString({ fractionalSecondDigits: 3 }));
 
     await page.goto(`/active?from=${from}&to=${to}`);
 
@@ -132,17 +123,15 @@ test.describe('Filters', () => {
   });
 
   // Wednesday, a fixed point in time so the presets and the chart are deterministic. The tests run in UTC.
-  const NOW = new Date('2026-11-18T12:00:00.000Z');
+  const NOW = instantMilliseconds('2026-11-18T12:00:00.000Z');
 
   const filterTasksByRange = <T extends { sessions: readonly (readonly [number, number | null])[] }>(
     tasks: T[],
-    from: Date | null,
-    to: Date | null,
+    from: number | null,
+    to: number | null,
   ) =>
     tasks.filter((task) =>
-      task.sessions.some(
-        ([start, end]) => (!from || start >= from.valueOf()) && (!to || (end ?? start) <= to.valueOf()),
-      ),
+      task.sessions.some(([start, end]) => (!from || start >= from) && (!to || (end ?? start) <= to)),
     );
 
   test('Duration', async ({ page }) => {
@@ -412,7 +401,11 @@ test.describe('Filters', () => {
     const newestFirst = [...days].reverse();
     const expectedNames = async (page: Page) => {
       const { from, to } = await getFilterParams(page);
-      return filterTasksByRange(newestFirst, from ? new Date(from) : null, to ? new Date(to) : null).map((t) => t.name);
+      return filterTasksByRange(
+        newestFirst,
+        from ? instantMilliseconds(from) : null,
+        to ? instantMilliseconds(to) : null,
+      ).map((t) => t.name);
     };
 
     test.beforeEach(async ({ page }) => {
@@ -778,7 +771,7 @@ test.describe('Filters', () => {
       await page.goto('/all');
       await screenTasks.buttonToggleFilter().click();
       await expect(screenTasks.filter.name.input()).toBeVisible();
-      await page.clock.pauseAt(Date.now() + 60_000);
+      await page.clock.pauseAt(Temporal.Now.instant().epochMilliseconds + 60_000);
       const stepUntil = async (done: () => Promise<boolean>) => {
         for (let step = 0; step < 100; step++) {
           if (await done()) return;

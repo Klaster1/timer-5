@@ -1,9 +1,8 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, ElementRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { DurationFn } from '@app/domain/date-time';
+import { DurationFn, nowMilliseconds, toMilliseconds } from '@app/domain/date-time';
 import { pad2 } from '@app/utils/number';
-import { secondsToMilliseconds } from 'date-fns';
 import { combineLatest, interval, map, shareReplay, startWith } from 'rxjs';
 
 enum DimMode {
@@ -23,9 +22,9 @@ enum Unit {
   Seconds = 's',
 }
 
-const EVERY_SECOND_INTERVAL = interval(secondsToMilliseconds(1)).pipe(
+const EVERY_SECOND_INTERVAL = interval(toMilliseconds(1)).pipe(
   startWith(0),
-  map(() => Date.now()),
+  map(() => nowMilliseconds()),
   shareReplay({ refCount: true, bufferSize: 1 }),
 );
 
