@@ -7,10 +7,10 @@ import { MatDrawer, MatDrawerContainer, MatDrawerContent } from '@angular/materi
 import { MatTooltip } from '@angular/material/tooltip';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { HotkeysService } from 'angular2-hotkeys';
+import { injectHotkeys } from '@tanstack/angular-hotkeys';
 import { ButtonThemeSwitcherComponent } from './button-theme-switcher/button-theme-switcher';
 import type { HelpTab } from './dialog-help/dialog-help';
-import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, hotkey } from './domain/hotkeys';
+import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, KEYS_HELP } from './domain/hotkeys';
 import { toStoredTasks } from './domain/storage';
 import { TaskState } from './domain/task';
 import { TaskStateIconPipe } from './pipes/task-state-icon';
@@ -44,11 +44,9 @@ import { AppStore } from './providers/state';
   ],
 })
 export class AppComponent {
-  private keys = inject<HotkeysService>(HotkeysService);
   private router = inject<Router>(Router);
   private importExport = inject<ImportExportService>(ImportExportService);
   private favicon = inject<FaviconService>(FaviconService);
-  private hotkeysService = inject<HotkeysService>(HotkeysService);
   private destroyRef = inject(DestroyRef);
   private store = inject(AppStore);
   private sanitizer = inject(DomSanitizer);
@@ -65,17 +63,27 @@ export class AppComponent {
   private taskState = TaskState;
 
   constructor() {
-    this.hotkeysService.cheatSheetToggle.subscribe(() => {
-      this.routedDialogs.navigate(['help', 'hotkeys' satisfies HelpTab]);
-    });
-    this.keys.add([
-      hotkey(KEYS_GO_ALL, 'Go to all tasks', () => this.router.navigate(['all'], { queryParamsHandling: 'merge' })),
-      hotkey(KEYS_GO_ACTIVE, 'Go to active tasks', () =>
-        this.router.navigate([TaskState.active], { queryParamsHandling: 'merge' }),
-      ),
-      hotkey(KEYS_GO_FINISHED, 'Go to finished tasks', () =>
-        this.router.navigate([TaskState.finished], { queryParamsHandling: 'merge' }),
-      ),
+    injectHotkeys([
+      {
+        hotkey: KEYS_HELP,
+        callback: () => this.routedDialogs.navigate(['help', 'hotkeys' satisfies HelpTab]),
+        options: { meta: { name: 'Show / hide this help menu', group: 'General' } },
+      },
+      {
+        hotkey: KEYS_GO_ALL,
+        callback: () => this.router.navigate(['all'], { queryParamsHandling: 'merge' }),
+        options: { meta: { name: 'Go to all tasks', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_GO_ACTIVE,
+        callback: () => this.router.navigate([TaskState.active], { queryParamsHandling: 'merge' }),
+        options: { meta: { name: 'Go to active tasks', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_GO_FINISHED,
+        callback: () => this.router.navigate([TaskState.finished], { queryParamsHandling: 'merge' }),
+        options: { meta: { name: 'Go to finished tasks', group: 'Navigation' } },
+      },
     ]);
     effect(() => {
       const anyTaskActive = this.store.isAnyTaskActive();

@@ -2,7 +2,6 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import {
   Component,
-  DestroyRef,
   Injector,
   TrackByFunction,
   afterNextRender,
@@ -25,7 +24,7 @@ import { DurationComponent } from '@app/directives/duration';
 import { ToolbarWidthSyncDirective } from '@app/directives/toolbar-width-sync';
 import { ChartModel, chartDays, taskColor } from '@app/domain/chart';
 import { formatClockTime, formatDurationShort, formatMonthDay } from '@app/domain/date-time';
-import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH, hotkey } from '@app/domain/hotkeys';
+import { KEYS_ADD, KEYS_NEXT, KEYS_PREV, KEYS_SEARCH } from '@app/domain/hotkeys';
 import { decodeFilterMatrixParams, decodeTaskState } from '@app/domain/router';
 import {
   NameMatches,
@@ -47,7 +46,7 @@ import { TaskNameSearch } from '@app/providers/task-name-search';
 import type ScreenTaskComponent from '@app/screen-task/screen-task';
 import { TypeSafeCdkVirtualForDirective } from '@app/screen-task/type-safe-virtual-for';
 import { deepEquals } from '@app/utils/assert';
-import { Hotkey, HotkeysService } from 'angular2-hotkeys';
+import { injectHotkeys } from '@tanstack/angular-hotkeys';
 import { CheckViewportSizeWhenValueChangesDirective } from './checkViewportSizeWhenValueChanges';
 import { EmptyStateComponent } from './empty-state/empty-state';
 import { ScrollToIndexDirective } from './scrollToIndex';
@@ -96,10 +95,8 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 export default class ScreenTasksComponent {
   private store = inject(AppStore);
   private nameSearch = inject(TaskNameSearch);
-  private keys = inject(HotkeysService);
   private router = inject(Router);
   private routedDialogs = inject(RoutedDialogs);
-  private destroyRef = inject(DestroyRef);
   public viewport = viewChild(CdkVirtualScrollViewport);
   private injector = inject(Injector);
 
@@ -207,12 +204,28 @@ export default class ScreenTasksComponent {
         (error) => console.error(error),
       );
     });
-    afterNextRender(() => {
-      this.keys.add(this.hotkeys);
-    });
-    this.destroyRef.onDestroy(() => {
-      this.keys.remove(this.hotkeys);
-    });
+    injectHotkeys([
+      {
+        hotkey: KEYS_ADD,
+        callback: () => this.routedDialogs.navigate(['tasks', 'create']),
+        options: { meta: { name: 'Add task', group: 'General' } },
+      },
+      {
+        hotkey: KEYS_NEXT,
+        callback: () => this.openAdjacentTask(1),
+        options: { meta: { name: 'Next/prev task', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_PREV,
+        callback: () => this.openAdjacentTask(-1),
+        options: { meta: { name: 'Next/prev task', group: 'Navigation' } },
+      },
+      {
+        hotkey: KEYS_SEARCH,
+        callback: () => this.toggleFilter(),
+        options: { meta: { name: 'Toggle search', group: 'General' } },
+      },
+    ]);
     // Scroll to top when tasks change
     effect(() => {
       this.listTasks();
@@ -236,31 +249,16 @@ export default class ScreenTasksComponent {
   private isTaskRunning = isTaskRunning;
   private taskId: TrackByFunction<Task> = (_, task) => task.id;
 
-  private hotkeys = [
-    hotkey(KEYS_ADD, 'Add task', () => this.routedDialogs.navigate(['tasks', 'create'])),
-    hotkey([...KEYS_NEXT, ...KEYS_PREV], 'Next/prev task', (e) => {
-      const state = this.state();
-      const tasks = this.currentTasks();
-      const currentIndex = tasks.findIndex((t) => t.id === this.openTask()?.taskId());
-      const len = tasks.length;
-      const delta = KEYS_NEXT.includes(e.key) ? 1 : KEYS_PREV.includes(e.key) ? -1 : 0;
-      // Wrap around the list; with no task open, next opens the first and prev the last
-      const from = currentIndex < 0 ? (delta > 0 ? -1 : 0) : currentIndex;
-      const nextTaskId = delta && len ? tasks[(from + delta + len) % len]?.id : null;
-      if (state && nextTaskId) this.router.navigate([state, nextTaskId], { queryParamsHandling: 'merge' });
-    }),
-    new Hotkey(
-      KEYS_SEARCH,
-      (e) => {
-        e.preventDefault();
-        this.toggleFilter();
-        return true;
-      },
-      ['INPUT'],
-      'Toggle search',
-    ),
-  ];
-
+  private openAdjacentTask(delta: 1 | -1) {
+    const state = this.state();
+    const tasks = this.currentTasks();
+    const currentIndex = tasks.findIndex((t) => t.id === this.openTask()?.taskId());
+    const len = tasks.length;
+    // Wrap around the list; with no task open, next opens the first and prev the last
+    const from = currentIndex < 0 ? (delta > 0 ? -1 : 0) : currentIndex;
+    const nextTaskId = len ? tasks[(from + delta + len) % len]?.id : null;
+    if (state && nextTaskId) this.router.navigate([state, nextTaskId], { queryParamsHandling: 'merge' });
+  }
   private toggleFilter(opened?: boolean) {
     this.filterToggles.update(() => opened ?? !this.searchOpened());
   }

@@ -9,7 +9,6 @@ import {
   forceSystemTheme,
   getLocationPathname,
   pressKeys,
-  pressRussianKeys,
   reloadIgnoringCache,
   seedTasks,
   session,
@@ -36,7 +35,7 @@ test.describe('General', () => {
     await page.keyboard.press('Shift+?');
     await expect(dialogHelp.tab('Keyboard shortcuts')).toHaveAttribute('aria-selected', 'true');
     // Assert it displays all hotkeys, in english only
-    await expect(dialogHelp.descriptions()).toHaveCount(7);
+    await expect(dialogHelp.names()).toHaveCount(7);
     await expect(page).toHaveScreenshot('general-hotkeys-only-tasks.webp');
 
     // Assert "Close" closes the dialog
@@ -47,7 +46,7 @@ test.describe('General', () => {
     await screenTasks.addTask('Keys');
     await page.keyboard.press('Shift+?');
 
-    await expect(dialogHelp.descriptions()).toHaveCount(12);
+    await expect(dialogHelp.names()).toHaveCount(12);
     await expect(page).toHaveScreenshot('general-hotkeys-task-opened.webp');
 
     // Open the dialog again, assert "Esc" closes the dialog
@@ -64,7 +63,7 @@ test.describe('General', () => {
 
     // The other tab has the keyboard shortcuts
     await dialogHelp.tab('Keyboard shortcuts').click();
-    await expect(dialogHelp.descriptions()).toHaveCount(7);
+    await expect(dialogHelp.names()).toHaveCount(7);
 
     await dialogHelp.buttonDismiss().click();
     await expect(dialogHelp.dialog()).toBeHidden();
@@ -211,19 +210,6 @@ test.describe('General', () => {
     // Send "g f" keys, assert the "Finished tasks" are opened
     await pressKeys(page, 'g f');
     await pathname('finished');
-
-    // Send the same keys in the Russian layout
-    await pressRussianKeys(page, 'п е');
-    await pathname('all');
-    await pressRussianKeys(page, 'п ф');
-    await pathname('active');
-    await pressRussianKeys(page, 'п а');
-    await pathname('finished');
-    // "о" and "л" are "j" and "k"
-    await pressRussianKeys(page, 'о');
-    await expect(screenTask.name()).toHaveText(taskName(58));
-    await pressRussianKeys(page, 'л');
-    await expect(screenTask.name()).toHaveText(taskName(1));
   });
 
   test('Navigation: the open task is scrolled to the center of the list', async ({ page }) => {

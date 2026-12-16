@@ -1,4 +1,6 @@
 <form
+  #filterForm
+  tabindex="-1"
   class="mat-body"
   [formRoot]="form"
   cdkTrapFocus
@@ -47,7 +49,7 @@
   </ng-template>
   <mat-form-field class="duration">
     <mat-label>Sort by duration</mat-label>
-    <mat-select [formField]="form.durationSort">
+    <mat-select [formField]="form.durationSort" (closed)="releaseDurationSelect()">
       <mat-option [value]="null">Default</mat-option>
       <mat-option value="longestFirst">Longest first</mat-option>
       <mat-option value="shortestFirst">Shortest first</mat-option>

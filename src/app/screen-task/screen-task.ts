@@ -1,6 +1,6 @@
 import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, DestroyRef, computed, effect, inject, input, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
 import { MatFabButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
@@ -17,7 +17,6 @@ import {
   KEYS_MARK_FINISHED,
   KEYS_RENAME,
   KEYS_START_STOP,
-  hotkey,
 } from '@app/domain/hotkeys';
 import {
   Task,
@@ -35,7 +34,7 @@ import { RoutedDialogs } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
 import { TaskStateChanger } from '@app/providers/task-state-changer';
 import { optionalDate } from '@app/utils/date';
-import { HotkeysService } from 'angular2-hotkeys';
+import { injectHotkeys } from '@tanstack/angular-hotkeys';
 import { ButtonSessionActionsComponent } from './button-session-actions/button-session-actions';
 
 @Component({
@@ -65,8 +64,6 @@ import { ButtonSessionActionsComponent } from './button-session-actions/button-s
 export default class ScreenTaskComponent {
   private store = inject(AppStore);
   private taskStateChanger = inject(TaskStateChanger);
-  private keys = inject<HotkeysService>(HotkeysService);
-  private destroyRef = inject(DestroyRef);
   private routedDialogs = inject(RoutedDialogs);
 
   // Route inputs
@@ -90,41 +87,59 @@ export default class ScreenTaskComponent {
   private trackSession = (_: number, session: Task['sessions'][number]) =>
     `${session.start}-${session.end ?? 'running'}`;
 
-  private hotkeys = [
-    hotkey(KEYS_START_STOP, 'Start/stop task', () => {
-      const task = this.currentTask();
-      const inProgress = this.taskIsInProgress();
-      if (!task) return;
-      if (inProgress) {
-        this.stop(task.id);
-      } else {
-        this.start(task.id);
-      }
-    }),
-    hotkey(KEYS_MARK_FINISHED, `Mark as finished`, () => {
-      const task = this.currentTask();
-      if (task) this.taskStateChanger.change(task, TaskState.finished);
-    }),
-    hotkey(KEYS_MARK_ACTIVE, `Mark as active`, () => {
-      const task = this.currentTask();
-      if (task) this.store.updateTaskState(task.id, TaskState.active);
-    }),
-    hotkey(KEYS_RENAME, 'Rename task', () => {
-      const task = this.currentTask();
-      if (task) this.routedDialogs.navigate(['tasks', task.id, 'rename']);
-    }),
-    hotkey(KEYS_DELETE_TASK, 'Delete task', () => {
-      const task = this.currentTask();
-      if (task) this.store.deleteTask(task.id);
-    }),
-  ];
   private displayedColumns = ['start', 'end', 'duration', 'action'];
 
   constructor() {
-    this.keys.add(this.hotkeys);
-    this.destroyRef.onDestroy(() => {
-      this.keys.remove(this.hotkeys);
-    });
+    injectHotkeys([
+      {
+        hotkey: KEYS_START_STOP,
+        callback: () => {
+          const task = this.currentTask();
+          const inProgress = this.taskIsInProgress();
+          if (!task) return;
+          if (inProgress) {
+            this.stop(task.id);
+          } else {
+            this.start(task.id);
+          }
+        },
+        // A held key toggles the task on every repeat, which leaves sessions of a few milliseconds
+        options: { requireReset: true, meta: { name: 'Start/stop task', group: 'Open task' } },
+      },
+      {
+        hotkey: KEYS_MARK_FINISHED,
+        callback: () => {
+          const task = this.currentTask();
+          if (task) this.taskStateChanger.change(task, TaskState.finished);
+        },
+        options: { meta: { name: 'Mark as finished', group: 'Open task' } },
+      },
+      {
+        hotkey: KEYS_MARK_ACTIVE,
+        callback: () => {
+          const task = this.currentTask();
+          if (task) this.store.updateTaskState(task.id, TaskState.active);
+        },
+        options: { meta: { name: 'Mark as active', group: 'Open task' } },
+      },
+      {
+        hotkey: KEYS_RENAME,
+        callback: () => {
+          const task = this.currentTask();
+          if (task) this.routedDialogs.navigate(['tasks', task.id, 'rename']);
+        },
+        // TanStack lets function keys fire in a text field by default; F2 must not
+        options: { ignoreInputs: true, meta: { name: 'Rename task', group: 'Open task' } },
+      },
+      {
+        hotkey: KEYS_DELETE_TASK,
+        callback: () => {
+          const task = this.currentTask();
+          if (task) this.store.deleteTask(task.id);
+        },
+        options: { meta: { name: 'Delete task', group: 'Open task' } },
+      },
+    ]);
     effect(() => {
       this.taskId();
       this.viewport()?.scrollToIndex(0);

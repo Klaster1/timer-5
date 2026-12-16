@@ -5,16 +5,27 @@
       <search-help></search-help>
     </mat-tab>
     <mat-tab label="Keyboard shortcuts">
-      <dl>
-        @for (key of keys; track key.description) {
-        <dt>
-          @for (formatted of key.formatted | map: withoutCyrillics; track formatted) {
-          <kbd>{{ formatted }}</kbd>
+      <div class="sections">
+        @for (section of sections(); track section.group) {
+        <section>
+          @if (section.group) {
+          <h2>{{ section.group }}</h2>
           }
-        </dt>
-        <dd>{{ key.description }}</dd>
+          <dl>
+            @for (row of section.rows; track row.name) {
+            <div class="row">
+              <dt data-e2e="dialog-help__shortcut-name">{{ row.name }}</dt>
+              <dd>
+                @for (keys of row.keys; track keys) {
+                <kbd>{{ keys }}</kbd>
+                }
+              </dd>
+            </div>
+            }
+          </dl>
+        </section>
         }
-      </dl>
+      </div>
     </mat-tab>
   </mat-tab-group>
 </div>

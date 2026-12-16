@@ -13,11 +13,11 @@ import { Snackbar } from '../page-objects/snackbar';
 import { Tooltip } from '../page-objects/tooltip';
 import {
   clearDeviceMetrics,
-  dispatchF2,
   getLocationPathname,
   instantMilliseconds,
   localMilliseconds,
   pressCombo,
+  pressLayoutKeys,
   reloadIgnoringCache,
   seedTasks,
   session,
@@ -78,13 +78,11 @@ test.describe('Tasks', () => {
     await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /play_circle/);
     await expect(page).toHaveScreenshot('tasks-adding-task-created.webp');
 
-    // Send the "a t" and "ф е" hotkeys, assert the "Add a task" dialog opens for both
-    for (const combo of ['a t', 'ф е']) {
-      await pressCombo(page, combo);
-      await expect(dialogCreateTask.title(), `${combo} opens the dialog`).toBeVisible();
-      await pressCombo(page, 'esc');
-      await expect(dialogCreateTask.title()).toBeHidden();
-    }
+    // Send the "a" hotkey, assert the "Add a task" dialog opens
+    await pressCombo(page, 'a');
+    await expect(dialogCreateTask.title()).toBeVisible();
+    await pressCombo(page, 'esc');
+    await expect(dialogCreateTask.title()).toBeHidden();
 
     // Click the FAB "Add task" button, assert the "Add a task" dialog opens
     await screenTasks.addTaskButton().click();
@@ -227,13 +225,11 @@ test.describe('Tasks', () => {
     await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /play_circle/);
     await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', /play_circle/);
 
-    // Start and stop the task with the "s" and "ы" hotkeys, assert it starts and stops
-    for (const combo of ['s', 'ы']) {
-      await pressCombo(page, combo);
-      await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /pause_circle/);
-      await pressCombo(page, combo);
-      await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /play_circle/);
-    }
+    // Start and stop the task with the "s" hotkey, assert it starts and stops
+    await pressCombo(page, 's');
+    await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /pause_circle/);
+    await pressCombo(page, 's');
+    await expect(screenTasks.taskStateIcon().first()).toHaveAttribute('data-mat-icon-name', /play_circle/);
   });
 
   test('Changing task status', async ({ page }) => {
@@ -304,7 +300,7 @@ test.describe('Tasks', () => {
     await pressCombo(page, 'esc');
     await expect(screenTask.stateIcon()).toHaveAttribute('data-mat-icon-name', 'check_circle');
 
-    // Cycle task statuses Active->Finished->Active using hot keys, assert the status changes
+    // Cycle task statuses Active->Finished->Active using the task details context action, assert the status changes
     await menuTaskActions.openState(screenTask.buttonTaskAction());
     await menuTaskActions.optionActive().click();
     await pressCombo(page, 'esc');
@@ -400,15 +396,13 @@ test.describe('Tasks', () => {
     await expect(screenTask.name()).toHaveText('Task 2');
 
     // Assert hotkeys open the "Rename task" dialog too
-    for (const combo of ['r t', 'к е']) {
-      await pressCombo(page, combo);
-      await expect(dialogRenameTask.title()).toHaveText('Rename task');
-      await expect(dialogRenameTask.input()).toHaveValue('Task 2');
-      await dialogRenameTask.buttonDismiss().click();
-      await expect(dialogRenameTask.title()).toBeHidden();
-    }
+    await pressCombo(page, 'r t');
+    await expect(dialogRenameTask.title()).toHaveText('Rename task');
+    await expect(dialogRenameTask.input()).toHaveValue('Task 2');
+    await dialogRenameTask.buttonDismiss().click();
+    await expect(dialogRenameTask.title()).toBeHidden();
 
-    await dispatchF2(page);
+    await pressLayoutKeys(page, 'en', 'f2');
     await expect(dialogRenameTask.title()).toBeVisible();
   });
 
@@ -439,16 +433,9 @@ test.describe('Tasks', () => {
     await expect(screenTasks.taskItem()).toHaveCount(0);
 
     // Assert the task can also be remove using task details context action and hotkeys
-    // ENG
     await addTask();
     await expect(screenTasks.taskItem()).toHaveCount(1);
     await pressCombo(page, 'd t');
-    await expect(screenTasks.taskItem()).toHaveCount(0);
-
-    // RU
-    await addTask();
-    await expect(screenTasks.taskItem()).toHaveCount(1);
-    await pressCombo(page, 'в е');
     await expect(screenTasks.taskItem()).toHaveCount(0);
   });
 
@@ -710,6 +697,7 @@ test.describe('Tasks', () => {
 
     // Mark a task as finished, assert it moves from the active total to the finished total
     await screenTasks.taskItemByText('Complete').getByTestId('screen-tasks__task-name').click();
+    await expect(screenTask.name()).toHaveText('Complete');
     await pressCombo(page, 'm f');
     await expect(screenTasks.taskName()).toHaveText(['Running']);
     await expect(screenTasks.total()).toHaveText('1h30m');
@@ -720,6 +708,7 @@ test.describe('Tasks', () => {
     // Delete a task, assert the totals no longer include it
     await app.buttonDroppedTasks().click();
     await screenTasks.taskItemByText('Dropped').getByTestId('screen-tasks__task-name').click();
+    await expect(screenTask.name()).toHaveText('Dropped');
     await pressCombo(page, 'd t');
     await expect(screenTasks.taskItem()).toHaveCount(0);
     await app.buttonAllTasks().click();
