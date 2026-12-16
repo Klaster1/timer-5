@@ -124,15 +124,15 @@ conversions in `storage.ts`, `main.ts`, `duration.ts`, `state.ts`, `screen-task.
 
 ### ⬜ C3 — Filter, route, chart range and form times are instants
 
-After C2.
+After C2. C3 owns the parser for the route params.
 
 ### ⬜ C4 — Times format and parse with Temporal
 
-After C2.
+After C3.
 
 ### ⬜ C5 — Chart bars found by binary search
 
-After C2.
+After C4.
 
 ### ⬜ C6 — date-fns leaves the dependencies
 
