@@ -117,7 +117,7 @@
     } } }
   </section>
   }
-  <section class="task mat-app-background" [class.task-hidden]="!isCurrentTaskOpened()">
+  <section class="task" [class.task-hidden]="!isCurrentTaskOpened()">
     <router-outlet (activate)="openTask.set($event)" (deactivate)="openTask.set(undefined)"></router-outlet>
   </section>
 </div>

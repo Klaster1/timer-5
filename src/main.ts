@@ -20,6 +20,7 @@ import { AppComponent } from '@app/app';
 import { toMilliseconds } from '@app/domain/date-time';
 import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
+import { animateTaskPanelClosing, animateTaskPanelOpening } from '@app/guards/task-panel-transition';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
 import { webMcpTools } from '@app/providers/webmcp-tools';
 import { interval } from 'rxjs';
@@ -46,7 +47,8 @@ bootstrapApplication(AppComponent, {
             {
               path: ':taskId',
               component: ScreenTaskComponent,
-              canActivate: [taskExistsGuard],
+              canActivate: [taskExistsGuard, animateTaskPanelOpening],
+              canDeactivate: [animateTaskPanelClosing],
               runGuardsAndResolvers: 'always',
             },
           ],

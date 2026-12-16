@@ -71,12 +71,21 @@ mat-icon.running {
   max-height: 100vh;
   display: flex;
   flex-direction: column;
+  view-transition-name: task-list;
 }
 .task {
   grid-area: task;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  view-transition-name: task-panel;
+}
+// Both panels are opaque, so the one on top hides the other. The task panel covers the list on a narrow screen, and
+// slides under the list as it opens and closes on a wide one. The mat-app-background class is transparent in the light
+// theme.
+.tasks,
+.task {
+  background-color: var(--mat-sidenav-content-background-color, var(--mat-sys-background));
 }
 .task.task-hidden {
   display: none;
