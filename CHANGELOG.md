@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.2](https://github.com/Klaster1/timer-5/compare/v5.5.1...v5.5.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* line up the task menu button with the session menu buttons ([#80](https://github.com/Klaster1/timer-5/issues/80)) ([9e5cb95](https://github.com/Klaster1/timer-5/commit/9e5cb95ffd9121f5095f1c7b3267930f516f83d5))
+* stop the split session dialog from scrolling sideways in Firefox ([9e5cb95](https://github.com/Klaster1/timer-5/commit/9e5cb95ffd9121f5095f1c7b3267930f516f83d5))
+
 ## [5.5.1](https://github.com/Klaster1/timer-5/compare/v5.5.0...v5.5.1) (2026-12-16)
 
 
