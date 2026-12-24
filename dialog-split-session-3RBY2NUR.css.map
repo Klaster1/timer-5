@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/dialog-split-session/dialog-split-session.scss"],
+  "sourcesContent": ["mat-slider {\n  // Material gives the slider an 8px margin on each side. A wider slider makes the dialog scroll sideways in Firefox.\n  width: calc(100% - 16px);\n}\n"],
+  "mappings": "AAAA,WAEE,MAAA,KAAA,KAAA,EAAA",
+  "names": []
+}
