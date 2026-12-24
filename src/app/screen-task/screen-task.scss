@@ -35,6 +35,13 @@ mat-toolbar {
   grid-row: 1;
   display: grid;
   grid-template-columns: auto 1fr auto;
+  // The menu button's touch area is wider than the button. Unclipped, it lets the whole panel scroll sideways.
+  overflow: clip;
+
+  // The session rows have no right padding. This cancels the toolbar's 16px, so the two menu buttons line up.
+  button-task-actions {
+    margin-right: -16px;
+  }
 }
 .header-start,
 .header-end {
@@ -56,7 +63,6 @@ mat-toolbar {
 }
 cdk-virtual-scroll-viewport {
   grid-row: 2;
-  padding-right: 2px;
 }
 duration {
   --unit-font-size: 10px;
