@@ -1,3 +1,4 @@
 mat-slider {
-  width: calc(100% - 15px);
+  // Material gives the slider an 8px margin on each side. A wider slider makes the dialog scroll sideways in Firefox.
+  width: calc(100% - 16px);
 }
