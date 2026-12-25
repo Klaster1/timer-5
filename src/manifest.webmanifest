@@ -1,8 +1,8 @@
 {
   "name": "Timer",
   "short_name": "Timer",
-  "theme_color": "#82bd17",
-  "background_color": "#2c2c2c",
+  "theme_color": "#f2f1e9",
+  "background_color": "#fafaf2",
   "display": "standalone",
   "scope": ".",
   "start_url": "./",

@@ -29,6 +29,7 @@
               "src/favicon.svg",
               "src/assets",
               "src/manifest.webmanifest",
+              "src/manifest-dark.webmanifest",
               { "glob": "fuse.worker.mjs", "input": "node_modules/fuse.js/dist", "output": "/assets" }
             ],
             "styles": ["src/styles.scss"],

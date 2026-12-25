@@ -93,7 +93,9 @@ export class AppStore {
     }
     effect(() => {
       const theme = this.theme();
-      if (theme) document.body.classList.toggle('theme-dark', theme.variant === 'dark');
+      if (!theme) return;
+      document.body.classList.toggle('theme-dark', theme.variant === 'dark');
+      setBrowserColors(theme.variant === 'dark');
     });
   }
 
