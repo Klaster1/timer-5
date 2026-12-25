@@ -19,6 +19,71 @@
       content="AhEb+1vplNdCq/Ap10ev2E+jN/aU9FPc2vZuOsHu6z3iQz3P/K9+CpvfXldffQ8ul9ke4/PU+v7rYxQcoqOnnQ0AAABSeyJvcmlnaW4iOiJodHRwczovL2tsYXN0ZXIxLmdpdGh1Yi5pbzo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ=="
     />
 
+    <!-- The loading screen: it covers the page until the app draws, in the theme that the app saved -->
+    <script>
+      try {
+        var theme = JSON.parse(localStorage.getItem('theme'));
+      } catch (e) {}
+      if (theme?.mode === 'manual' ? theme.variant === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.add('boot-dark');
+    </script>
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 999; /* Material's overlays are at 1000, so an error toast shows on top */
+        display: grid;
+        place-items: center;
+        background: #fafaf2;
+        transition:
+          opacity 0.25s ease-out,
+          visibility 0.25s;
+      }
+      .boot-dark .boot {
+        background: #121410;
+      }
+      /* The app has drawn, or it failed to start */
+      app-root:not(:empty) ~ .boot,
+      body:has(.startup-error) .boot {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* The logo waits for a second, so that a quick start does not make it blink */
+      .boot img {
+        width: 96px;
+        animation:
+          boot-appear 0.3s 1s both,
+          boot-pulse 1s 1.3s ease-in-out infinite alternate;
+      }
+      app-root:not(:empty) ~ .boot img {
+        animation-play-state: paused;
+      }
+      @keyframes boot-appear {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes boot-pulse {
+        to {
+          opacity: 0.55;
+          transform: scale(0.88);
+        }
+      }
+      @media (prefers-reduced-motion) {
+        .boot img {
+          animation: boot-appear 0.3s 1s both;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot {
+          display: none;
+        }
+      </style>
+    </noscript>
+
     <meta property="og:url" content="https://klaster1.github.io/timer-5" />
     <meta property="og:title" content="Timer" />
     <meta property="og:description" content="A simple time-tracking tool " />
@@ -27,6 +92,7 @@
   </head>
   <body class="mat-typography">
     <app-root></app-root>
+    <div class="boot"><img src="assets/favicon.svg" alt="" /></div>
     <noscript>Please enable JavaScript to continue using this application.</noscript>
   </body>
 </html>
