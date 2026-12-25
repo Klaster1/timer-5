@@ -32,7 +32,9 @@ if (environment.production) {
   enableProdMode();
 }
 
-// Safari before 27.3 has no Temporal
+// Safari before 27.3 has no Temporal.
+// TODO: on 2029-06-14, check whether to remove this line, temporal-polyfill and its e2e test.
+// Temporal is then 30 months in every major browser, which is Baseline "widely available".
 if (!('Temporal' in globalThis)) await import('temporal-polyfill/global');
 
 bootstrapApplication(AppComponent, {
