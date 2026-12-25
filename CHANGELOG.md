@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.2](https://github.com/Klaster1/timer-5/compare/v5.7.1...v5.7.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* color the title bar and the installed app's splash screen from your theme ([#90](https://github.com/Klaster1/timer-5/issues/90)) ([1beea34](https://github.com/Klaster1/timer-5/commit/1beea34dbb7c5d31c6466e7327d3949a15327ddc))
+
 ## [5.7.1](https://github.com/Klaster1/timer-5/compare/v5.7.0...v5.7.1) (2026-12-25)
 
 
