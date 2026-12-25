@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.1](https://github.com/Klaster1/timer-5/compare/v5.7.0...v5.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* show the icons together with the rest of the app ([#88](https://github.com/Klaster1/timer-5/issues/88)) ([7b38e49](https://github.com/Klaster1/timer-5/commit/7b38e494ca999be97ac368e868cd36f1b49bb09d))
+
 ## [5.7.0](https://github.com/Klaster1/timer-5/compare/v5.6.0...v5.7.0) (2026-12-25)
 
 
