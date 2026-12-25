@@ -32,6 +32,9 @@ if (environment.production) {
   enableProdMode();
 }
 
+// Safari before 27.3 has no Temporal
+if (!('Temporal' in globalThis)) await import('temporal-polyfill/global');
+
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),

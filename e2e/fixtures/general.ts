@@ -261,6 +261,27 @@ test.describe('General', () => {
       .toBeLessThan(roughlyCentered);
   });
 
+  test('A browser without Temporal gets the polyfill', async ({ page }) => {
+    // Safari before 27.3 has no Temporal
+    await seedTasks(page, [{ name: 'One', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T11:30:00Z')] }]);
+    await page.addInitScript(() => delete (globalThis as { Temporal?: unknown }).Temporal);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+    await page.goto('/all/seed-0');
+
+    // Assert the list and the task screen show the seeded times
+    await expect(screenTasks.taskItemByText('One')).toBeVisible();
+    await expect(screenTask.matTable()).toContainText('2026-11-10 10:00');
+    await expect(screenTask.matTable()).toContainText('2026-11-10 11:30');
+    // The filter panel's chart does calendar math
+    await screenTasks.buttonToggleFilter().click();
+    await expect(screenTasks.filter.chartLegendDay()).toBeVisible();
+    // Assert the app runs on the polyfill, not on the browser's own Temporal
+    expect(await page.evaluate(() => String(Temporal.Instant).includes('[native code]'))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
   test('Opening a dialog does not move the icons', async ({ page }) => {
     // Material loads global button styles when the first dialog renders its buttons
     await seedTasks(page, [{ name: 'One', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T11:00:00Z')] }]);

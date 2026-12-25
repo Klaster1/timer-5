@@ -43,6 +43,7 @@
     "immer": "^11.1.8",
     "nanoid": "^5.1.11",
     "rxjs": "^7.8.2",
+    "temporal-polyfill": "^1.0.9",
     "uplot": "^1.6.32"
   },
   "devDependencies": {
