@@ -58,6 +58,7 @@ export class ScreenTasks {
     await dialogCreateTask.input().fill(name);
     await pressCombo(this.page, 'enter');
     await expect(this.page.getByTestId('screen-tasks__task-name').filter({ hasText: name })).toBeVisible();
+    await expect(dialogCreateTask.title()).toBeHidden();
   }
 
   public viewport(): Locator {

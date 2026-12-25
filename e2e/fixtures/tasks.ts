@@ -387,6 +387,7 @@ test.describe('Tasks', () => {
     await pressCombo(page, 'enter');
     await expect(screenTasks.taskName().first()).toHaveText('Task 1');
     await expect(screenTask.name()).toHaveText('Task 1');
+    await expect(dialogRenameTask.title()).toBeHidden();
 
     // Rename the task again, but submit with "OK", assert the task got renamed
     await screenTask.buttonTaskAction().click();
@@ -394,6 +395,7 @@ test.describe('Tasks', () => {
     await dialogRenameTask.input().fill('Task 2');
     await dialogRenameTask.buttonSubmit().click();
     await expect(screenTask.name()).toHaveText('Task 2');
+    await expect(dialogRenameTask.title()).toBeHidden();
 
     // Assert hotkeys open the "Rename task" dialog too
     await pressCombo(page, 'r t');
