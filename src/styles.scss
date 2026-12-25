@@ -90,6 +90,45 @@ body {
   );
 }
 
+// The same red in both themes: the dark theme's error colour is a light pink
+$error-background: mat.get-theme-color(theme.$light-theme, error);
+$error-text: mat.get-theme-color(theme.$light-theme, on-error);
+.error-toast {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: $error-background,
+      supporting-text-color: $error-text,
+      button-color: $error-text,
+    )
+  );
+}
+// Material puts a snackbar in place after the next render. While the app fails to render, that never comes, and the
+// toast would stay in the top left corner.
+.cdk-global-overlay-wrapper:has(.error-toast) {
+  justify-content: center;
+  align-items: flex-end;
+}
+.startup-error {
+  position: fixed;
+  inset: auto 8px 8px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background: $error-background;
+  color: $error-text;
+  a {
+    color: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: underline;
+  }
+}
+
+// An error that stops the start reaches the error handler too. Its toast would cover the startup message.
+body:has(.startup-error) .error-toast {
+  display: none;
+}
+
 .ng-scroll-content {
   max-width: 100%;
 }

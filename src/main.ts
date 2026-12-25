@@ -2,9 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import {
   APP_INITIALIZER,
   DestroyRef,
+  ErrorHandler,
   enableProdMode,
   inject,
   isDevMode,
+  provideBrowserGlobalErrorListeners,
   provideExperimentalWebMcpTools,
   provideZonelessChangeDetection,
 } from '@angular/core';
@@ -21,6 +23,7 @@ import { toMilliseconds } from '@app/domain/date-time';
 import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
 import { animateTaskPanelClosing, animateTaskPanelOpening } from '@app/guards/task-panel-transition';
+import { ToastErrorHandler, showStartupError } from '@app/providers/error-handler';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
 import { webMcpTools } from '@app/providers/webmcp-tools';
 import { interval } from 'rxjs';
@@ -35,11 +38,13 @@ if (environment.production) {
 // Safari before 27.3 has no Temporal.
 // TODO: on 2029-06-14, check whether to remove this line, temporal-polyfill and its e2e test.
 // Temporal is then 30 months in every major browser, which is Baseline "widely available".
-if (!('Temporal' in globalThis)) await import('temporal-polyfill/global');
+if (!('Temporal' in globalThis)) await import('temporal-polyfill/global').catch(showStartupError);
 
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: ToastErrorHandler },
     provideExperimentalWebMcpTools(webMcpTools),
     provideRouter(
       [
@@ -157,4 +162,4 @@ bootstrapApplication(AppComponent, {
       },
     },
   ],
-});
+}).catch(showStartupError);
