@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.0](https://github.com/Klaster1/timer-5/compare/v5.6.0...v5.7.0) (2026-12-25)
+
+
+### Features
+
+* show a loading screen in your theme instead of a white page ([#86](https://github.com/Klaster1/timer-5/issues/86)) ([7bd5f5a](https://github.com/Klaster1/timer-5/commit/7bd5f5a80733ae232d604ce1433c489824e50b03))
+
 ## [5.6.0](https://github.com/Klaster1/timer-5/compare/v5.5.3...v5.6.0) (2026-12-25)
 
 
