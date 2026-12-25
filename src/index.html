@@ -12,7 +12,7 @@
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono&display=swap"
       rel="stylesheet"
     />
-    <meta name="theme-color" content="#82bd17" />
+    <meta name="theme-color" content="#f2f1e9" />
     <!-- WebMCP origin trial token for https://klaster1.github.io. Expires 2027-03-30. -->
     <meta
       http-equiv="origin-trial"
@@ -21,11 +21,21 @@
 
     <!-- The loading screen: it covers the page until the app draws, in the theme that the app saved -->
     <script>
+      // The colors the browser draws: the title bar, and the manifest that colors the installed app's splash screen.
+      // The app calls this again when the theme changes.
+      function setBrowserColors(dark) {
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#30312c' : '#f2f1e9';
+        document.querySelector('link[rel="manifest"]').href = dark
+          ? 'manifest-dark.webmanifest'
+          : 'manifest.webmanifest';
+      }
       try {
         var theme = JSON.parse(localStorage.getItem('theme'));
       } catch (e) {}
-      if (theme?.mode === 'manual' ? theme.variant === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.add('boot-dark');
+      var dark =
+        theme?.mode === 'manual' ? theme.variant === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.classList.add('boot-dark');
+      setBrowserColors(dark);
     </script>
     <style>
       .boot {
