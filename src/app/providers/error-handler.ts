@@ -45,7 +45,7 @@ export class ToastErrorHandler extends ErrorHandler {
     super.handleError(error); // Logs the whole error to the console
     const message = summary(error);
     // The browser reports this when a ResizeObserver callback resizes something. It delivers the rest a frame later.
-    if (message.startsWith('ResizeObserver loop')) return;
+    if (message.includes('ResizeObserver loop')) return;
     // A broken computed throws on every read, so the first error stays on screen.
     if (this.toastOpen) return;
     this.toastOpen = true;
