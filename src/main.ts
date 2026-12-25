@@ -23,6 +23,7 @@ import { toMilliseconds } from '@app/domain/date-time';
 import { gameStateGuard } from '@app/guards/game-state';
 import { taskExistsGuard } from '@app/guards/task-exists';
 import { animateTaskPanelClosing, animateTaskPanelOpening } from '@app/guards/task-panel-transition';
+import { ICONS } from '@app/icons/icons';
 import { ToastErrorHandler, showStartupError } from '@app/providers/error-handler';
 import { provideDialogRoutes } from '@app/providers/routed-dialogs';
 import { webMcpTools } from '@app/providers/webmcp-tools';
@@ -155,9 +156,9 @@ bootstrapApplication(AppComponent, {
         const iconRegistry = inject(MatIconRegistry);
         const sanitizer = inject(DomSanitizer);
         return () => {
-          iconRegistry.addSvgIconResolver((name) => {
-            return sanitizer.bypassSecurityTrustResourceUrl(`assets/icons/${name}.svg`);
-          });
+          for (const [name, svg] of Object.entries(ICONS)) {
+            iconRegistry.addSvgIconLiteral(name, sanitizer.bypassSecurityTrustHtml(svg));
+          }
         };
       },
     },
