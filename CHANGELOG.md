@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.5.3](https://github.com/Klaster1/timer-5/compare/v5.5.2...v5.5.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* show the tasks in Safari older than 27.3 instead of a blank screen ([#82](https://github.com/Klaster1/timer-5/issues/82)) ([43f773c](https://github.com/Klaster1/timer-5/commit/43f773c45381d8e3d2d0b37c2ed33c2ff3bfa064))
+
 ## [5.5.2](https://github.com/Klaster1/timer-5/compare/v5.5.1...v5.5.2) (2026-12-24)
 
 
