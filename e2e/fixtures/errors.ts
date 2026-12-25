@@ -182,6 +182,7 @@ test.describe('Errors', () => {
 
       const alert = page.getByRole('alert');
       await expect(alert).toContainText('The app failed to start:');
+      await expect(page.locator('.boot')).toBeHidden();
       const link = alert.getByRole('link', { name: 'Report issue' });
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('href', /^https:\/\/github\.com\/Klaster1\/timer-5\/issues\/new\?title=/);
