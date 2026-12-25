@@ -83,6 +83,22 @@ test.describe('Loading screen', () => {
     await expect(page).toHaveURL(/create/);
   });
 
+  test('Draws the icons in the first frame of the app', async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        if (!document.querySelector('mat-drawer-container mat-icon')) return;
+        observer.disconnect();
+        requestAnimationFrame(() => {
+          const empty = [...document.querySelectorAll('mat-icon')].filter((icon) => !icon.querySelector('svg'));
+          document.documentElement.dataset['emptyIcons'] = String(empty.length);
+        });
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/');
+
+    await expect(page.locator('html')).toHaveAttribute('data-empty-icons', '0');
+  });
+
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
