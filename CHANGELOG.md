@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.6.0](https://github.com/Klaster1/timer-5/compare/v5.5.3...v5.6.0) (2026-12-25)
+
+
+### Features
+
+* show errors on screen, with a button that reports them on GitHub ([#84](https://github.com/Klaster1/timer-5/issues/84)) ([6c3ace5](https://github.com/Klaster1/timer-5/commit/6c3ace5c976b78b5fa5cf041f2891ce40abc62cf))
+
 ## [5.5.3](https://github.com/Klaster1/timer-5/compare/v5.5.2...v5.5.3) (2026-12-25)
 
 
