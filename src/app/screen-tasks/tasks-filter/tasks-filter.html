@@ -1,89 +1,111 @@
-<form
-  #filterForm
-  tabindex="-1"
-  class="mat-body"
-  [formRoot]="form"
-  cdkTrapFocus
-  [cdkTrapFocusAutoCapture]="true"
-  (keyup.esc)="onEscapeKeyup($event)"
->
-  <mat-form-field class="name" #nameField>
-    <mat-label>Name</mat-label>
-    <input
-      type="search"
-      matInput
-      placeholder="Search"
-      [formField]="form.search"
-      #searchInput
-      cdkFocusRegionStart
-      cdkFocusInitial
-    />
-    <button-reset-input-control
-      matSuffix
-      [value]="form.search().value()"
-      (reset)="form.search().value.set('')"
-    ></button-reset-input-control>
+<div class="panel" #panel>
+  <form
+    #filterForm
+    tabindex="-1"
+    class="mat-body"
+    [formRoot]="form"
+    [cdkTrapFocus]="opened()"
+    (keyup.esc)="onEscapeKeyup($event)"
+  >
+    <mat-form-field class="name" #nameField>
+      <mat-label>Name</mat-label>
+      <input
+        type="search"
+        matInput
+        placeholder="Search"
+        [formField]="form.search"
+        #searchInput
+        cdkFocusRegionStart
+        cdkFocusInitial
+      />
+      <button-reset-input-control
+        matSuffix
+        [value]="form.search().value()"
+        (reset)="form.search().value.set('')"
+      ></button-reset-input-control>
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        matTooltip="Search tips"
+        aria-label="Search tips"
+        [attr.aria-expanded]="searchHelpOpened()"
+        (click)="searchHelpOpened.set(!searchHelpOpened())"
+        data-e2e="tasks-filter__button-search-help"
+      >
+        <mat-icon svgIcon="help"></mat-icon>
+      </button>
+    </mat-form-field>
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="nameField.getConnectedOverlayOrigin()"
+      [cdkConnectedOverlayOpen]="searchHelpOpened()"
+      [cdkConnectedOverlayPositions]="searchHelpPositions"
+      (overlayOutsideClick)="searchHelpOpened.set(false)"
+      (overlayKeydown)="$event.key === 'Escape' && (escapeClosedSearchHelp = true)"
+      (detach)="searchHelpOpened.set(false)"
+    >
+      <search-help class="search-help-popover mat-elevation-z8" data-e2e="tasks-filter__search-help"></search-help>
+    </ng-template>
+    <mat-form-field class="duration">
+      <mat-label>Sort by duration</mat-label>
+      <mat-select [formField]="form.durationSort" (closed)="releaseDurationSelect()">
+        <mat-option [value]="null">Default</mat-option>
+        <mat-option value="longestFirst">Longest first</mat-option>
+        <mat-option value="shortestFirst">Shortest first</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field class="from">
+      <mat-label>From</mat-label>
+      <input matInput placeholder="From" [formField]="form.from" type="datetime-local" min="1970-01-01T00:00" />
+      <button-reset-input-control
+        matSuffix
+        [value]="form.from().value()"
+        (reset)="form.from().value.set(null)"
+      ></button-reset-input-control>
+    </mat-form-field>
+    <mat-form-field class="to">
+      <mat-label>To</mat-label>
+      <input
+        matInput
+        placeholder="To"
+        [formField]="form.to"
+        cdkFocusRegionEnd
+        type="datetime-local"
+        min="1970-01-01T00:00"
+      />
+      <button-reset-input-control
+        matSuffix
+        [value]="form.to().value()"
+        (reset)="form.to().value.set(null)"
+      ></button-reset-input-control>
+    </mat-form-field>
     <button
+      class="dates-menu"
       mat-icon-button
       matSuffix
-      type="button"
-      matTooltip="Search tips"
-      aria-label="Search tips"
-      [attr.aria-expanded]="searchHelpOpened()"
-      (click)="searchHelpOpened.set(!searchHelpOpened())"
-      data-e2e="tasks-filter__button-search-help"
+      [matMenuTriggerFor]="fromMenu"
+      matTooltip="Choose range preset"
     >
-      <mat-icon svgIcon="help"></mat-icon>
+      <mat-icon svgIcon="date_range"></mat-icon>
     </button>
-  </mat-form-field>
-  <ng-template
-    cdkConnectedOverlay
-    [cdkConnectedOverlayOrigin]="nameField.getConnectedOverlayOrigin()"
-    [cdkConnectedOverlayOpen]="searchHelpOpened()"
-    [cdkConnectedOverlayPositions]="searchHelpPositions"
-    (overlayOutsideClick)="searchHelpOpened.set(false)"
-    (overlayKeydown)="$event.key === 'Escape' && (escapeClosedSearchHelp = true)"
-    (detach)="searchHelpOpened.set(false)"
-  >
-    <search-help class="search-help-popover mat-elevation-z8" data-e2e="tasks-filter__search-help"></search-help>
-  </ng-template>
-  <mat-form-field class="duration">
-    <mat-label>Sort by duration</mat-label>
-    <mat-select [formField]="form.durationSort" (closed)="releaseDurationSelect()">
-      <mat-option [value]="null">Default</mat-option>
-      <mat-option value="longestFirst">Longest first</mat-option>
-      <mat-option value="shortestFirst">Shortest first</mat-option>
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field class="from">
-    <mat-label>From</mat-label>
-    <input matInput placeholder="From" [formField]="form.from" type="datetime-local" min="1970-01-01T00:00" />
-    <button-reset-input-control
-      matSuffix
-      [value]="form.from().value()"
-      (reset)="form.from().value.set(null)"
-    ></button-reset-input-control>
-  </mat-form-field>
-  <mat-form-field class="to">
-    <mat-label>To</mat-label>
-    <input
-      matInput
-      placeholder="To"
-      [formField]="form.to"
-      cdkFocusRegionEnd
-      type="datetime-local"
-      min="1970-01-01T00:00"
-    />
-    <button-reset-input-control
-      matSuffix
-      [value]="form.to().value()"
-      (reset)="form.to().value.set(null)"
-    ></button-reset-input-control>
-  </mat-form-field>
-  <button class="dates-menu" mat-icon-button matSuffix [matMenuTriggerFor]="fromMenu" matTooltip="Choose range preset">
-    <mat-icon svgIcon="date_range"></mat-icon>
-  </button>
-</form>
+  </form>
+  @if (hasAnyTasks()) {
+  <div class="chart">
+    @if (dataRange(); as dataRange) { @defer {
+    <timeline-chart-uplot
+      [model]="dataRange.model"
+      [highlighted]="chartHighlightedTask()"
+      [range]="dataRange.range"
+      (rangeChange)="onChartRangeChange($event)"
+      (hoveredBarChange)="hoveredBarChange.emit($event)"
+    ></timeline-chart-uplot>
+    } } @else {
+    <timeline-chart-uplot [model]="chartModel()" [highlighted]="chartHighlightedTask()"></timeline-chart-uplot>
+    }
+  </div>
+  }
+</div>
 <mat-menu #fromMenu="matMenu">
   <button mat-menu-item (click)="setAnyTime()">Any time</button>
   <button mat-menu-item (click)="setToday()">Today</button>
@@ -95,17 +117,6 @@
   <button mat-menu-item (click)="setThisYear()">This year</button>
   <button mat-menu-item (click)="setPreviousYear()">Previous year</button>
 </mat-menu>
-@if (hasAnyTasks()) { @if (dataRange(); as dataRange) { @defer {
-<timeline-chart-uplot
-  [model]="dataRange.model"
-  [highlighted]="chartHighlightedTask()"
-  [range]="dataRange.range"
-  (rangeChange)="onChartRangeChange($event)"
-  (hoveredBarChange)="hoveredBarChange.emit($event)"
-></timeline-chart-uplot>
-} } @else {
-<timeline-chart-uplot [model]="chartModel()" [highlighted]="chartHighlightedTask()"></timeline-chart-uplot>
-} }
 
 <svg style="display: none">
   <style>

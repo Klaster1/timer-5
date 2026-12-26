@@ -1,15 +1,16 @@
-import { A11yModule, InputModalityDetector } from '@angular/cdk/a11y';
+import { A11yModule, CdkTrapFocus, InputModalityDetector } from '@angular/cdk/a11y';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import {
   Component,
-  DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -34,6 +35,9 @@ import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { ButtonResetInputComponent } from '../../directives/button-reset-input';
 import { HoveredBar, TimelineChartUplotComponent } from './timeline-chart-uplot';
 
+const SLIDE_OPEN: KeyframeAnimationOptions = { duration: 350, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+const SLIDE_CLOSE: KeyframeAnimationOptions = { duration: 200, easing: 'ease-out' };
+
 interface FilterFormData {
   search: string;
   from: Temporal.Instant | null;
@@ -41,8 +45,15 @@ interface FilterFormData {
   durationSort: 'longestFirst' | 'shortestFirst' | null;
 }
 
+const emptyForm: FilterFormData = { search: '', from: null, to: null, durationSort: null };
+
+/**
+ * The filter panel. It renders before the user opens it and stays in the page while closed, because its first render
+ * takes several frames.
+ */
 @Component({
   selector: 'tasks-filter',
+  host: { '[class.opened]': 'opened()' },
   templateUrl: './tasks-filter.html',
   styleUrls: ['./tasks-filter.scss'],
   imports: [
@@ -71,10 +82,13 @@ interface FilterFormData {
 export class TasksFilterComponent {
   private store = inject(AppStore);
   private router = inject<Router>(Router);
-  private destroyRef = inject(DestroyRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private inputModality = inject(InputModalityDetector);
 
   // Inputs from parent (screen-tasks)
+  public readonly opened = input.required<boolean>();
+  /** The element under the panel, which slides over it */
+  public readonly list = input.required<HTMLElement>();
   public readonly chartModel = input<ChartModel | undefined>(undefined);
   public readonly chartHighlightedTask = input<TaskId | undefined>(undefined);
   public readonly filterRange = input<ScaleRange | undefined>(undefined);
@@ -97,17 +111,20 @@ export class TasksFilterComponent {
     return { model, range } as const;
   });
 
-  private filterModel = signal<FilterFormData>({
-    search: '',
-    from: null,
-    to: null,
-    durationSort: null,
-  });
+  private filterModel = signal<FilterFormData>(emptyForm);
   private form = signalForm(this.filterModel);
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.router.navigate([], { queryParams: {} });
+    let wasOpened = false;
+    afterRenderEffect(() => {
+      const opened = this.opened();
+      if (opened === wasOpened) return;
+      wasOpened = opened;
+      untracked(() => {
+        this.slide(opened);
+        if (opened) this.captureFocus();
+        else this.reset();
+      });
     });
     effect(() => {
       const params = this.decodedFilterParams();
@@ -122,7 +139,54 @@ export class TasksFilterComponent {
     // is compatible with the URL↔form sync loop (currently breaks filter tests).
     toObservable(this.filterModel)
       .pipe(debounceTime(10), distinctUntilChanged(deepEquals), takeUntilDestroyed())
-      .subscribe((value) => this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) }));
+      .subscribe((value) => {
+        if (this.opened()) this.router.navigate([], { queryParams: encodeFilterParams(this.toFilterParams(value)) });
+      });
+  }
+
+  private panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  private slides: Animation[] = [];
+  /**
+   * Slides the list off the panel, or back over it. The layout is already the final one, so only a transform changes from
+   * frame to frame. A toggle during a slide goes on from where the list is.
+   */
+  private slide(opened: boolean) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const panel = this.panel().nativeElement;
+    const list = this.list();
+    const height = panel.offsetHeight;
+    const offset = list.getBoundingClientRect().top - this.host.nativeElement.getBoundingClientRect().bottom;
+    const from = offset + (opened ? -height : height);
+    this.slides.forEach((slide) => slide.cancel());
+    // The open panel leaves the list shorter. Until the slide ends the list keeps its height, or the space under it is empty.
+    list.style.marginBottom = opened ? `${-height}px` : '';
+    const options = opened ? SLIDE_OPEN : SLIDE_CLOSE;
+    const slide = list.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], options);
+    slide.onfinish = () => (list.style.marginBottom = '');
+    this.slides = [slide];
+    if (!opened) this.slides.push(panel.animate({ visibility: ['visible', 'hidden'] }, options));
+  }
+
+  private trapFocus = viewChild.required(CdkTrapFocus);
+  private select = viewChild.required(MatSelect);
+  private rangeMenu = viewChild.required(MatMenuTrigger);
+  private focusedBefore: Element | null = null;
+
+  private captureFocus() {
+    this.focusedBefore = document.activeElement;
+    this.trapFocus().focusTrap?.focusInitialElement();
+  }
+
+  private reset() {
+    this.searchHelpOpened.set(false);
+    this.select().close();
+    this.rangeMenu().closeMenu();
+    if (this.focusedBefore instanceof HTMLElement) this.focusedBefore.focus();
+    this.focusedBefore = null;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && this.host.nativeElement.contains(focused)) focused.blur();
+    this.filterModel.set(emptyForm);
+    this.router.navigate([], { queryParams: {} });
   }
 
   public readonly filterForm = viewChild.required('filterForm', { read: ElementRef<HTMLFormElement> });

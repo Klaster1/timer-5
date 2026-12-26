@@ -456,7 +456,7 @@ test.describe('Filters', () => {
       await page.goto('/all');
       // Have some tasks, open the filter
       await screenTasks.buttonToggleFilter().click();
-      await expect(screenTasks.filter.chartOverlay()).toBeVisible();
+      await screenTasks.waitForFilterAnimation();
     });
 
     const expectLegendDayAt = async (at: number, day: string) => {
@@ -590,7 +590,7 @@ test.describe('Filters', () => {
     // Reload the page, assert the filter is no longer visible
     await reloadIgnoringCache(page);
     await expect(screenTasks.taskItem()).toHaveCount(2);
-    await expect(screenTasks.filter.panel()).toHaveCount(0);
+    await expect(screenTasks.filter.panel()).toBeHidden();
 
     // Open the filter, fill in all the inputs so no tasks match
     await screenTasks.buttonToggleFilter().click();
@@ -615,7 +615,7 @@ test.describe('Filters', () => {
     await screenTasks.buttonResetFilter().click();
     // Assert all tasks are displayed and filter panel is closed
     await expect(screenTasks.taskItem()).toHaveCount(2);
-    await expect(screenTasks.filter.panel()).toHaveCount(0);
+    await expect(screenTasks.filter.panel()).toBeHidden();
     await expect.poll(async () => getLocationSearch(page)).toBe('');
 
     // Open the filter panel, enter any filter
@@ -625,9 +625,55 @@ test.describe('Filters', () => {
     // Close the filter with "Toggle filter" button
     await screenTasks.buttonToggleFilter().click();
     // Assert the filter is closed and reset
-    await expect(screenTasks.filter.panel()).toHaveCount(0);
+    await expect(screenTasks.filter.panel()).toBeHidden();
     await expect(screenTasks.taskItem()).toHaveCount(2);
     await expect.poll(async () => getLocationSearch(page)).toBe('');
+  });
+
+  test('Opens at its full height', async ({ page }) => {
+    await seedTasks(page, [{ name: 'One', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T11:00:00Z')] }]);
+    await page.goto('/all');
+    await expect(screenTasks.taskItem()).toHaveCount(1);
+    // The height of the panel in each frame, from the click until the chart shows
+    await page.evaluate(() => {
+      const heights: number[] = [];
+      Object.assign(window, { heights });
+      const measure = () => {
+        const height = document.querySelector('tasks-filter')?.getBoundingClientRect().height;
+        if (height) heights.push(height);
+        requestAnimationFrame(measure);
+      };
+      measure();
+    });
+    await screenTasks.buttonToggleFilter().click();
+    await screenTasks.waitForFilterAnimation();
+    const heights = await page.evaluate(() => [...new Set((window as unknown as { heights: number[] }).heights)]);
+    expect(heights).toHaveLength(1);
+  });
+
+  test('Fills the list with tasks after a cleared filter closes', async ({ page }) => {
+    await seedTasks(
+      page,
+      Array.from({ length: 200 }, (_, i) => ({
+        name: `Task ${i}`,
+        sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T11:00:00Z')],
+      })),
+    );
+    await page.goto('/all');
+    await screenTasks.buttonToggleFilter().click();
+    await screenTasks.waitForFilterAnimation();
+    await screenTasks.filter.name.input().fill('Task 7');
+    await expect(screenTasks.taskItem()).toHaveCount(11);
+    await screenTasks.filter.name.buttonClear().click();
+    await expect(screenTasks.taskItem().nth(12)).toBeAttached();
+    await screenTasks.buttonToggleFilter().click();
+    await expect(screenTasks.filter.panel()).toBeHidden();
+    const emptySpace = () =>
+      screenTasks.viewport().evaluate((viewport) => {
+        const rows = [...viewport.querySelectorAll('[data-e2e="screen-tasks__task-item"]')];
+        return viewport.getBoundingClientRect().bottom - rows.at(-1)!.getBoundingClientRect().bottom;
+      });
+    await expect.poll(emptySpace).toBeLessThanOrEqual(0);
   });
 
   test.describe('Name search', () => {
