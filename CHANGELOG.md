@@ -1,5 +1,23 @@
 # Changelog
 
+## [5.8.0](https://github.com/Klaster1/timer-5/compare/v5.7.2...v5.8.0) (2026-12-26)
+
+
+### Features
+
+* animate the filter panel when it opens and closes ([#93](https://github.com/Klaster1/timer-5/issues/93)) ([defef42](https://github.com/Klaster1/timer-5/commit/defef4235895d75937e575d8a995d4d8010c4f3a))
+
+
+### Bug Fixes
+
+* fill the whole list with tasks after a cleared filter closes ([defef42](https://github.com/Klaster1/timer-5/commit/defef4235895d75937e575d8a995d4d8010c4f3a))
+* open the filter panel at its full height, without a jump when the chart loads ([defef42](https://github.com/Klaster1/timer-5/commit/defef4235895d75937e575d8a995d4d8010c4f3a))
+
+
+### Performance Improvements
+
+* open the filter panel without dropped frames with thousands of tasks ([defef42](https://github.com/Klaster1/timer-5/commit/defef4235895d75937e575d8a995d4d8010c4f3a))
+
 ## [5.7.2](https://github.com/Klaster1/timer-5/compare/v5.7.1...v5.7.2) (2026-12-25)
 
 
