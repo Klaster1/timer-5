@@ -5,12 +5,15 @@ import {
   Injector,
   TrackByFunction,
   afterNextRender,
+  afterRenderEffect,
   computed,
   debounced,
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatButton, MatFabButton, MatIconButton } from '@angular/material/button';
@@ -56,6 +59,8 @@ import { HoveredBar } from './tasks-filter/timeline-chart-uplot';
 const SEARCH_DEBOUNCE_MS = 100;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+type FilterChart = { model: ChartModel; highlighted?: TaskId };
 
 @Component({
   selector: 'screen-tasks',
@@ -159,6 +164,7 @@ export default class ScreenTasksComponent {
     const filterToggles = this.filterToggles();
     return filterToggles !== undefined ? filterToggles : filterPresent;
   });
+  private filterTogglePointed = signal(false);
   private hoveredBar = signal<HoveredBar | null>(null);
   /** While the pointer is on a chart bar: each task of that bar, with its time there, such as "30m on 11/17" */
   private chartHints = computed(() => {
@@ -187,6 +193,18 @@ export default class ScreenTasksComponent {
   private chartHighlightedTask = computed(
     () => this.pointedTaskId() ?? this.focusedTaskId() ?? this.openTask()?.taskId(),
   );
+
+  /**
+   * What the chart in the filter panel shows. The closed panel stays in the page, so its chart keeps the last values and
+   * costs nothing while tasks change. It catches up when the pointer reaches the toggle button, before the click.
+   */
+  private filterChart = linkedSignal<FilterChart | undefined, FilterChart>({
+    source: () =>
+      this.searchOpened() || this.filterTogglePointed()
+        ? { model: this.chartModel(), highlighted: this.chartHighlightedTask() }
+        : undefined,
+    computation: (current, previous) => current ?? previous?.value ?? { model: untracked(this.chartModel) },
+  });
 
   constructor() {
     // When the filter opens, Fuse loads and gets the names, so the first keystroke does not wait for them. When it closes,
@@ -228,6 +246,14 @@ export default class ScreenTasksComponent {
         options: { meta: { name: 'Toggle search', group: 'General' } },
       },
     ]);
+    // The list gets taller when the filter closes, and the virtual scroll does not notice that by itself. This reads the
+    // height before the filter panel changes it for the length of its slide.
+    afterRenderEffect({
+      earlyRead: () => {
+        this.searchOpened();
+        this.viewport()?.checkViewportSize();
+      },
+    });
     // Scroll to top when tasks change
     effect(() => {
       this.listTasks();

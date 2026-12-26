@@ -10,6 +10,8 @@
       <button
         mat-icon-button
         (click)="toggleFilter()"
+        (pointerenter)="filterTogglePointed.set(true)"
+        (pointerleave)="filterTogglePointed.set(false)"
         matTooltip="Toggle filter panel"
         data-e2e="screen-tasks__button-toggle-filter"
         #toggle
@@ -17,67 +19,101 @@
         <mat-icon svgIcon="filter_list"></mat-icon>
       </button>
     </mat-toolbar>
-    @defer { @if (searchOpened()) {
+    @defer (on idle; on hover(toggle); when searchOpened()) {
     <tasks-filter
+      [opened]="searchOpened()"
+      [list]="list"
       (keyup.esc)="toggleFilter(false)"
-      [chartModel]="chartModel()"
-      [chartHighlightedTask]="chartHighlightedTask()"
+      [chartModel]="filterChart().model"
+      [chartHighlightedTask]="filterChart().highlighted"
       [filterRange]="filterRange()"
       [decodedFilterParams]="decodedFilterParams()"
       (hoveredBarChange)="hoveredBar.set($event)"
     ></tasks-filter>
-    } } @if (listTasks().length) {
-    <cdk-virtual-scroll-viewport
-      #scroll
-      [itemSize]="48"
-      [scrollToIndex]="currentTaskIndex()"
-      [checkViewportSizeWhenValueChanges]="listTasks()"
-    >
-      <mat-nav-list>
-        <a
-          mat-list-item
-          *cdkVirtualFor="let task of listTasks(); trackBy: taskId; types: listTasks()"
-          cdkDropList
-          (cdkDropListDropped)="onDrop($event, task)"
-          data-e2e="screen-tasks__task-item"
-          [activated]="rla.isActive"
-          [routerLink]="[task.id]"
-          routerLinkActive
-          #rla="routerLinkActive"
-          queryParamsHandling="merge"
-          [class.chart-highlighted]="chartHints()?.has(task.id)"
-          [class.chart-dimmed]="chartHints() && !chartHints()?.has(task.id)"
-          (focusin)="focusedTaskId.set(task.id)"
-          (focusout)="focusedTaskId.set(undefined)"
-          (pointerenter)="pointedTaskId.set(task.id)"
-          (pointerleave)="pointedTaskId.set(undefined)"
+    }
+    <div class="list" #list>
+      @if (listTasks().length) {
+      <cdk-virtual-scroll-viewport
+        #scroll
+        [itemSize]="48"
+        [scrollToIndex]="currentTaskIndex()"
+        [checkViewportSizeWhenValueChanges]="listTasks()"
+      >
+        <mat-nav-list>
+          <a
+            mat-list-item
+            *cdkVirtualFor="let task of listTasks(); trackBy: taskId; types: listTasks()"
+            cdkDropList
+            (cdkDropListDropped)="onDrop($event, task)"
+            data-e2e="screen-tasks__task-item"
+            [activated]="rla.isActive"
+            [routerLink]="[task.id]"
+            routerLinkActive
+            #rla="routerLinkActive"
+            queryParamsHandling="merge"
+            [class.chart-highlighted]="chartHints()?.has(task.id)"
+            [class.chart-dimmed]="chartHints() && !chartHints()?.has(task.id)"
+            (focusin)="focusedTaskId.set(task.id)"
+            (focusout)="focusedTaskId.set(undefined)"
+            (pointerenter)="pointedTaskId.set(task.id)"
+            (pointerleave)="pointedTaskId.set(undefined)"
+          >
+            <mat-icon
+              [svgIcon]="task | taskStateIcon"
+              [class.running]="task | map: isTaskRunning"
+              data-e2e="screen-tasks__task-state-icon"
+              matListItemIcon
+            ></mat-icon>
+            <div matListItemTitle class="item-title">
+              <span class="name-cell">
+                @if (searchOpened()) {
+                <span
+                  class="task-color"
+                  [style.background]="task.id | map: taskColor"
+                  data-e2e="screen-tasks__task-color"
+                ></span>
+                }
+                <span class="name" data-e2e="screen-tasks__task-name">{{ task.name }}</span>
+                @if (chartHints()?.get(task.id); as hint) {
+                <span class="chart-hint" data-e2e="screen-tasks__task-chart-hint">{{ hint }}</span>
+                }
+              </span>
+              <duration data-e2e="screen-tasks__task-duration" [value]="task | map: taskDuration"></duration>
+            </div>
+            <button-task-actions matListItemMeta [task]="task"></button-task-actions>
+          </a>
+        </mat-nav-list>
+      </cdk-virtual-scroll-viewport>
+      } @else { @defer { @if (searchOpened() === false) {
+      <empty-state>
+        <img src="assets/favicon.svg" alt="Timer" illustration />
+        <span title>No tasks</span>
+        <span subtitle>
+          @switch (state()) { @case ('all') { Create a task and it will show up here } @case (taskState.active) { Create
+          a task and it will show up here } @case (taskState.finished) { You didn't finish any tasks yet } @case
+          (taskState.dropped) { You didn't abandon any tasks yet } }
+        </span>
+        <button
+          class="tertiary-button"
+          mat-flat-button
+          type="button"
+          [routerLink]="['/', { outlets: { dialog: ['tasks', 'create'], primary: ['active'] } }]"
+          queryParamsHandling="preserve"
+          data-e2e="screen-tasks__button-add-task-empty-state"
         >
-          <mat-icon
-            [svgIcon]="task | taskStateIcon"
-            [class.running]="task | map: isTaskRunning"
-            data-e2e="screen-tasks__task-state-icon"
-            matListItemIcon
-          ></mat-icon>
-          <div matListItemTitle class="item-title">
-            <span class="name-cell">
-              @if (searchOpened()) {
-              <span
-                class="task-color"
-                [style.background]="task.id | map: taskColor"
-                data-e2e="screen-tasks__task-color"
-              ></span>
-              }
-              <span class="name" data-e2e="screen-tasks__task-name">{{ task.name }}</span>
-              @if (chartHints()?.get(task.id); as hint) {
-              <span class="chart-hint" data-e2e="screen-tasks__task-chart-hint">{{ hint }}</span>
-              }
-            </span>
-            <duration data-e2e="screen-tasks__task-duration" [value]="task | map: taskDuration"></duration>
-          </div>
-          <button-task-actions matListItemMeta [task]="task"></button-task-actions>
-        </a>
-      </mat-nav-list>
-    </cdk-virtual-scroll-viewport>
+          Create a task
+        </button>
+      </empty-state>
+      } @else {
+      <empty-state>
+        <mat-icon color="accent" illustration svgIcon="search"></mat-icon>
+        <span title>Nothing found</span>
+        <span subtitle>Could not find tasks matching the criteria</span>
+        <button mat-flat-button (click)="toggleFilter(false)" type="button">Reset filter</button>
+      </empty-state>
+      } } }
+    </div>
+    @if (listTasks().length) {
     <button
       [dialogLink]="['tasks', 'create']"
       mat-fab
@@ -87,34 +123,7 @@
     >
       <mat-icon svgIcon="add"></mat-icon>
     </button>
-    } @else { @defer { @if (searchOpened() === false) {
-    <empty-state>
-      <img src="assets/favicon.svg" alt="Timer" illustration />
-      <span title>No tasks</span>
-      <span subtitle>
-        @switch (state()) { @case ('all') { Create a task and it will show up here } @case (taskState.active) { Create a
-        task and it will show up here } @case (taskState.finished) { You didn't finish any tasks yet } @case
-        (taskState.dropped) { You didn't abandon any tasks yet } }
-      </span>
-      <button
-        class="tertiary-button"
-        mat-flat-button
-        type="button"
-        [routerLink]="['/', { outlets: { dialog: ['tasks', 'create'], primary: ['active'] } }]"
-        queryParamsHandling="preserve"
-        data-e2e="screen-tasks__button-add-task-empty-state"
-      >
-        Create a task
-      </button>
-    </empty-state>
-    } @else {
-    <empty-state>
-      <mat-icon color="accent" illustration svgIcon="search"></mat-icon>
-      <span title>Nothing found</span>
-      <span subtitle>Could not find tasks matching the criteria</span>
-      <button mat-flat-button (click)="toggleFilter(false)" type="button">Reset filter</button>
-    </empty-state>
-    } } }
+    }
   </section>
   }
   <section class="task" [class.task-hidden]="!isCurrentTaskOpened()">

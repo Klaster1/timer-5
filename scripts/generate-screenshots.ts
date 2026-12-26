@@ -167,7 +167,7 @@ const createSocialScreenshot = async (page: Page): Promise<void> => {
   await closeOverlays(page);
   // The social image is small: the task list reads better there than the chart
   await page.locator('[data-e2e="screen-tasks__button-toggle-filter"]').click();
-  await page.locator('tasks-filter').waitFor({ state: 'detached' });
+  await page.locator('tasks-filter').waitFor({ state: 'hidden' });
   await waitForStableFrame(page);
   await parkCursor(page);
 

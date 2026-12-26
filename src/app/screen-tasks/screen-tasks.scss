@@ -71,6 +71,8 @@ mat-icon.running {
   max-height: 100vh;
   display: flex;
   flex-direction: column;
+  // The list slides past the bottom edge while the filter panel opens and closes
+  overflow: clip;
   view-transition-name: task-list;
 }
 .task {
@@ -93,8 +95,19 @@ mat-icon.running {
 mat-toolbar {
   flex: 0 0 auto;
 }
+// The list is opaque and slides over the filter panel, so it covers the panel and uncovers it from the top
+.list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  background-color: inherit;
+}
 [mat-fab] {
   position: absolute;
+  z-index: 1;
   bottom: var(--fab-offset);
   right: var(--fab-offset);
   left: 50%;

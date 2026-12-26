@@ -142,6 +142,17 @@ export class ScreenTasks {
     },
   };
 
+  /** The list slides off the filter panel and the chart draws from the left. Until both end, the chart gets no pointer events. */
+  public async waitForFilterAnimation(): Promise<void> {
+    await expect(this.filter.chartOverlay()).toBeVisible();
+    await this.page.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some(({ effect }) => effect instanceof KeyframeEffect && effect.target?.closest('tasks-filter, .list')),
+    );
+  }
+
   /** Drags over the chart from one horizontal position to another, as fractions of the plot width. */
   public async dragChart(from: number, to: number): Promise<void> {
     const box = await this.filter.chartOverlay().boundingBox();
