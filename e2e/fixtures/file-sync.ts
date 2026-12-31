@@ -9,6 +9,8 @@ import { seedTasks, watchScripts } from '../utils';
 
 const FILE_NAME = 'timer-data.json';
 const TIMEOUT_MS = 5_000;
+const NOW = Date.UTC(2026, 10, 18, 14, 30);
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const fileText = (...names: string[]): string =>
   JSON.stringify({ version: 1, value: names.map((name) => ({ id: `id-${name}`, name, state: 0, sessions: [] })) });
@@ -79,7 +81,10 @@ test.describe('File sync', () => {
 
   test.beforeEach(async ({ page }) => {
     // Playwright can't use the browser's file picker. The origin private file system gives the same kind of handle.
+    await page.clock.setFixedTime(NOW);
     await page.addInitScript((name) => {
+      // The disk's clock is the real one, and screenshots show this time
+      Object.defineProperty(File.prototype, 'lastModified', { get: () => Date.now() });
       const handle = async () => (await navigator.storage.getDirectory()).getFileHandle(name, { create: true });
       window.showSaveFilePicker = handle;
       window.showOpenFilePicker = async () => [await handle()];
@@ -106,6 +111,7 @@ test.describe('File sync', () => {
     expect(await scripts.withSyncCode()).toEqual([]);
     await fileSync.buttonSetUp().click();
     await expect(fileSync.setupDialog()).toBeVisible();
+    await expect(page).toHaveScreenshot('file-sync-setup.webp');
     expect(await scripts.withSyncCode()).toHaveLength(1);
 
     await fileSync.buttonNewFile().click();
@@ -141,7 +147,8 @@ test.describe('File sync', () => {
     await addTask(page, 'Two');
     await expectFileTasks(page, 'One', 'Two');
     await app.buttonImportExport().click();
-    await expect(fileSync.status()).toHaveText(/Synced to timer-data\.json\s*Last saved today at \d\d:\d\d/);
+    await expect(fileSync.status()).toHaveText(/Synced to timer-data\.json\s*Last saved today at 14:30/);
+    await expect(page).toHaveScreenshot('file-sync-menu-synced.webp');
   });
 
   test('Closing the setup dialog or the file picker links nothing', async ({ page }) => {
@@ -189,6 +196,7 @@ test.describe('File sync', () => {
     await expect(fileSync.conflictCopy('file')).toContainText('1 task');
     // These tasks were stored without a time
     await expect(fileSync.conflictCopy('browser')).toHaveText(/This browser\s*1 task\s*$/);
+    await expect(page).toHaveScreenshot('file-sync-conflict-first-link.webp');
     await fileSync.buttonKeep('file').click();
     await expectTasks('From file');
   });
@@ -200,11 +208,15 @@ test.describe('File sync', () => {
     test(`Changes on both sides wait for a choice: keep the ${side}`, async ({ page }) => {
       await startSynced(page);
       await changeBothSides(page);
+      await page.clock.setFixedTime(NOW + DAY_MS);
       await snackbar.buttonAction().click();
 
       await expect(fileSync.conflictDialog()).toContainText('both changed since the last sync');
-      await expect(fileSync.conflictCopy('file')).toHaveText(/timer-data\.json\s*3 tasks\s*Changed today at \d\d:\d\d/);
-      await expect(fileSync.conflictCopy('browser')).toHaveText(/This browser\s*2 tasks\s*Changed today at \d\d:\d\d/);
+      await expect(fileSync.conflictCopy('file')).toHaveText(/timer-data\.json\s*3 tasks\s*Changed today at 14:30/);
+      await expect(fileSync.conflictCopy('browser')).toHaveText(
+        /This browser\s*2 tasks\s*Changed on 2026-11-18 at 14:30/,
+      );
+      await expect(page).toHaveScreenshot('file-sync-conflict.webp');
       await expectTasks('One', 'From browser');
       await expectFileTasks(page, 'One', 'From file', 'Also from file');
 
@@ -225,6 +237,7 @@ test.describe('File sync', () => {
     await focusWindow(page);
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toContainText(`Not syncing to ${FILE_NAME}`);
+    await expect(page).toHaveScreenshot('file-sync-menu-conflict.webp');
     await fileSync.buttonResolve().click();
     await expect(fileSync.conflictDialog()).toBeVisible();
     await expectFileTasks(page, 'One', 'From file', 'Also from file');
@@ -259,6 +272,8 @@ test.describe('File sync', () => {
     await page.evaluate(() => sessionStorage.removeItem('blocked'));
     await focusWindow(page);
     await expect(snackbar.root().filter({ hasText: 'have different tasks' })).toBeVisible();
+    await expect(snackbar.root()).toHaveCount(1);
+    await expect(page).toHaveScreenshot('file-sync-toast-conflict.webp');
     await expect(dialog.input()).toHaveValue('Half a na');
     await expect(fileSync.conflictDialog()).toBeHidden();
   });
@@ -268,11 +283,13 @@ test.describe('File sync', () => {
     await page.evaluate(() => sessionStorage.setItem('blocked', 'yes'));
     await page.reload();
     await expect(snackbar.root()).toContainText(`paused syncing to ${FILE_NAME}`);
+    await expect(page).toHaveScreenshot('file-sync-toast-paused.webp');
     await addTask(page, 'Two');
     await expectTasks('One', 'Two');
     await expectFileTasks(page, 'One');
     await app.buttonImportExport().click();
-    await expect(fileSync.status()).toHaveText(/Not syncing to timer-data\.json\s*Last saved today at \d\d:\d\d/);
+    await expect(fileSync.status()).toHaveText(/Not syncing to timer-data\.json\s*Last saved today at 14:30/);
+    await expect(page).toHaveScreenshot('file-sync-menu-paused.webp');
 
     await fileSync.buttonReconnect().click();
     await expectFileTasks(page, 'One', 'Two');
@@ -285,6 +302,7 @@ test.describe('File sync', () => {
     await app.buttonImportExport().click();
     await app.inputImport().setInputFiles(file);
     await expect(fileSync.importDialog()).toContainText(FILE_NAME);
+    await expect(page).toHaveScreenshot('file-sync-import.webp');
     await fileSync.buttonCancelImport().click();
     await expect(fileSync.importDialog()).toBeHidden();
     await expectTasks('One');
@@ -301,16 +319,34 @@ test.describe('File sync', () => {
     await writeFile(page, '{"version":');
     await focusWindow(page);
     await expect(snackbar.root()).toContainText('JSON');
+    await expect(page).toHaveScreenshot('file-sync-toast-failed.webp');
     await expectTasks('One');
     expect(await readFile(page)).toBe('{"version":');
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toContainText(`Not syncing to ${FILE_NAME}`);
+    await expect(page).toHaveScreenshot('file-sync-menu-failed.webp');
 
     await writeFile(page, fileText('Repaired'));
     await fileSync.buttonReconnect().click();
     await expectTasks('Repaired');
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toContainText(`Synced to ${FILE_NAME}`);
+  });
+
+  test('Dark theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await startSynced(page);
+    await app.buttonImportExport().click();
+    await expect(fileSync.status()).toContainText('Last saved');
+    await expect(page).toHaveScreenshot('file-sync-dark-menu-synced.webp');
+    await page.keyboard.press('Escape');
+    await changeBothSides(page);
+    await app.buttonImportExport().click();
+    await expect(fileSync.buttonReconnect()).toBeVisible();
+    await expect(page).toHaveScreenshot('file-sync-dark-menu-paused.webp');
+    await fileSync.buttonReconnect().click();
+    await expect(fileSync.conflictDialog()).toBeVisible();
+    await expect(page).toHaveScreenshot('file-sync-dark-conflict.webp');
   });
 
   test('After the sync stops, changes stay in the browser', async ({ page }) => {

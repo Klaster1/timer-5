@@ -14,7 +14,7 @@ test.describe('A browser without file sync', () => {
       await page.addInitScript(() => Reflect.deleteProperty(window, 'showOpenFilePicker'));
   });
 
-  test('The menu offers no sync, and the sync code never loads', async ({ page }) => {
+  test('The menu offers no sync, and the sync code never loads', async ({ page, browserName }) => {
     const app = new App(page);
     const fileSync = new FileSync(page);
     const screenTasks = new ScreenTasks(page);
@@ -27,6 +27,7 @@ test.describe('A browser without file sync', () => {
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toHaveText(/Saved in this browser\s*Only on this PC/);
     await expect(fileSync.buttonSetUp()).toBeHidden();
+    if (browserName === 'chromium') await expect(page).toHaveScreenshot('file-sync-unsupported-menu.webp');
 
     await app.inputImport().setInputFiles({
       name: 'backup.json',
