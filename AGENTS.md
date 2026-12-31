@@ -11,7 +11,6 @@ A component member that only its own template or host bindings read is `private`
 - The repo has only end-to-end tests: `npm run e2e`. Start `npm start` first.
 - Each screenshot has a Windows and a Linux snapshot. CI compares the Linux one.
 - `npm run e2e:update-snapshots` rewrites the Windows snapshots, and `npm run e2e:docker:update-snapshots` the Linux ones. `npm run e2e:docker` checks the Linux ones. Both `docker` scripts need Docker, a free port 3333 and the dev server.
-- CI also runs `file-sync-unsupported.ts` in Firefox and WebKit. To run it locally, install them with `npx playwright install firefox webkit` and pass `--project=firefox --project=webkit`.
 - Every distinct state of a new feature has a screenshot test: each menu state, dialog, message, empty state and error. Add the dark theme when the feature sets its own colors. Commit the Windows and the Linux snapshots together. A feature without them is not done. Screens from before this rule keep the coverage they have.
 - Test ids use the `data-e2e` attribute.
 - Do not update snapshots to make a failing test pass. Find the visual change first.

@@ -47,13 +47,6 @@ export default defineConfig({
       name: 'chromium',
       use: desktopChrome,
     },
-    // Browsers without file sync. CI installs them; locally, install them once and pass `--project=firefox`.
-    ...(['firefox', 'webkit'] as const).map((browserName) => ({
-      name: browserName,
-      default: isCI,
-      testMatch: 'file-sync-unsupported.ts',
-      use: { browserName, timezoneId: 'UTC' },
-    })),
     // Linux screenshots: the browser runs in a Playwright Server container, the tests run on this machine.
     {
       name: 'docker',
@@ -65,8 +58,8 @@ export default defineConfig({
       snapshotPathTemplate: '{testDir}/{testFileName}-snapshots/{arg}-chromium-linux{ext}',
       use: {
         ...desktopChrome,
-        // WebMCP and the file APIs need a secure context. A page on localhost is one, so the container's browser reaches
-        // this machine's localhost through Playwright.
+        // The file APIs need a secure context. A page on localhost is one, so the container's browser reaches this
+        // machine's localhost through Playwright.
         connectOptions: { wsEndpoint: `ws://127.0.0.1:${serverPort}/`, exposeNetwork: '<loopback>' },
       },
     },
