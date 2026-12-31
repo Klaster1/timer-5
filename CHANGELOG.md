@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.9.0](https://github.com/Klaster1/timer-5/compare/v5.8.0...v5.9.0) (2026-12-31)
+
+
+### Features
+
+* sync tasks to a file on your disk ([#95](https://github.com/Klaster1/timer-5/issues/95)) ([6fc8539](https://github.com/Klaster1/timer-5/commit/6fc853956fd9142ab2596c8415effdffd6bdc4ff))
+
 ## [5.8.0](https://github.com/Klaster1/timer-5/compare/v5.7.2...v5.8.0) (2026-12-26)
 
 
