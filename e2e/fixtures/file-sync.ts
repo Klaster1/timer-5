@@ -141,7 +141,7 @@ test.describe('File sync', () => {
     await addTask(page, 'Two');
     await expectFileTasks(page, 'One', 'Two');
     await app.buttonImportExport().click();
-    await expect(fileSync.status()).toHaveText(/Synced to timer-data\.json\s*Last saved today at 14:30/);
+    await expect(fileSync.status()).toHaveText(/Synced to timer-data\.json\s*Last saved 2026-11-18 14:30/);
     await expect(page).toHaveScreenshot('file-sync-menu-synced.webp');
   });
 
@@ -206,10 +206,8 @@ test.describe('File sync', () => {
       await snackbar.buttonAction().click();
 
       await expect(fileSync.conflictDialog()).toContainText('both changed since the last sync');
-      await expect(fileSync.conflictCopy('file')).toHaveText(/timer-data\.json\s*3 tasks\s*Changed today at 14:30/);
-      await expect(fileSync.conflictCopy('browser')).toHaveText(
-        /This browser\s*2 tasks\s*Changed on 2026-11-18 at 14:30/,
-      );
+      await expect(fileSync.conflictCopy('file')).toHaveText(/timer-data\.json\s*3 tasks\s*Changed 2026-11-19 14:30/);
+      await expect(fileSync.conflictCopy('browser')).toHaveText(/This browser\s*2 tasks\s*Changed 2026-11-18 14:30/);
       await expect(page).toHaveScreenshot('file-sync-conflict.webp');
       await expectTasks('One', 'From browser');
       await expectFileTasks(page, 'One', 'From file', 'Also from file');
@@ -282,7 +280,7 @@ test.describe('File sync', () => {
     await expectTasks('One', 'Two');
     await expectFileTasks(page, 'One');
     await app.buttonImportExport().click();
-    await expect(fileSync.status()).toHaveText(/Not syncing to timer-data\.json\s*Last saved today at 14:30/);
+    await expect(fileSync.status()).toHaveText(/Not syncing to timer-data\.json\s*Last saved 2026-11-18 14:30/);
     await expect(page).toHaveScreenshot('file-sync-menu-paused.webp');
 
     await fileSync.buttonReconnect().click();

@@ -1,0 +1,41 @@
+@let sync = fileSync.engine();
+<button
+  mat-list-item
+  matTooltip="Import/Export"
+  [class.needs-attention]="sync && sync.status() !== 'synced'"
+  [matMenuTriggerFor]="importExportMenu"
+  data-e2e="navigation__button-import-export"
+>
+  <mat-icon svgIcon="swap_vert"></mat-icon>
+</button>
+<mat-menu #importExportMenu="matMenu">
+  @if (sync && sync.fileName(); as fileName) {
+  <div class="status" [class]="sync.status()" data-e2e="file-sync__status">
+    <span>{{ sync.status() === 'synced' ? 'Synced' : 'Not syncing' }} to {{ fileName }}</span>
+    @if (sync.savedAt(); as savedAt) {
+    <small>Last saved {{ formatDateTime(savedAt) }}</small>
+    }
+  </div>
+  @if (sync.status() === 'conflict') {
+  <button mat-menu-item data-e2e="file-sync__button-resolve" (click)="sync.resolveConflict()">
+    Choose which tasks to keep…
+  </button>
+  } @else if (sync.status() !== 'synced') {
+  <button mat-menu-item data-e2e="file-sync__button-reconnect" (click)="sync.reconnect()">Reconnect</button>
+  }
+  <button mat-menu-item data-e2e="file-sync__button-stop" (click)="sync.unlink()">Stop syncing</button>
+  } @else {
+  <div class="status" data-e2e="file-sync__status">
+    <span>Saved in this browser</span>
+    <small>Only on this PC</small>
+  </div>
+  @if (fileSync.supported) {
+  <button mat-menu-item data-e2e="file-sync__button-set-up" (click)="fileSync.setUp()">Sync to a file…</button>
+  } }
+  <mat-divider></mat-divider>
+  <label mat-menu-item class="import-label">
+    <input type="file" (change)="importExport.import($event)" data-e2e="navigation__input-import" />
+    Import
+  </label>
+  <button mat-menu-item data-e2e="navigation__button-export" (click)="importExport.export()">Export</button>
+</mat-menu>

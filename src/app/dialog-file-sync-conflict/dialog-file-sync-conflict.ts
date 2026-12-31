@@ -8,7 +8,7 @@ import {
   MatDialogContent,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { formatDayAndTime } from '@app/domain/date-time';
+import { formatDateTime } from '@app/domain/date-time';
 import type { SyncConflict } from '@app/providers/file-sync-engine';
 
 /** Closes with the side to keep, or nothing. */
@@ -21,5 +21,5 @@ import type { SyncConflict } from '@app/providers/file-sync-engine';
 export default class DialogFileSyncConflictComponent {
   // A signal: the file can change again while the dialog is open
   private conflict = inject<Signal<SyncConflict | undefined>>(MAT_DIALOG_DATA);
-  private formatDayAndTime = formatDayAndTime;
+  private formatDateTime = formatDateTime;
 }

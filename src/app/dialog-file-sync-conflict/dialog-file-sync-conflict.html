@@ -11,7 +11,7 @@
       <strong>{{ $first ? conflict.fileName : 'This browser' }}</strong>
       <span>{{ copy.taskCount | number }} {{ copy.taskCount === 1 ? 'task' : 'tasks' }}</span>
       @if (copy.changedAt; as changedAt) {
-      <span>Changed {{ formatDayAndTime(changedAt) }}</span>
+      <span>Changed {{ formatDateTime(changedAt) }}</span>
       }
     </div>
     }

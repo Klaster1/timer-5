@@ -1,6 +1,3 @@
-@use 'pkg:@angular/material' as mat;
-@use '../m3-theme' as theme;
-
 :host {
   flex: 1;
   display: flex;
@@ -31,61 +28,4 @@ mat-drawer-content {
 .states {
   margin-top: auto;
   margin-bottom: auto;
-}
-.import-label {
-  position: relative;
-  cursor: pointer;
-
-  input {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    opacity: 0;
-    z-index: -1;
-  }
-}
-$attention-color: light-dark(
-  #{mat.get-theme-color(theme.$light-theme, error)},
-  #{mat.get-theme-color(theme.$dark-theme, error)}
-);
-.sync-needs-attention mat-icon {
-  color: $attention-color;
-}
-.storage-status {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 8px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--mat-menu-item-label-text-color);
-
-  &::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: $attention-color;
-  }
-  &:not(.blocked, .conflict, .failed)::before {
-    background: light-dark(
-      #{mat.get-theme-color(theme.$light-theme, outline)},
-      #{mat.get-theme-color(theme.$dark-theme, outline)}
-    );
-  }
-  &.synced::before {
-    background: light-dark(
-      #{mat.get-theme-color(theme.$light-theme, primary)},
-      #{mat.get-theme-color(theme.$dark-theme, primary)}
-    );
-  }
-  small {
-    grid-column: 2;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 16px;
-    opacity: 0.65;
-  }
 }
