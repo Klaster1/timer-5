@@ -48,7 +48,8 @@ test.describe('File sync', () => {
 
   const expectTasks = (...names: string[]) => expect(screenTasks.taskName()).toHaveText(names);
   const expectFileTasks = (page: Page, ...names: string[]) =>
-    expect.poll(() => fileTaskNames(page), { timeout: TIMEOUT_MS }).toEqual(names);
+    // Reading throws when the app replaces the file at that moment
+    expect(async () => expect(await fileTaskNames(page)).toEqual(names)).toPass({ timeout: TIMEOUT_MS });
   const setUp = async (file: 'new' | 'existing') => {
     await app.buttonImportExport().click();
     await fileSync.buttonSetUp().click();

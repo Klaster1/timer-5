@@ -278,7 +278,10 @@ export const watchScripts = (page: Page) => {
       expect(urls.length).toBeGreaterThan(0);
       // Fetched again: the browser drops the text of a script when the page reloads
       const scripts = await Promise.all(
-        [...new Set(urls)].map(async (url) => ({ url, text: await (await page.request.get(url)).text() })),
+        [...new Set(urls)].map(async (url) => ({
+          url,
+          text: await (await page.request.get(url, { maxRetries: 3 })).text(),
+        })),
       );
       return scripts.filter(({ text }) => /["'`]linked-file["'`]/.test(text)).map(({ url }) => url);
     },
