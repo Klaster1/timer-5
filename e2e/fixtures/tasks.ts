@@ -1,3 +1,4 @@
+/// <reference path="../../src/globals.d.ts" />
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -460,6 +461,10 @@ test.describe('Tasks', () => {
 
     try {
       // Import the data
+      // The docker project's page is not a secure context, so its browser has no file pickers and the menu would lack
+      // the entries that CI shows
+      await page.addInitScript(() => (window.showOpenFilePicker ??= async () => []));
+      await page.reload();
       await app.buttonImportExport().click();
       await expect(page).toHaveScreenshot('tasks-import-export-menu.webp');
       await app.inputImport().setInputFiles(filePath);

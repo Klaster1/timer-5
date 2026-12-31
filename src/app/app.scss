@@ -1,3 +1,6 @@
+@use 'pkg:@angular/material' as mat;
+@use '../m3-theme' as theme;
+
 :host {
   flex: 1;
   display: flex;
@@ -40,4 +43,19 @@ mat-drawer-content {
     opacity: 0;
     z-index: -1;
   }
+}
+.file-needs-attention mat-icon {
+  color: mat.get-theme-color(theme.$light-theme, error);
+
+  :host-context(.theme-dark) & {
+    color: mat.get-theme-color(theme.$dark-theme, error);
+  }
+}
+.file-status {
+  display: block;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mat-menu-item-label-text-color);
+  opacity: 0.6;
 }

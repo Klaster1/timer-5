@@ -57,6 +57,7 @@
         <button
           mat-list-item
           matTooltip="Import/Export"
+          [class.file-needs-attention]="fileStorage.status() !== 'synced'"
           [matMenuTriggerFor]="importExportMenu"
           data-e2e="navigation__button-import-export"
         >
@@ -68,6 +69,35 @@
             Import
           </label>
           <button mat-menu-item data-e2e="navigation__button-export" (click)="export()">Export</button>
+          @if (fileStorage.supported) {
+          <mat-divider></mat-divider>
+          @if (fileStorage.fileName(); as fileName) { @switch (fileStorage.status()) { @case ('synced') {
+          <span class="file-status" data-e2e="file-storage__status">Saved in {{ fileName }}</span>
+          } @case ('failed') {
+          <span class="file-status" data-e2e="file-storage__status">Not saved to {{ fileName }}</span>
+          } @case ('blocked') {
+          <button mat-menu-item data-e2e="file-storage__button-allow" (click)="fileStorage.allowAccess()">
+            Allow access to {{ fileName }}
+          </button>
+          } @case ('conflict') {
+          <button mat-menu-item data-e2e="file-storage__button-keep-file" (click)="fileStorage.keep('file')">
+            Keep the tasks in {{ fileName }}
+          </button>
+          <button mat-menu-item data-e2e="file-storage__button-keep-browser" (click)="fileStorage.keep('browser')">
+            Keep the tasks in this browser
+          </button>
+          } }
+          <button mat-menu-item data-e2e="file-storage__button-unlink" (click)="fileStorage.unlink()">
+            Stop saving to {{ fileName }}
+          </button>
+          } @else {
+          <button mat-menu-item data-e2e="file-storage__button-new" (click)="fileStorage.linkNewFile()">
+            Save to a new file…
+          </button>
+          <button mat-menu-item data-e2e="file-storage__button-existing" (click)="fileStorage.linkExistingFile()">
+            Save to an existing file…
+          </button>
+          } }
         </mat-menu>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>

@@ -1,5 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { Component, effect, inject } from '@angular/core';
+import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { MatActionList, MatListItem, MatNavList } from '@angular/material/list';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -13,6 +14,7 @@ import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, KEYS_HELP } from './doma
 import { TaskState } from './domain/task';
 import { TaskStateIconPipe } from './pipes/task-state-icon';
 import { FaviconService } from './providers/favicon';
+import { FileStorageService } from './providers/file-storage';
 import { ImportExportService } from './providers/import-export';
 import { RoutedDialogs } from './providers/routed-dialogs';
 import { AppStore } from './providers/state';
@@ -28,6 +30,7 @@ import { AppStore } from './providers/state';
     MatMenuTrigger,
     MatMenu,
     MatMenuItem,
+    MatDivider,
     MatNavList,
     MatListItem,
     MatActionList,
@@ -45,6 +48,7 @@ export class AppComponent {
   private router = inject<Router>(Router);
   private importExport = inject<ImportExportService>(ImportExportService);
   private favicon = inject<FaviconService>(FaviconService);
+  private fileStorage = inject(FileStorageService);
   private store = inject(AppStore);
   private routedDialogs = inject(RoutedDialogs);
 
