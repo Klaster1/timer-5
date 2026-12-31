@@ -76,12 +76,6 @@ export const formatDateTime = (time: Milliseconds): string => {
   return `${calendarDate(zoned)} ${clockTime(zoned)}`;
 };
 
-/** `today at 09:05`, or `on 2026-11-18 at 09:05` for another day, in the current time zone. */
-export const formatDayAndTime = (time: Milliseconds): string => {
-  const day = formatDate(time) === formatDate(nowMilliseconds()) ? 'today' : `on ${formatDate(time)}`;
-  return `${day} at ${formatClockTime(time)}`;
-};
-
 /** `11/18`: the month and the day without padding, in the current time zone. */
 export const formatMonthDay = (time: Milliseconds): string => {
   const { month, day } = zonedDateTime(time);

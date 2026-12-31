@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 const KEY_ALIAS: Record<string, string> = {
   esc: 'Escape',

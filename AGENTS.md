@@ -6,6 +6,12 @@ Angular 22 time tracker. The app keeps all data in `localStorage`. Chromium brow
 
 A component member that only its own template or host bindings read is `private`. Inputs, outputs, models and queries stay public.
 
+## Styles
+
+- Use native CSS: custom properties, `light-dark()`, nesting. Do not read colors from the Sass theme with `mat.get-theme-color` or insert Sass values with `#{…}`.
+- Take colors from the `--mat-*` variables that Angular Material already sets on `:root`, such as `var(--mat-form-field-error-text-color)`. They follow the light and the dark theme.
+- The styles of a feature live in its own component, not in `app.scss`.
+
 ## E2E tests
 
 - The repo has only end-to-end tests: `npm run e2e`. Start `npm start` first.
