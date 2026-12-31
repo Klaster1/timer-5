@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/dialog-file-sync-conflict/dialog-file-sync-conflict.scss"],
+  "sourcesContent": ["p {\n  margin-top: 0;\n}\n.copies {\n  display: flex;\n  gap: 12px;\n}\n.copy {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  padding: 12px 16px;\n  border: 1px solid var(--mat-form-field-outlined-outline-color);\n  border-radius: 12px;\n  overflow-wrap: anywhere;\n}\nstrong {\n  font-weight: 500;\n}\nspan {\n  font-size: 12px;\n  line-height: 18px;\n  opacity: 0.7;\n}\n"],
+  "mappings": "AAAA,EACE,WAAA,EAEF,CAAA,OACE,QAAA,KACA,IAAA,KAEF,CAAA,KACE,KAAA,EACA,UAAA,EACA,QAAA,KACA,eAAA,OAXF,QAYE,KAAA,KACA,OAAA,IAAA,MAAA,IAAA,yCAbF,cAcE,KACA,cAAA,SAEF,OACE,YAAA,IAEF,KACE,UAAA,KACA,YAAA,KACA,QAAA",
+  "names": []
+}
