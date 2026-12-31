@@ -54,50 +54,46 @@
         <button mat-list-item matTooltip="Help" (click)="openHelp()" data-e2e="navigation__button-help">
           <mat-icon svgIcon="help"></mat-icon>
         </button>
+        @let sync = fileSync.engine();
         <button
           mat-list-item
           matTooltip="Import/Export"
-          [class.file-needs-attention]="fileStorage.status() !== 'synced'"
+          [class.sync-needs-attention]="sync && sync.status() !== 'synced'"
           [matMenuTriggerFor]="importExportMenu"
           data-e2e="navigation__button-import-export"
         >
           <mat-icon svgIcon="swap_vert"></mat-icon>
         </button>
         <mat-menu #importExportMenu="matMenu">
+          @if (sync && sync.fileName(); as fileName) {
+          <div class="storage-status" [class]="sync.status()" data-e2e="file-sync__status">
+            <span>{{ sync.status() === 'synced' ? 'Synced' : 'Not syncing' }} to {{ fileName }}</span>
+            @if (sync.savedAt(); as savedAt) {
+            <small>Last saved {{ formatDayAndTime(savedAt) }}</small>
+            }
+          </div>
+          @if (sync.status() === 'conflict') {
+          <button mat-menu-item data-e2e="file-sync__button-resolve" (click)="sync.resolveConflict()">
+            Choose which tasks to keep…
+          </button>
+          } @else if (sync.status() !== 'synced') {
+          <button mat-menu-item data-e2e="file-sync__button-reconnect" (click)="sync.reconnect()">Reconnect</button>
+          }
+          <button mat-menu-item data-e2e="file-sync__button-stop" (click)="sync.unlink()">Stop syncing</button>
+          } @else {
+          <div class="storage-status" data-e2e="file-sync__status">
+            <span>Saved in this browser</span>
+            <small>Only on this PC</small>
+          </div>
+          @if (fileSync.supported) {
+          <button mat-menu-item data-e2e="file-sync__button-set-up" (click)="fileSync.setUp()">Sync to a file…</button>
+          } }
+          <mat-divider></mat-divider>
           <label mat-menu-item class="import-label">
             <input type="file" (change)="import($event)" data-e2e="navigation__input-import" />
             Import
           </label>
           <button mat-menu-item data-e2e="navigation__button-export" (click)="export()">Export</button>
-          @if (fileStorage.supported) {
-          <mat-divider></mat-divider>
-          @if (fileStorage.fileName(); as fileName) { @switch (fileStorage.status()) { @case ('synced') {
-          <span class="file-status" data-e2e="file-storage__status">Saved in {{ fileName }}</span>
-          } @case ('failed') {
-          <span class="file-status" data-e2e="file-storage__status">Not saved to {{ fileName }}</span>
-          } @case ('blocked') {
-          <button mat-menu-item data-e2e="file-storage__button-allow" (click)="fileStorage.allowAccess()">
-            Allow access to {{ fileName }}
-          </button>
-          } @case ('conflict') {
-          <button mat-menu-item data-e2e="file-storage__button-keep-file" (click)="fileStorage.keep('file')">
-            Keep the tasks in {{ fileName }}
-          </button>
-          <button mat-menu-item data-e2e="file-storage__button-keep-browser" (click)="fileStorage.keep('browser')">
-            Keep the tasks in this browser
-          </button>
-          } }
-          <button mat-menu-item data-e2e="file-storage__button-unlink" (click)="fileStorage.unlink()">
-            Stop saving to {{ fileName }}
-          </button>
-          } @else {
-          <button mat-menu-item data-e2e="file-storage__button-new" (click)="fileStorage.linkNewFile()">
-            Save to a new file…
-          </button>
-          <button mat-menu-item data-e2e="file-storage__button-existing" (click)="fileStorage.linkExistingFile()">
-            Save to an existing file…
-          </button>
-          } }
         </mat-menu>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>

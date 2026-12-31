@@ -10,11 +10,12 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { injectHotkeys } from '@tanstack/angular-hotkeys';
 import { ButtonThemeSwitcherComponent } from './button-theme-switcher/button-theme-switcher';
 import type { HelpTab } from './dialog-help/dialog-help';
+import { formatDayAndTime } from './domain/date-time';
 import { KEYS_GO_ACTIVE, KEYS_GO_ALL, KEYS_GO_FINISHED, KEYS_HELP } from './domain/hotkeys';
 import { TaskState } from './domain/task';
 import { TaskStateIconPipe } from './pipes/task-state-icon';
 import { FaviconService } from './providers/favicon';
-import { FileStorageService } from './providers/file-storage';
+import { FileSync } from './providers/file-sync';
 import { ImportExportService } from './providers/import-export';
 import { RoutedDialogs } from './providers/routed-dialogs';
 import { AppStore } from './providers/state';
@@ -48,11 +49,12 @@ export class AppComponent {
   private router = inject<Router>(Router);
   private importExport = inject<ImportExportService>(ImportExportService);
   private favicon = inject<FaviconService>(FaviconService);
-  private fileStorage = inject(FileStorageService);
+  private fileSync = inject(FileSync);
   private store = inject(AppStore);
   private routedDialogs = inject(RoutedDialogs);
 
   private taskState = TaskState;
+  private formatDayAndTime = formatDayAndTime;
 
   constructor() {
     injectHotkeys([

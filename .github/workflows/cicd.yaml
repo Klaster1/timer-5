@@ -62,8 +62,8 @@ jobs:
         run: npm run build
         if: steps.cache-ng-build.outputs.cache-hit != 'true'
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright tests
         env:

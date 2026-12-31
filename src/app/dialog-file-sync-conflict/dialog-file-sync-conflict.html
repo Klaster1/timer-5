@@ -1,0 +1,27 @@
+<h1 mat-dialog-title>Which tasks do you want to keep?</h1>
+<div mat-dialog-content data-e2e="dialog-file-sync-conflict__content">
+  @if (conflict(); as conflict) {
+  <p>
+    @if (conflict.syncedBefore) { The file and this browser both changed since the last sync. } @else { The file and
+    this browser have different tasks. } The copy you don't keep is replaced.
+  </p>
+  <div class="copies">
+    @for (copy of [conflict.file, conflict.browser]; track $index) {
+    <div class="copy" data-e2e="dialog-file-sync-conflict__copy">
+      <strong>{{ $first ? conflict.fileName : 'This browser' }}</strong>
+      <span>{{ copy.taskCount | number }} {{ copy.taskCount === 1 ? 'task' : 'tasks' }}</span>
+      @if (copy.changedAt; as changedAt) {
+      <span>Changed {{ formatDayAndTime(changedAt) }}</span>
+      }
+    </div>
+    }
+  </div>
+  }
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close data-e2e="dialog-file-sync-conflict__button-dismiss">Decide later</button>
+  <button mat-button mat-dialog-close="file" data-e2e="dialog-file-sync-conflict__button-file">Keep the file's</button>
+  <button mat-button mat-dialog-close="browser" data-e2e="dialog-file-sync-conflict__button-browser">
+    Keep this browser's
+  </button>
+</div>

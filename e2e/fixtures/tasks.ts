@@ -462,7 +462,7 @@ test.describe('Tasks', () => {
     try {
       // Import the data
       // The docker project's page is not a secure context, so its browser has no file pickers and the menu would lack
-      // the entries that CI shows
+      // the entry that CI shows
       await page.addInitScript(() => (window.showOpenFilePicker ??= async () => []));
       await page.reload();
       await app.buttonImportExport().click();

@@ -56,6 +56,8 @@ export class AppStore {
   readonly isAnyTaskActive = computed(() => this.allTasks().some(isTaskRunning));
   /** The tasks as `localStorage` last held them. */
   readonly savedTasks = signal(initialState.tasks);
+  /** When `localStorage` last got new tasks, in epoch milliseconds. */
+  readonly savedAt = signal(Number(localStorage.getItem('tasks-saved-at')) || undefined);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.destroy.abort());
@@ -118,7 +120,10 @@ export class AppStore {
       if (!saveScheduled) return;
       saveScheduled = false;
       const tasks = untracked(this.tasks);
+      const savedAt = nowMilliseconds();
       localStorage.setItem('tasks', JSON.stringify(toStoredTasks(tasks)));
+      localStorage.setItem('tasks-saved-at', String(savedAt));
+      this.savedAt.set(savedAt);
       this.savedTasks.set(tasks);
     };
     effect(() => {

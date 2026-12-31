@@ -44,18 +44,48 @@ mat-drawer-content {
     z-index: -1;
   }
 }
-.file-needs-attention mat-icon {
-  color: mat.get-theme-color(theme.$light-theme, error);
-
-  :host-context(.theme-dark) & {
-    color: mat.get-theme-color(theme.$dark-theme, error);
-  }
+$attention-color: light-dark(
+  #{mat.get-theme-color(theme.$light-theme, error)},
+  #{mat.get-theme-color(theme.$dark-theme, error)}
+);
+.sync-needs-attention mat-icon {
+  color: $attention-color;
 }
-.file-status {
-  display: block;
+.storage-status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
   padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--mat-menu-item-label-text-color);
-  opacity: 0.6;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $attention-color;
+  }
+  &:not(.blocked, .conflict, .failed)::before {
+    background: light-dark(
+      #{mat.get-theme-color(theme.$light-theme, outline)},
+      #{mat.get-theme-color(theme.$dark-theme, outline)}
+    );
+  }
+  &.synced::before {
+    background: light-dark(
+      #{mat.get-theme-color(theme.$light-theme, primary)},
+      #{mat.get-theme-color(theme.$dark-theme, primary)}
+    );
+  }
+  small {
+    grid-column: 2;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    opacity: 0.65;
+  }
 }
