@@ -2,7 +2,7 @@
   display: block;
 }
 .needs-attention mat-icon {
-  color: var(--mat-form-field-error-text-color);
+  color: var(--status-level-red);
 }
 .status {
   display: grid;
@@ -20,13 +20,13 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--mat-form-field-outlined-outline-color);
+    background: var(--status-level-neutral);
   }
   &.synced::before {
-    background: var(--mat-button-text-label-text-color);
+    background: var(--status-level-green);
   }
   &:is(.blocked, .conflict, .failed)::before {
-    background: var(--mat-form-field-error-text-color);
+    background: var(--status-level-red);
   }
   small {
     grid-column: 2;

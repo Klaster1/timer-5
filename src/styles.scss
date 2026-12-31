@@ -58,6 +58,9 @@ a {
     --scrollbar-active-color: var(--mat-option-selected-state-layer-color);
     --scrollbar-radius: 4px;
     --timer-logo-color: #82bd17;
+    --status-level-green: #7dd012;
+    --status-level-red: light-dark(#ba1a1a, #ffb4ab);
+    --status-level-neutral: light-dark(rgb(0 0 0 / 54%), #bdbdbd);
   }
 }
 :root:has(.theme-dark) {

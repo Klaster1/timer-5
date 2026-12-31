@@ -10,6 +10,7 @@ A component member that only its own template or host bindings read is `private`
 
 - Use native CSS: custom properties, `light-dark()`, nesting. Do not read colors from the Sass theme with `mat.get-theme-color` or insert Sass values with `#{…}`.
 - Take colors from the `--mat-*` variables that Angular Material already sets on `:root`, such as `var(--mat-form-field-error-text-color)`. They follow the light and the dark theme.
+- Take the color of a status from the `--status-level-*` variables in `styles.scss`, never from a theme color. A new theme color must not change what a status looks like.
 - The styles of a feature live in its own component, not in `app.scss`.
 
 ## E2E tests
