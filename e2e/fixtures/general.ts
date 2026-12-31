@@ -287,6 +287,8 @@ test.describe('General', () => {
     await seedTasks(page, [{ name: 'One', sessions: [session('2026-11-10T10:00:00Z', '2026-11-10T11:00:00Z')] }]);
     await page.goto('/all/seed-0');
     await expect(screenTask.name()).toHaveText('One');
+    // The filter panel loads when the browser is idle and brings icons of its own
+    await expect(page.locator('tasks-filter mat-icon').first()).toBeAttached();
     const iconBoxes = () =>
       page.locator('mat-icon').evaluateAll((icons) =>
         icons.map((icon) => {
