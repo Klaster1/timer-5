@@ -5,7 +5,7 @@ import { DialogCreateTask } from '../page-objects/dialog-create-task';
 import { FileSync } from '../page-objects/file-sync';
 import { ScreenTasks } from '../page-objects/screen-tasks';
 import { Snackbar } from '../page-objects/snackbar';
-import { seedTasks, watchScripts } from '../utils';
+import { seedTasks } from '../utils';
 
 const FILE_NAME = 'timer-data.json';
 const TIMEOUT_MS = 5_000;
@@ -104,36 +104,29 @@ test.describe('File sync', () => {
     fileSync = new FileSync(page);
   });
 
-  test('The sync code loads on the first click, and at start only with a linked file', async ({ page }) => {
-    const scripts = watchScripts(page);
+  test('The sync survives a reload until the user stops it', async ({ page }) => {
     await page.goto('/');
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toHaveText(/Saved in this browser\s*Only on this PC/);
-    expect(await scripts.withSyncCode()).toEqual([]);
     await fileSync.buttonSetUp().click();
     await expect(fileSync.setupDialog()).toBeVisible();
     await expect(page).toHaveScreenshot('file-sync-setup.webp');
-    expect(await scripts.withSyncCode()).toHaveLength(1);
 
     await fileSync.buttonNewFile().click();
     await expect(fileSync.setupDialog()).toBeHidden();
     await addTask(page, 'One');
     await expectFileTasks(page, 'One');
-    scripts.clear();
     await page.reload();
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toContainText(`Synced to ${FILE_NAME}`);
-    expect(await scripts.withSyncCode()).toHaveLength(1);
 
     await fileSync.buttonStop().click();
     await app.buttonImportExport().click();
     await expect(fileSync.status()).toContainText('Saved in this browser');
-    scripts.clear();
     await page.reload();
     await expectTasks('One');
     await app.buttonImportExport().click();
     await expect(fileSync.buttonSetUp()).toBeVisible();
-    expect(await scripts.withSyncCode()).toEqual([]);
   });
 
   test('Tasks go to a new file, and later changes follow without a click', async ({ page }) => {

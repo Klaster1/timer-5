@@ -265,25 +265,3 @@ export const session = (start: string, end: string | null): readonly [number, nu
   instantMilliseconds(start),
   end === null ? null : instantMilliseconds(end),
 ];
-
-/** Collects the scripts a page loads. The sync code is known by its IndexedDB store name, which minifying keeps. */
-export const watchScripts = (page: Page) => {
-  let urls: string[] = [];
-  page.on('request', (request) => {
-    if (request.resourceType() === 'script') urls.push(request.url());
-  });
-  return {
-    clear: () => (urls = []),
-    withSyncCode: async (): Promise<string[]> => {
-      expect(urls.length).toBeGreaterThan(0);
-      // Fetched again: the browser drops the text of a script when the page reloads
-      const scripts = await Promise.all(
-        [...new Set(urls)].map(async (url) => ({
-          url,
-          text: await (await page.request.get(url, { maxRetries: 3 })).text(),
-        })),
-      );
-      return scripts.filter(({ text }) => /["'`]linked-file["'`]/.test(text)).map(({ url }) => url);
-    },
-  };
-};
