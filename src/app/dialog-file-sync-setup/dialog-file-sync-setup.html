@@ -1,0 +1,12 @@
+<h1 mat-dialog-title>Sync to a file</h1>
+<div mat-dialog-content data-e2e="dialog-file-sync-setup__content">
+  <p>Timer saves every change to a file on your disk.</p>
+  <p>Put the file in a synced folder to have the same tasks on every PC.</p>
+</div>
+<div mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close data-e2e="dialog-file-sync-setup__button-dismiss">Cancel</button>
+  <button mat-button mat-dialog-close="existing" data-e2e="dialog-file-sync-setup__button-existing">
+    Use an existing file…
+  </button>
+  <button mat-button mat-dialog-close="new" data-e2e="dialog-file-sync-setup__button-new">Create a file…</button>
+</div>

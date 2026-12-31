@@ -54,21 +54,7 @@
         <button mat-list-item matTooltip="Help" (click)="openHelp()" data-e2e="navigation__button-help">
           <mat-icon svgIcon="help"></mat-icon>
         </button>
-        <button
-          mat-list-item
-          matTooltip="Import/Export"
-          [matMenuTriggerFor]="importExportMenu"
-          data-e2e="navigation__button-import-export"
-        >
-          <mat-icon svgIcon="swap_vert"></mat-icon>
-        </button>
-        <mat-menu #importExportMenu="matMenu">
-          <label mat-menu-item class="import-label">
-            <input type="file" (change)="import($event)" data-e2e="navigation__input-import" />
-            Import
-          </label>
-          <button mat-menu-item data-e2e="navigation__button-export" (click)="export()">Export</button>
-        </mat-menu>
+        <button-import-export></button-import-export>
         <button-theme-switcher></button-theme-switcher>
       </mat-action-list>
     </div>

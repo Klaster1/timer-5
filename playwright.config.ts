@@ -51,15 +51,16 @@ export default defineConfig({
     {
       name: 'docker',
       default: false,
-      // WebMCP exists only in a secure context, and http://host.docker.internal is not one. The spec has no screenshots.
+      // WebMCP needs a launch flag, which the container's browser does not get. The spec has no screenshots.
       testIgnore: 'webmcp.ts',
       dependencies: ['docker-setup'],
       teardown: 'docker-teardown',
       snapshotPathTemplate: '{testDir}/{testFileName}-snapshots/{arg}-chromium-linux{ext}',
       use: {
         ...desktopChrome,
-        baseURL: process.env['PLAYWRIGHT_BASE_URL'] ?? 'http://host.docker.internal:4200/',
-        connectOptions: { wsEndpoint: `ws://127.0.0.1:${serverPort}/` },
+        // The file APIs need a secure context. A page on localhost is one, so the container's browser reaches this
+        // machine's localhost through Playwright.
+        connectOptions: { wsEndpoint: `ws://127.0.0.1:${serverPort}/`, exposeNetwork: '<loopback>' },
       },
     },
     { name: 'docker-setup', default: false, testDir: './e2e/docker', testMatch: 'setup.ts' },

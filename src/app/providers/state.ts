@@ -54,6 +54,10 @@ export class AppStore {
   readonly theme = computed(() => this.state().theme);
   readonly allTasks = computed(() => [...this.tasks().values()]);
   readonly isAnyTaskActive = computed(() => this.allTasks().some(isTaskRunning));
+  /** The tasks as `localStorage` last held them. */
+  readonly savedTasks = signal(initialState.tasks);
+  /** When `localStorage` last got new tasks, in epoch milliseconds. */
+  readonly savedAt = signal(Number(localStorage.getItem('tasks-saved-at')) || undefined);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.destroy.abort());
@@ -110,16 +114,20 @@ export class AppStore {
     // of a busy moment share one save. A hidden page saves at once: the browser may close it without more idle time.
     // The tasks just loaded are not saved: a page that closes before its first idle time would write them over a
     // newer copy that another page stored meanwhile.
-    let saved = untracked(this.tasks);
+    this.savedTasks.set(untracked(this.tasks));
     let saveScheduled = false;
     const save = () => {
       if (!saveScheduled) return;
       saveScheduled = false;
-      saved = untracked(this.tasks);
-      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(saved)));
+      const tasks = untracked(this.tasks);
+      const savedAt = nowMilliseconds();
+      localStorage.setItem('tasks', JSON.stringify(toStoredTasks(tasks)));
+      localStorage.setItem('tasks-saved-at', String(savedAt));
+      this.savedAt.set(savedAt);
+      this.savedTasks.set(tasks);
     };
     effect(() => {
-      if (this.tasks() === saved || saveScheduled) return;
+      if (this.tasks() === untracked(this.savedTasks) || saveScheduled) return;
       saveScheduled = true;
       if (document.visibilityState === 'hidden') save();
       else if ('requestIdleCallback' in window) requestIdleCallback(save, { timeout: SAVE_TIMEOUT_MS });
