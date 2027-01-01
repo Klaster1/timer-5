@@ -18,13 +18,13 @@ Originally created back in 2011 to track my time spent on video games, it eventu
 
 # Sync to a file
 
-In Chrome and other Chromium browsers, the Import/Export menu has "Sync to a file…". The app then saves every change to that file and loads changes made to it elsewhere. Put the file in a folder that Google Drive, Dropbox or a similar app syncs, and every PC gets the same tasks.
+In Chrome and other Chromium browsers, the Import/Export menu has "Sync to a file…". In Firefox, install [fs-access-polyfill](https://github.com/Klaster1/fs-access-polyfill#install) first: an extension and a small companion program. The app then saves every change to that file and loads changes made to it elsewhere. Put the file in a folder that Google Drive, Dropbox or a similar app syncs, and every PC gets the same tasks.
 
 - The app loads changes from the file when it starts and when its window gets the focus.
 - When the file and the browser both changed, the app asks which tasks to keep. It does not merge them.
-- The browser may ask for access to the file again after a restart. Pick "Allow on every visit", or click "Reconnect" in the menu.
+- Chrome may ask for access to the file again after a restart. Pick "Allow on every visit", or click "Reconnect" in the menu.
 
-Firefox and Safari don't let a page write to a file on your disk, so the menu entry is missing there.
+Without the extension, Firefox doesn't let a page write to a file on your disk, and neither does Safari. The menu entry is missing there.
 
 # Development
 
