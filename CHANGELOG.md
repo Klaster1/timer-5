@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.9.1](https://github.com/Klaster1/timer-5/compare/v5.9.0...v5.9.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* open the "Create a task" dialog on the first click after file sync removes the open task ([#99](https://github.com/Klaster1/timer-5/issues/99)) ([411ad6e](https://github.com/Klaster1/timer-5/commit/411ad6e53fad02cbd01bbb7c019dd6f07262adac)), refs [#97](https://github.com/Klaster1/timer-5/issues/97)
+
 ## [5.9.0](https://github.com/Klaster1/timer-5/compare/v5.8.0...v5.9.0) (2026-12-31)
 
 
