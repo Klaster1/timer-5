@@ -180,6 +180,30 @@ test.describe('File sync', () => {
     await expectTasks('Three');
   });
 
+  test('The first click on "Create a task" opens the dialog after the sync removes the open task', async ({ page }) => {
+    await page.goto('/all?search=o');
+    await writeFile(page, fileText('One', 'Two'));
+    await setUp('existing');
+    await screenTasks.taskItemByText('One').click();
+    await expect(page).toHaveURL(/\/all\/id-One\?search=o$/);
+    await writeFile(page, fileText('Two'));
+    await focusWindow(page);
+    await expectTasks('Two');
+
+    await screenTasks.addTaskButton().click();
+    await expect(new DialogCreateTask(page).input()).toBeFocused();
+    await expect(page).toHaveURL(/\/all\(dialog:tasks\/create\)\?search=o$/);
+  });
+
+  test('A dialog of a removed task does not open', async ({ page }) => {
+    await page.goto('/');
+    await seedTasks(page, [{ name: 'Two' }]);
+    await page.goto('/all/id-One(dialog:tasks/id-One/rename)?search=o');
+    await expectTasks('Two');
+    await expect(page).toHaveURL(/\/all\?search=o$/);
+    await expect(page.locator('mat-dialog-container')).toBeHidden();
+  });
+
   test('Linking a file with other tasks asks which to keep', async ({ page }) => {
     await page.goto('/');
     await seedTasks(page, [{ name: 'From browser' }]);

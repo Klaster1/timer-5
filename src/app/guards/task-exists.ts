@@ -1,13 +1,17 @@
 import { inject } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, createUrlTreeFromSnapshot } from '@angular/router';
+import { DIALOG_OUTLET_NAME } from '@app/providers/routed-dialogs';
 import { AppStore } from '@app/providers/state';
+import { getAllChildren } from '@app/utils/router';
 
 export const taskExistsGuard: CanActivateFn = (next: ActivatedRouteSnapshot) => {
   const store = inject(AppStore);
-  if (store.tasks().has(next.params['taskId'])) return true;
-  // Task is gone — redirect up to the list. Filters live in query params, preserved via `queryParams`;
-  // the parent `:state` segment (and any matrix params it carries) is rebuilt from the parent route.
-  const router = inject(Router);
-  const { state = 'active', ...matrix } = next.parent?.params ?? {};
-  return router.createUrlTree([state, matrix], { queryParams: next.queryParams });
+  const taskId = next.params['taskId'];
+  if (store.tasks().has(taskId)) return true;
+  // The list URL keeps the dialog: the navigation that runs this guard can be the one that opens it.
+  const listUrl = createUrlTreeFromSnapshot(next, ['..'], next.queryParams);
+  // A dialog of the missing task, such as "Rename", would open empty.
+  const isTaskDialog = getAllChildren(next.root).some((route) => route !== next && route.params['taskId'] === taskId);
+  if (isTaskDialog) delete listUrl.root.children[DIALOG_OUTLET_NAME];
+  return listUrl;
 };
